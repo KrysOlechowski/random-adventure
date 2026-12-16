@@ -1,8 +1,9 @@
 {
   "id": "iron-keep",
-  "version": 7,
+  "version": 8,
   "title": "Pod żelazną twierdzą",
   "subtitle": "Lochy Żelaznej Straży",
+  "intro": "Pod żelazną twierdzą kryją się lochy Żelaznej Straży. Odszukaj więźnia, zdobądź klucz do wrót i stań do walki z Żelaznym Naczelnikiem.",
   "objective": "Pokonaj Żelaznego Naczelnika",
   "theme": {
     "accent": "#ba9150",
@@ -25,7 +26,7 @@
     },
     "deck": {
       "min": 3,
-      "max": 7,
+      "removeAfterBattle": 9,
       "rewards": [
         "sweep",
         "double",

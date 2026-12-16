@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import currentDefinition from '../adventures/iron-keep.json' with { type: 'json' }
 import fungalDefinition from '../adventures/mycelial-hollow.json' with { type: 'json' }
 import sluiceDefinition from '../adventures/sluice-below.json' with { type: 'json' }
+import oldSluiceDefinition from '../adventures/legacy/sluice-below-v1.json' with { type: 'json' }
 import legacyDefinition from '../adventures/legacy/iron-keep-v1.json' with { type: 'json' }
 import previousDefinition from '../adventures/legacy/iron-keep-v2.json' with { type: 'json' }
 import rewardsDefinition from '../adventures/legacy/iron-keep-v3.json' with { type: 'json' }
@@ -288,7 +289,7 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, relo
         await page.getByRole('button', { name: 'Zakończ turę' }).click()
         break
       case 'skipReward':
-        await page.getByRole('button', { name: /^(Dalej bez karty|Zachowaj obecne|Anuluj zakup)$/ }).click()
+        await page.getByRole('button', { name: /^(Dalej(?: bez karty)?|Zachowaj obecne|Anuluj zakup)$/ }).click()
         break
       case 'takeCard':
         await page.locator(`button[data-card="${action.card}"]`).click()
@@ -298,6 +299,13 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, relo
           await page.getByRole('heading', { name: 'Wybierz kartę do wymiany' }).locator('..').getByRole('button').nth(action.replace).click()
         }
         break
+      case 'removeCard': {
+        await page.getByRole('button', { name: /^Wybierz kartę do usunięcia za/ }).click()
+        const removal = page.getByRole('region', { name: 'Opcjonalne usunięcie karty' })
+        await removal.locator('button[data-card]').nth(action.index).click()
+        await removal.getByRole('button', { name: /^Usuń kartę za/ }).click()
+        break
+      }
       case 'visitShop': {
         const offer = view.expedition!.merchant!.offers.find(offer => offer.id === action.offer)!
         await page.getByRole('button', { name: 'Handlarz', exact: true }).click()
@@ -320,7 +328,12 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, relo
       case 'event': {
         const option = view.expedition!.event.find(option => option.id === action.choice)!
         await page.getByRole('button', { name: 'Zbadaj wydarzenie' }).click()
-        await page.getByRole('dialog').getByText(option.label, { exact: true }).click()
+        const event = page.getByRole('dialog')
+        if (view.room.chapter === 'logbook') {
+          await expect(event.getByRole('button', { name: /^Sprawdź szkic obejścia/ }))
+            .toContainText('Działa w kolejnych 3 nieodwiedzonych komnatach')
+        }
+        await event.getByText(option.label, { exact: true }).click()
         break
       }
       case 'rest':
@@ -384,12 +397,50 @@ test('prowadzi od pierwszego rozdziału w zatopionej stacji do zakończenia wybr
   await page.getByRole('button', { name: `Nowa wyprawa ${sluiceAdventure.title}` }).click()
   await page.getByRole('button', { name: 'Rozpocznij' }).click()
   await expect(page.getByRole('heading', { name: sluiceAdventure.title })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Wprowadzenie' })).toContainText('zatrzymaj Regulator Nurtu')
   await expect(page.getByLabel('Plansza komnat')).toHaveCSS('background-image', /sluice-below\/chart\.jpg/)
   const portrait = page.getByRole('img', { name: 'Portret bohatera' })
   await expect.poll(() => portrait.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
   await replay(page, sluiceAdventure, scenario, true)
   await expect(page.getByText(/kupcy rano rozstawili stoły/)).toBeVisible()
   await expect(page.getByRole('region', { name: 'Plansza wyprawy' })).toContainText('14/22 komnat')
+})
+
+test('na podanych seedach dodaje Pęknięty manometr bez wymiany i wznawia decyzję o usunięciu', async ({ page }) => {
+  const legacy = oldSluiceDefinition as unknown as Adventure
+  const scenario = { map: 906341308, combat: 1879268575, bot: 17, strategy: 'defense' } as const
+  let saved = createGame(legacy, scenario)
+  run(legacy, scenario, ({ action }) => {
+    if (saved.reward?.kind === 'cards' && saved.reward.offers.includes('gauge') && saved.deck.length === 6) return
+    saved = act(legacy, saved, action)
+  })
+  expect(saved).toMatchObject({ phase: 'reward', reward: { kind: 'cards', offers: expect.arrayContaining(['gauge']) } })
+  expect(saved.deck).toHaveLength(6)
+  expect(observe(legacy, saved).reward).toMatchObject({ offers: expect.arrayContaining([
+    expect.objectContaining({ card: expect.objectContaining({ id: 'gauge' }), add: false }),
+  ]) })
+  await page.addInitScript(save => {
+    if (!localStorage.getItem('random-adventure-save')) localStorage.setItem('random-adventure-save', save)
+  }, JSON.stringify({ state: { game: saved }, version: 2 }))
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const stage = page.getByRole('region', { name: 'Plansza wyprawy' })
+  await expect(stage).toContainText('Kart w talii · 6 · bez limitu')
+  await stage.getByRole('button', { name: /Pęknięty manometr/ }).click()
+  await stage.getByRole('button', { name: 'Dodaj do talii' }).click()
+  await page.reload()
+  await expect(stage).toContainText('Kart w talii · 7 · bez limitu')
+  await expect(stage.getByRole('status')).toContainText('Dodano do talii · Pęknięty manometr')
+  const remove = stage.getByRole('button', { name: 'Wybierz kartę do usunięcia za 9 złota' })
+  await remove.click()
+  await stage.getByRole('button', { name: 'Anuluj usuwanie' }).click()
+  await expect(stage).toContainText(`${saved.gold} złota w sakiewce`)
+  await stage.getByRole('button', { name: 'Dalej', exact: true }).click()
+  const deck = page.getByRole('dialog', { name: 'Talia' })
+  await page.getByRole('button', { name: 'Talia', exact: true }).click()
+  await expect(deck).toContainText('Kart w talii · 7 · bez limitu')
+  await expect(deck.getByText('Pęknięty manometr')).toHaveCount(1)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
 })
 
 test('w zapisanej walce z Szkółki strzępek Skupienie zachowuje się po odświeżeniu', async ({ page }) => {
@@ -405,12 +456,13 @@ test('w zapisanej walce z Szkółki strzępek Skupienie zachowuje się po odświ
   await page.goto('/')
   await expect(page.getByRole('heading', { name: nursery.name })).toBeVisible()
   await expect(page.getByText('−2 do ataków · 1 t.')).toBeVisible()
-  await expect(page.getByText(/Rośnie przy pierwszym wejściu do komnaty/)).toBeVisible()
+  await expect(page.getByText(/Rośnie przy pierwszym wejściu do komnaty/)).toBeHidden()
   const threat = page.getByRole('button', { name: 'Zagrożenie', exact: true })
   await threat.hover()
-  const thresholds = page.getByRole('tooltip').filter({ hasText: /Co 6 odkryć/ })
+  const thresholds = page.getByRole('tooltip').filter({ hasText: /Co 6 nowych komnat/ })
   await expect(thresholds).toBeInViewport({ ratio: 1 })
-  await expect(thresholds).toContainText('Co 11 odkryć')
+  await expect(thresholds).toContainText('Premia dla wrogów w zwykłych walkach wynosi')
+  await expect(thresholds).toContainText('Co 11 nowych komnat')
   await page.keyboard.press('Escape')
   await expect(thresholds).toBeHidden()
   await threat.focus()
@@ -456,7 +508,7 @@ test.describe('opisy na ekranie dotykowym', () => {
     await page.getByRole('button', { name: 'Zagrożenie', exact: true }).tap()
     const tip = page.getByRole('tooltip')
     await expect(tip).toBeInViewport({ ratio: 1 })
-    await expect(tip).toContainText('Co 5 odkryć')
+    await expect(tip).toContainText('Co 5 nowych komnat')
     await page.getByRole('heading', { name: 'Aktualna komnata' }).tap()
     await expect(tip).toHaveCount(0)
     await page.getByRole('button', { name: 'Menu gry', exact: true }).tap()
@@ -551,15 +603,15 @@ test('wydarzenie przyznaje modyfikator na odkrycia i nie pojawia się ponownie',
   for (const room of route.slice(1)) await page.locator(`[data-room="${room.id}"]`).click()
   await page.getByRole('button', { name: 'Zbadaj wydarzenie' }).click()
   await page.getByRole('button', { name: /^Złóż przysięgę/ }).click()
-  await expect(page.getByText('Przysięga tarczy', { exact: true }).locator('..')).toContainText('Pozostałe odkrycia: 3')
+  await expect(page.getByText('Przysięga tarczy', { exact: true }).locator('..')).toContainText('Pozostałe nowe komnaty: 3')
   await page.reload()
   await expect(page.getByRole('button', { name: 'Zbadaj wydarzenie' })).toHaveCount(0)
   const junction = route.at(-2)!
   await page.locator(`[data-room="${junction.id}"]`).click()
-  await expect(page.getByText('Przysięga tarczy', { exact: true }).locator('..')).toContainText('Pozostałe odkrycia: 3')
+  await expect(page.getByText('Przysięga tarczy', { exact: true }).locator('..')).toContainText('Pozostałe nowe komnaty: 3')
   const chest = layout.find(room => room.kind === 'chest' && junction.links.includes(room.id))!
   await page.locator(`[data-room="${chest.id}"]`).click()
-  await expect(page.getByText('Przysięga tarczy', { exact: true }).locator('..')).toContainText('Pozostałe odkrycia: 2')
+  await expect(page.getByText('Przysięga tarczy', { exact: true }).locator('..')).toContainText('Pozostałe nowe komnaty: 2')
 })
 
 for (const definition of [legacyDefinition, previousDefinition, rewardsDefinition, expeditionDefinition]) {

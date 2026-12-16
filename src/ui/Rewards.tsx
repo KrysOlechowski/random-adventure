@@ -2,6 +2,7 @@ import { Archive, ArrowRight, Layers3 } from 'lucide-react'
 import { useState } from 'react'
 import type { GameView } from '../engine/game'
 import type { Action, Adventure, Item } from '../engine/types'
+import { CardRemoval } from './Expedition'
 import { CardFace, itemStats, rarityLabels, slotInfo } from './pieces'
 import styles from './game.module.css'
 
@@ -19,11 +20,20 @@ export function Rewards({ view, adventure, send }: { view: GameView; adventure: 
   const reward = view.reward!
   const price = view.expedition?.price
   const [picked, setPicked] = useState<string | undefined>(() => reward.kind === 'cards' && price !== undefined ? reward.offers[0].card.id : undefined)
-  const offer = reward.kind === 'cards' && reward.offers.find(offer => offer.card.id === picked)
+  const [removing, setRemoving] = useState(false)
+  const offer = reward.kind === 'cards' ? reward.offers.find(offer => offer.card.id === picked) : undefined
+  const removal = reward.kind === 'cards' ? reward.removal : null
+  const full = view.deckLimit !== undefined && view.deck.length >= view.deckLimit
+  const take = <button className={styles.primary} disabled={!offer?.add} onClick={() => {
+    if (offer) send({ type: 'takeCard', card: offer.card.id })
+  }}>
+    {price === undefined ? 'Dodaj do talii' : 'Kup kartę'} <ArrowRight size={16} />
+  </button>
   return <div className={styles.rewards}>
     <header className={styles.stageHeader}>
       {reward.kind === 'cards'
-        ? <><div><Layers3 size={17} /><h2>{price === undefined ? 'Nagroda za walkę' : 'Karta handlarza'}</h2></div><span>{view.deck.length} / {adventure.rules.deck!.max} kart</span></>
+        ? <><div><Layers3 size={17} /><h2>{price === undefined ? 'Nagroda za walkę' : 'Karta handlarza'}</h2></div>
+          <span>Kart w talii · {view.deck.length}{view.deckLimit === undefined ? ' · bez limitu' : ` / ${view.deckLimit} (limit)`}</span></>
         : <div><Archive size={17} /><h2>{price === undefined ? 'Znalezisko w skrzyni' : 'Wyposażenie handlarza'}</h2></div>}
     </header>
     <div className={styles.rewardBody}>
@@ -31,11 +41,15 @@ export function Rewards({ view, adventure, send }: { view: GameView; adventure: 
         : reward.kind === 'cards' ? (reward.battleGold === undefined ? 'Złoto za walkę jest już w sakiewce.'
           : `Zdobyte złoto trafiło do sakiewki (+${reward.battleGold}).`) : view.log.at(-1)}</p>
       {reward.kind === 'cards' ? <>
-        <h3>{price === undefined ? 'Opcjonalna karta' : 'Wybierz kartę'}</h3>
-        <div className={styles.offers}>
-          {reward.offers.map(({ card }) => <CardFace key={card.id} card={card}
-            selected={picked === card.id} action={() => setPicked(card.id)} />)}
-        </div>
+        {reward.taken ? <p role="status">Dodano do talii · <strong>{reward.taken.name}</strong></p> : <>
+          <h3>{price === undefined ? 'Opcjonalna karta' : 'Wybierz kartę'}</h3>
+          {full && <p>Talia osiągnęła limit {view.deckLimit} kart. Aby wziąć nową kartę, wybierz kartę do wymiany.</p>}
+          <div className={styles.offers}>
+            {reward.offers.map(({ card }) => <CardFace key={card.id} card={card}
+              selected={picked === card.id} action={() => setPicked(card.id)} />)}
+          </div>
+          {removal && take}
+        </>}
         {offer && !offer.add && <div className={styles.replaceList}>
           <h4>Wybierz kartę do wymiany</h4>
           <div>{view.deck.map((id, index) => {
@@ -46,6 +60,19 @@ export function Rewards({ view, adventure, send }: { view: GameView; adventure: 
               onClick={() => send({ type: 'takeCard', card: offer.card.id, replace: index })}>Wymień: {card.name}</button>
           })}</div>
         </div>}
+        {removal && <section className={styles.rewardRemoval} aria-label="Opcjonalne usunięcie karty">
+          {reward.removed ? <p role="status">Usunięto z talii · <strong>{reward.removed.name}</strong> · −{removal.price} złota</p>
+            : <>
+              <button className={styles.secondary} aria-expanded={removing} disabled={!removal.affordable || !removal.choices.length}
+                onClick={() => setRemoving(!removing)}>Wybierz kartę do usunięcia za {removal.price} złota</button>
+              <p className={styles.rewardLog}>{view.gold} złota w sakiewce</p>
+              {!removal.affordable ? <p>Za mało złota.</p> : !removal.choices.length &&
+                <p>W talii muszą zostać co najmniej {adventure.rules.deck?.min ?? 3} karty, w tym atak i obrona.</p>}
+              {removing && <CardRemoval adventure={adventure} deck={view.deck} price={removal.price}
+                choices={removal.choices} allowed={removal.affordable} cancel={() => setRemoving(false)}
+                confirm={index => send({ type: 'removeCard', index })} />}
+            </>}
+        </section>}
       </> : <>
         <h3>{slotInfo[reward.item.slot].label}</h3>
         <div className={styles.itemComparison}>
@@ -55,10 +82,12 @@ export function Rewards({ view, adventure, send }: { view: GameView; adventure: 
       </>}
     </div>
     <footer className={styles.rewardFooter}>
-      <button className={styles.secondary} onClick={() => send({ type: 'skipReward' })}>{price !== undefined ? 'Anuluj zakup' : reward.kind === 'cards' ? 'Dalej bez karty' : 'Zachowaj obecne'}</button>
+      <button className={removal ? styles.primary : styles.secondary} onClick={() => send({ type: 'skipReward' })}>
+        {price !== undefined ? 'Anuluj zakup' : reward.kind === 'item' ? 'Zachowaj obecne' : reward.taken ? 'Dalej' : 'Dalej bez karty'}
+      </button>
       {reward.kind === 'item'
         ? <button className={styles.primary} onClick={() => send({ type: 'equip' })}>{price === undefined ? 'Załóż' : 'Kup i załóż'} <ArrowRight size={16} /></button>
-        : offer && offer.add && <button className={styles.primary} onClick={() => send({ type: 'takeCard', card: offer.card.id })}>{price === undefined ? 'Dodaj do talii' : 'Kup kartę'} <ArrowRight size={16} /></button>}
+        : !removal && offer?.add && take}
     </footer>
   </div>
 }

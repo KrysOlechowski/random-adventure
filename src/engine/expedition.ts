@@ -1,7 +1,7 @@
 import { routesFrom } from '../generator/paths.ts'
 import { note } from './log.ts'
 import { next } from './random.ts'
-import { acceptsDeck, equipmentStats } from './rewards.ts'
+import { deckWithoutCard, equipmentStats, removableCards } from './rewards.ts'
 import { pendingChapter, storyFinaleEffects } from './story.ts'
 import type { Action, Adventure, Game, MerchantOffer, Quest, Room, TrapChoice, WorldModifier } from './types.ts'
 
@@ -50,7 +50,7 @@ export function moveBlock(adventure: Adventure, game: Game, from: Room, to: Room
 function modifierDetail(modifier: WorldModifier) {
   return [
     modifier.enemyAttack ? `${modifier.enemyAttack > 0 ? '+' : '−'}${Math.abs(modifier.enemyAttack)} ataku wrogów` : '',
-    modifier.startBlock ? `+${modifier.startBlock} obrony na start` : '',
+    modifier.startBlock ? `+${modifier.startBlock} obrony na początku walki` : '',
   ].filter(Boolean).join(' · ')
 }
 
@@ -106,13 +106,6 @@ export function afterPurchase(adventure: Adventure, game: Game, id: string | und
     world: { ...game.world!, merchant: { ...merchant, bought: [...merchant.bought, id] } } }
 }
 
-function removable(adventure: Adventure, game: Game) {
-  return game.deck.flatMap((id, index) => {
-    const next = game.deck.filter((_, position) => position !== index)
-    return acceptsDeck(adventure, next) ? [{ id, index }] : []
-  })
-}
-
 function trade(adventure: Adventure, game: Game, action: Extract<Action, { type: 'visitShop' }>): Game {
   const offer = merchantOffers(adventure, game).find(offer => offer.id === action.offer)
   if (!offer || game.gold < offer.price) return game
@@ -123,9 +116,8 @@ function trade(adventure: Adventure, game: Game, action: Extract<Action, { type:
       return note({ ...afterPurchase(adventure, game, offer.id)!, hp }, `Leczenie · +${hp - game.hp} PŻ · −${offer.price} złota`)
     }
     case 'remove': {
-      if (!removable(adventure, game).some(card => card.index === action.remove)) return game
-      return note({ ...afterPurchase(adventure, game, offer.id)!,
-        deck: game.deck.filter((_, index) => action.remove !== index) }, `Usunięto kartę · −${offer.price} złota`)
+      const deck = action.remove === undefined ? null : deckWithoutCard(adventure, game.deck, action.remove)
+      return deck ? note({ ...afterPurchase(adventure, game, offer.id)!, deck }, `Usunięto kartę · −${offer.price} złota`) : game
     }
     case 'card':
       return { ...game, phase: 'reward', reward: { kind: 'cards', offers: [offer.card], purchase: offer.id } }
@@ -161,7 +153,7 @@ function eventOptions(adventure: Adventure, game: Game, room: Room) {
     const detail = [
       gold ? `${gold > 0 ? '+' : '−'}${Math.abs(gold)} złota` : '',
       hp ? `${hp > 0 ? '+' : '−'}${Math.abs(hp)} PŻ` : '',
-      modifier ? `${modifier.name} · ${modifierDetail(modifier)} · ${modifier.discoveries} odkryć` : '',
+      modifier ? `${modifier.name} · ${modifierDetail(modifier)} · Działa w kolejnych ${modifier.discoveries} nieodwiedzonych komnatach` : '',
       choice.finale?.bossHp ? `Boss zacznie z PŻ mniejszymi o ${choice.finale.bossHp}` : '',
       choice.finale?.startBlock ? `+${choice.finale.startBlock} obrony na start finału` : '',
     ].filter(Boolean).join(' · ')
@@ -245,7 +237,8 @@ export function observeExpedition(adventure: Adventure, game: Game, room: Room) 
   const { quests } = adventure.expedition
   const availableQuest = quests.find(quest => quest.id === room.npc?.quest)
   const npcQuestState = availableQuest && game.world.quests[availableQuest.id]
-  const removeChoices = removable(adventure, game)
+  const merchant = game.world.merchant?.roomId === room.id
+  const removeChoices = merchant ? removableCards(adventure, game.deck) : []
   return {
     quests: quests.flatMap(quest => {
       const state = game.world!.quests[quest.id]
@@ -268,7 +261,7 @@ export function observeExpedition(adventure: Adventure, game: Game, room: Room) 
     trap: trapOptions(adventure, game, room),
     trapClue: room.trap?.mechanism?.clue,
     event: eventOptions(adventure, game, room),
-    merchant: game.world.merchant?.roomId === room.id ? {
+    merchant: merchant ? {
       offers: merchantOffers(adventure, game).map(offer => ({ ...offer, ...describeOffer(adventure, offer),
         allowed: game.gold >= offer.price && (offer.kind === 'heal' ? game.hp < game.maxHp : offer.kind !== 'remove' || removeChoices.length > 0),
       })),

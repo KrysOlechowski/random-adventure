@@ -3,8 +3,13 @@ import { updateQuests } from './expedition.ts'
 import type { Adventure, Combat, Enemy, Game, Intent } from './types.ts'
 
 export function updateExpeditionSave(game: Game, adventure: Adventure, previous: Adventure): Game {
-  const updatedVersion = game.adventure === 'iron-keep' && game.version === 6 && adventure.version === 7
-    || game.adventure === 'mycelial-hollow' && game.version === 3 && adventure.version === 4
+  const updatedRewards = game.adventure === 'iron-keep' && game.version === 7 && adventure.version === 8
+    || game.adventure === 'mycelial-hollow' && game.version === 4 && adventure.version === 5
+    || game.adventure === 'sluice-below' && game.version === 1 && adventure.version === 2
+  if (updatedRewards) return { ...game, version: adventure.version }
+
+  const updatedVersion = game.adventure === 'iron-keep' && game.version === 6 && adventure.version === 8
+    || game.adventure === 'mycelial-hollow' && game.version === 3 && adventure.version === 5
   if (!updatedVersion || !adventure.generation) return game
 
   const cache = game.adventure === 'iron-keep'

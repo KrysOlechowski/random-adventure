@@ -147,7 +147,8 @@ export function balance(adventure: Adventure, settings: BalanceSettings) {
   const { candidate, tuning } = winning!
   validate(candidate, scenarios(settings.holdoutSeed, settings.validationSeeds), settings.validationSeeds)
   const evaluated = evaluate(candidate, holdout)
-  const benchmark = deckSizes.filter(size => size <= (candidate.rules.deck?.max ?? 5)).map(size => {
+  const benchmarkLimit = candidate.rules.deck ? candidate.rules.deck.max ?? Infinity : 5
+  const benchmark = deckSizes.filter(size => size <= benchmarkLimit).map(size => {
     const variant = fixedBenchmark(candidate, paired, size)
     return { size, stats: headline(healthy(variant)), runs: variant }
   })

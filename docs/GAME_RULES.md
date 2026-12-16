@@ -6,7 +6,7 @@ Nowa wyprawa „Pod żelazną twierdzą” losuje od 18 do 22 komnat, w tym 7–
 
 Wejście jest widoczne od początku. Po wyborze talii możesz kliknąć sąsiadujący kafelek. Zawartość komnaty i dalsze przejścia poznajesz przy wejściu. Walka, skrzynia i odpoczynek są jednorazowe. Możesz wrócić i skorzystać z niewykorzystanego odpoczynku albo nieotwartej skrzyni.
 
-Zagrożenie rośnie przy pierwszym wejściu do komnaty po rozpoczęciu lochu. Przekroczenie progów w momencie wejścia daje nowym zwykłym przeciwnikom premię do PŻ oraz obrażeń ataku. Boss zachowuje bazowe statystyki. Aktualne premie znajdziesz w panelu komnaty.
+Zagrożenie rośnie przy pierwszym wejściu do komnaty po rozpoczęciu lochu. Przekroczenie progów w momencie wejścia daje nowym zwykłym przeciwnikom premię do PŻ oraz obrażeń ataku. Boss zachowuje bazowe statystyki. Etykieta **Zagrożenie** w panelu komnaty pokazuje aktualne premie po najechaniu, zaznaczeniu klawiaturą lub dotknięciu.
 
 ## Walka i talia
 
@@ -14,7 +14,7 @@ W nowej wyprawie talia startowa zawiera sześć kart. Bohater ma 40 PŻ i 2 ener
 
 Zagranie karty wydaje energię i odrzuca ją. Po wyczerpaniu stosu dobierania silnik tasuje dostępne odrzucone karty. Karty z limitem użyć pozostają w odrzuconych po wyczerpaniu i odzyskują limit w kolejnej walce. Kontratak działa do końca najbliższej tury wrogów i uderza każdego wroga, który zaatakuje bohatera. Obrona bohatera spada na początku jego tury. Obrona przeciwnika znika przed jego kolejną akcją. Zdrowie utrzymuje się po walce.
 
-Złoto trafia do sakiewki po wygranej. Po zwykłej walce gracz widzi trzy różne oferty kart. Może dodać jedną kartę, wymienić kartę przy pełnej talii lub wybrać **Dalej bez karty**. Talia ma 3–7 miejsc i zachowuje kartę ataku oraz kartę obrony. Śmierć kończy rozgrywkę, a pokonanie bossa daje zwycięstwo.
+Złoto trafia do sakiewki po wygranej. Po zwykłej walce możesz dodać jedną z trzech kart i osobno usunąć jedną kartę z talii za 9 złota w Twierdzy i stacji pomp lub 8 w Grzybni. Obie czynności są opcjonalne. W aktualnych wyprawach talia ma co najmniej trzy karty, w tym atak i obronę, i może rosnąć w miarę dobierania nagród. Nagroda i podgląd talii pokazują liczbę kart oraz limit, jeśli obowiązuje w starszym zapisie. Śmierć kończy rozgrywkę, a pokonanie bossa daje zwycięstwo.
 
 ## Wyposażenie
 
@@ -39,13 +39,13 @@ Archiwistka zleca opcjonalne odnalezienie Pieczęci popiołu. Ruch po znanych ka
 
 Z nierozwiązanej pułapki możesz wrócić na znany kafelek. Wskazówka opisuje mechanizm. Właściwy ruch rozbraja go bez kosztu, pomyłka uruchamia pułapkę. Do dyspozycji są też rozbrojenie za pomocą odpowiedniego wyposażenia, opłata w niektórych komnatach i przejście kosztem PŻ. Pułapka zostawia co najmniej 1 PŻ i po rozstrzygnięciu nie uruchamia się ponownie.
 
-Wydarzenie można ominąć. Rozstrzygnięte wydarzenia i pomoc medyka są jednorazowe. Modyfikator świata podaje premię lub karę oraz liczbę pozostałych odkryć. Działa również w chwili wejścia do ostatniej objętej komnaty. Modyfikator ataku wpływa na zwykłych przeciwników rozpoczynających walkę. Premia obrony daje blok na początku pierwszej tury.
+Wydarzenie można ominąć. Rozstrzygnięte wydarzenia i pomoc medyka są jednorazowe. Modyfikator świata podaje premię lub karę oraz liczbę pozostałych nowych komnat. Licznik zużywa się przy pierwszym wejściu do komnaty. Efekt działa jeszcze przy wejściu do ostatniej komnaty objętej modyfikatorem. Modyfikator ataku wpływa na zwykłych przeciwników rozpoczynających walkę. Premia obrony daje blok na początku pierwszej tury.
 
 ## Handel
 
 Handlarz pojawia się po drugiej i piątej wygranej zwykłej walce. Dodatkowe wizyty wynikają z seeda walki i konfiguracji. Handel otwiera się w komnacie po rozstrzygnięciu nagrody karcianej. Wyjście zamyka tę wizytę, a powrót nie przywraca sklepu.
 
-Kupione leczenie działa natychmiast. Możesz usunąć jedną kartę na wizytę, za 9 złota w Twierdzy albo 8 złota w Grzybni. Wybierasz ją z podglądu własnej talii. Talia musi nadal zawierać atak i obronę oraz mieścić się w limicie. Za kartę lub wyposażenie płacisz po potwierdzeniu dodania, wymiany albo założenia. Każda oferta jest dostępna raz na wizytę.
+Kupione leczenie działa natychmiast. U handlarza możesz usunąć jedną kartę na wizytę za 9 złota w Twierdzy i stacji pomp lub 8 w Grzybni. Wybierasz ją z podglądu własnej talii. Za kartę lub wyposażenie płacisz po potwierdzeniu dodania albo założenia. Każda oferta jest dostępna raz na wizytę.
 
 ## Serce Grzybni
 
@@ -55,6 +55,6 @@ Pędraki nakładają truciznę, a Opiekunki leczą rannych przeciwników. W tali
 
 ## Gdy stanęły pompy
 
-Wyprawa rozgrywa się w stacji pomp pod zalaną dzielnicą. Trasa do sterowni ma 12–14 komnat i cztery obowiązkowe rozdziały. Najbliższy cel widać pod mapą. W rozdzielni wybierasz którędy spuścić wodę, a wybór wpływa na warunki walki finałowej i epilog. Boczne zadanie pozwala sprowadzić łódź ratunkową i osłabić Regulator Nurtu. Talia startuje z pięcioma kartami, a limit to sześć. W tej wyprawie dobierasz do pięciu kart na otwarcie i do pięciu w kolejnych turach.
+Wyprawa rozgrywa się w stacji pomp pod zalaną dzielnicą. Trasa do sterowni ma 12–14 komnat i cztery obowiązkowe rozdziały. Najbliższy cel widać pod mapą. W rozdzielni wybierasz którędy spuścić wodę, a wybór wpływa na warunki walki finałowej i epilog. Boczne zadanie pozwala sprowadzić łódź ratunkową i osłabić Regulator Nurtu. Talia startuje z pięcioma kartami. W tej wyprawie dobierasz do pięciu kart na otwarcie i do pięciu w kolejnych turach.
 
 We wszystkich światach mapa oznacza sąsiednie wejście do finału. Przed przejściem gra pokazuje imię przeciwnika i przypomina, że zwycięstwo zakończy wyprawę.

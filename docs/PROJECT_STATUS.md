@@ -1,5 +1,13 @@
 # Status projektu
 
+## Wprowadzenie i opcje nagrody za walkę
+
+Przed wyborem talii widać krótkie wprowadzenie do wyprawy. Etykieta **Zagrożenie** pokazuje bieżącą premię w podpowiedzi. Wybory wydarzeń oraz aktywne modyfikatory podają czas działania w nowych komnatach. Licznik zmienia się przy pierwszym wejściu do komnaty.
+
+Twierdza v8, Grzybnia v5 i stacja pomp v2 pozwalają po zwykłej walce dodać jedną kartę, osobno usunąć jedną za złoto albo przejść dalej. Opłata wynosi 9 złota w Twierdzy i stacji pomp oraz 8 w Grzybni. Aktualne wyprawy nie mają górnego limitu talii. Ekran nagrody i podgląd talii pokazują jej rozmiar i obowiązujący limit. Bezpośrednio poprzednie wersje zapisów przechodzą na nowe zasady, w tym zapis pozostawiony na ekranie nagrody.
+
+Build, 41 testów Vitest i 15 testów Playwright przeszły. Na seedach mapy `906341308` i walki `1879268575` test Chromium wznowił nagrodę w stacji pomp, dodał Pęknięty manometr jako siódmą kartę i po odświeżeniu potwierdził możliwość przejścia dalej. Walidator sprawdził po 10 000 seedów mapy na świat. W 1000 partii na świat silnik doprowadził każdą symulację do zwycięstwa albo porażki bez błędnych komend i cykli. Raporty balansu poniżej opisują starsze konfiguracje.
+
 ## Generator rozdziałów i wyprawa Gdy stanęły pompy
 
 Generator losuje główny korytarz i odnogi, a rozdziały osadza na określonych pozycjach wymaganej sekwencji komnat. Walidator sprawdza ich kolejność, budżety i wykonalność obowiązkowych decyzji. Rozstrzygnięte komnaty wyznaczają postęp rozdziałów. Wybory są zapisane w stanie i mogą zmienić walkę finałową oraz epilog. We wszystkich światach mapa oznacza sąsiedni finał, a potwierdzenie wejścia podaje nazwę bossa.

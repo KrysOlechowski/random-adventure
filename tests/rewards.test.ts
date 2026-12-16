@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import definition from '../adventures/legacy/iron-keep-v3.json'
+import pumpDefinition from '../adventures/sluice-below.json'
 import { act, createGame, observe } from '../src/engine/game'
 import { layoutBudget } from '../src/validation/layout'
 import { buildLayout } from '../src/generator/layout'
@@ -94,6 +95,35 @@ describe('walka kilku przeciwników', () => {
 })
 
 describe('talia i skrzynie', () => {
+  it('po walce niezależnie dodaje kartę, usuwa ją za opłatą lub pomija obie decyzje', () => {
+    const pumps = pumpDefinition as unknown as Adventure
+    const initial = createGame(pumps, { map: 906341308, combat: 1879268575 })
+    const deck = ['shear', 'brace', 'brace', 'gauge', 'gauge', 'gauge']
+    const ready: Game = { ...initial, phase: 'reward', deck, gold: 20,
+      reward: { kind: 'cards', offers: ['joint', 'gauge', 'brace'] } }
+    const take = { type: 'takeCard', card: 'gauge' } as const
+    const remove = { type: 'removeCard', index: 1 } as const
+    const finish = { type: 'skipReward' } as const
+    const added = act(pumps, ready, take)
+    const removed = act(pumps, ready, remove)
+    expect(act(pumps, ready, finish)).toMatchObject({ deck, gold: 20, phase: 'map' })
+    expect(act(pumps, added, finish)).toMatchObject({ deck: [...deck, 'gauge'], gold: 20, phase: 'map' })
+    expect(act(pumps, removed, finish)).toMatchObject({ deck: ['shear', 'brace', 'gauge', 'gauge', 'gauge'], gold: 11, phase: 'map' })
+    expect(act(pumps, added, remove)).toEqual(expect.objectContaining({
+      deck: act(pumps, removed, take).deck, gold: 11, phase: 'reward',
+    }))
+    expect(act(pumps, added, take)).toBe(added)
+    expect(act(pumps, removed, remove)).toBe(removed)
+    expect(act(pumps, ready, { ...take, replace: 1 })).toBe(ready)
+    expect(act(pumps, ready, { ...remove, index: 0 })).toBe(ready)
+    expect(act(pumps, removed, { ...remove, index: 1 })).toBe(removed)
+    const small = { ...ready, deck: ['shear', 'brace', 'gauge'] }
+    expect(act(pumps, small, { ...remove, index: 2 })).toBe(small)
+    const poor = { ...ready, gold: 8 }
+    expect(act(pumps, poor, remove)).toBe(poor)
+    expect(observe(pumps, poor).reward).toMatchObject({ removal: { price: 9, affordable: false } })
+  })
+
   it('dodaje piątą kartę, wymaga wymiany i chroni podstawową obronę oraz atak', () => {
     const ready: Game = { ...game, phase: 'reward', reward: { kind: 'cards', offers: ['double', 'venom', 'bastion'] } }
     const added = act(adventure, ready, { type: 'takeCard', card: 'double' })

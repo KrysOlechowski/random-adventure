@@ -1,6 +1,6 @@
 {
   "id": "sluice-below",
-  "version": 1,
+  "version": 2,
   "title": "Gdy stanęły pompy",
   "subtitle": "Pod zatopioną dzielnicą",
   "objective": "Pokonaj Regulator Nurtu",
@@ -26,7 +26,7 @@
     },
     "deck": {
       "min": 3,
-      "max": 6,
+      "removeAfterBattle": 9,
       "rewards": [
         "shear",
         "brace",
@@ -496,7 +496,7 @@
       ]
     },
     "story": {
-      "intro": "W nocy stanęły pompy Dolnej Dzielnicy. Woda weszła do mieszkań, choć w rzece opadała. Ostatni człowiek z nocnej zmiany czekał przy włazie i przez całą godzinę słyszał pod ziemią pracujący silnik.",
+      "intro": "W nocy stanęły pompy Dolnej Dzielnicy. Woda weszła do mieszkań, choć w rzece opadała. Zejdź do stacji, przeczytaj nocny meldunek i zatrzymaj Regulator Nurtu, zanim zaleje resztę dzielnicy.",
       "briefing": "Sterownia jest otwarta. Dopóki Regulator czerpie prąd z turbiny, będzie ponownie zamykał grodzie.",
       "epilogue": "Po zatrzymaniu Regulatora załoga po raz pierwszy od nocy mogła ręcznie ustawić grodzie.",
       "chapters": [

@@ -39,7 +39,7 @@ export function fixedDeckSize(adventure: Adventure, size: DeckSize): Adventure {
   })
   if (!adventure.rules.deck) return { ...adventure, starters: decks }
   return { ...adventure, starters: decks,
-    rules: { ...adventure.rules, deck: { ...adventure.rules.deck, min: size, max: size } } }
+    rules: { ...adventure.rules, deck: { min: size, max: size, rewards: adventure.rules.deck.rewards } } }
 }
 
 function signature(game: Game, cards: Map<string, Card>) {
@@ -91,11 +91,12 @@ function consumeMetrics(result: Run, view: GameView, before: Game, after: Game, 
   const delta = after.gold - before.gold
   result.gold.earned += Math.max(0, delta)
   result.gold.spent += Math.max(0, -delta)
-  const purchase = delta < 0 && (action.type === 'visitShop' || before.reward?.purchase)
+  const purchase = delta < 0 && (action.type === 'visitShop' || action.type === 'removeCard' || before.reward?.purchase)
   if (purchase) {
     result.purchases.total++
     if (action.type === 'equip') result.purchases.item++
     if (action.type === 'takeCard') result.purchases.card++
+    if (action.type === 'removeCard') result.purchases.remove++
     if (action.type === 'visitShop') {
       if (after.deck.length < before.deck.length) result.purchases.remove++
       if (after.hp > before.hp) result.purchases.heal++

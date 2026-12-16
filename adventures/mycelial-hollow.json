@@ -1,8 +1,9 @@
 {
   "id": "mycelial-hollow",
-  "version": 4,
+  "version": 5,
   "title": "Serce Grzybni",
   "subtitle": "Podziemia pod martwym lasem",
+  "intro": "Pod martwym lasem rozrasta się grzybnia. Odszukaj Tkaczkę Kłączy i odnajdź Węzeł przewodni, który otworzy drogę do Matki Strzępek.",
   "objective": "Pokonaj Matkę Strzępek",
   "theme": {
     "accent": "#78a899",
@@ -25,7 +26,7 @@
     },
     "deck": {
       "min": 3,
-      "max": 7,
+      "removeAfterBattle": 8,
       "rewards": [
         "shear",
         "shell",

@@ -44,6 +44,7 @@ export default function App() {
   const expedition = view.expedition
   const completedChapter = view.story?.completed.find(chapter => chapter.roomId === view.room.id)
   const threat = adventure.rules.threat
+  const threatHelp = `Rośnie przy pierwszym wejściu do komnaty. Premia dla wrogów w zwykłych walkach wynosi +${view.threatBonus.hpPercent}% PŻ i +${view.threatBonus.attack} do obrażeń ataku.`
   const [modal, setModal] = useState<Modal | null>(null)
   const [newAdventure, setNewAdventure] = useState<string | null>(null)
   useEffect(() => {
@@ -83,7 +84,7 @@ export default function App() {
         <Counter Icon={Coins} label="Złoto" value={view.gold} />
         <Counter Icon={MapIcon} label="Komnaty" value={`${view.explored} / ${view.total}`} />
         {threat && <Counter Icon={Flame} accent="threat" label="Zagrożenie" value={view.threat}
-          hint="Zagrożenie rośnie przy pierwszym wejściu do komnaty i wzmacnia wrogów w zwykłych walkach." />}
+          hint={threatHelp} />}
       </div>
       <button className={styles.menuButton} onClick={() => open('menu')} aria-label="Menu gry"><Menu size={19} /><span>Menu</span></button>
     </header>
@@ -151,6 +152,7 @@ export default function App() {
           {view.phase === 'map' && view.room.resolved && view.room.kind === 'battle' && <div className={styles.roomNote}><Check size={14} /> Pokonano strażnika</div>}
         </div>
         {view.phase === 'setup' && <section className={styles.starters}>
+          {view.intro && <section className={styles.intro} aria-label="Wprowadzenie"><p>{view.intro}</p></section>}
           <h3>Wybierz talię startową</h3>
           <p className={styles.panelHelp}>
             {adventure.rules.openingDraw
@@ -168,10 +170,9 @@ export default function App() {
         </section>}
         {threat && <section className={styles.quest}>
           <h3><Hint className={styles.threatLabel}
-            description={`Co ${threat.hpEvery} odkryć wrogowie zyskują +${threat.hpStepPercent}% PŻ (maks. +${threat.hpMaxPercent}%). Co ${threat.attackEvery} odkryć zyskują +1 do obrażeń ataku (maks. +${threat.attackMax}). Boss ma własne statystyki.`}>
+            description={`${threatHelp} Co ${threat.hpEvery} nowych komnat wrogowie zyskują +${threat.hpStepPercent}% PŻ (maks. +${threat.hpMaxPercent}%). Co ${threat.attackEvery} nowych komnat zyskują +1 do obrażeń ataku (maks. +${threat.attackMax}). Boss ma własne statystyki.`}>
             Zagrożenie <span aria-hidden="true">· {view.threat}</span>
           </Hint></h3>
-          <p className={styles.panelHelp}>Rośnie przy pierwszym wejściu do komnaty. Premia dla wrogów w zwykłych walkach wynosi <strong>+{view.threatBonus.hpPercent}% PŻ</strong> i <strong>+{view.threatBonus.attack} do obrażeń ataku</strong>.</p>
         </section>}
         {expedition && <WorldEffects expedition={expedition} />}
         <section className={styles.quest}><h3>Misje</h3><Objective adventure={adventure} view={view} />
@@ -195,12 +196,13 @@ export default function App() {
       <div className={styles.mapPreview}><DungeonMap view={view} move={() => undefined} /></div>
     </Overlay>}
     {modal === 'deck' && <Overlay title="Talia" close={() => setModal(null)}>
-      {view.deck.length ? <div className={styles.deckGrid}>{view.deck.map((id, index) => <CardFace key={index} card={adventure.cards.find(card => card.id === id)!} />)}</div>
+      {view.deck.length ? <><p>Kart w talii · {view.deck.length} · {view.deckLimit === undefined ? 'bez limitu' : `limit ${view.deckLimit} kart`}</p>
+        <div className={styles.deckGrid}>{view.deck.map((id, index) => <CardFace key={index} card={adventure.cards.find(card => card.id === id)!} />)}</div></>
         : <p>Wybierz talię startową przy wejściu do lochu.</p>}
     </Overlay>}
     {modal === 'quest' && <Overlay title="Misje" close={() => setModal(null)}>
       <Objective adventure={adventure} view={view} />
-      {view.story && <StoryJournal story={view.story} />}
+      {view.story ? <StoryJournal story={view.story} /> : view.intro && <p>{view.intro}</p>}
       {expedition && <QuestList expedition={expedition} detailed />}
     </Overlay>}
     {modal === 'finale' && view.finale && <Overlay title="Finał wyprawy" close={() => setModal(null)}>

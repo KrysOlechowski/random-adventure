@@ -4,7 +4,7 @@ import { attackValue } from './effects.ts'
 import { afterPurchase, battleModifiers, interact, moveBlock, observeExpedition, onDiscovery, openMerchant, questTrails, updateQuests } from './expedition.ts'
 import { note } from './log.ts'
 import { shuffle } from './random.ts'
-import { acceptsDeck, deckWithReward, equipmentStats } from './rewards.ts'
+import { acceptsDeck, battleRemovalPrice, deckWithReward, deckWithoutCard, equipmentStats, removableCards } from './rewards.ts'
 import { threatAt } from './threat.ts'
 import { observeStory } from './story.ts'
 import type { Action, Adventure, Game, Room, Seeds } from './types.ts'
@@ -108,10 +108,24 @@ export function act(adventure: Adventure, game: Game, action: Action): Game {
       return note({ ...paid, hp, maxHp, equipment, phase: 'map', reward: null }, `Założono: ${item.name}`)
     }
     case 'takeCard': {
-      if (game.phase !== 'reward') return game
+      if (game.phase !== 'reward' || game.reward?.kind !== 'cards') return game
       const deck = deckWithReward(adventure, game, action.card, action.replace)
-      const paid = afterPurchase(adventure, game, game.reward?.purchase)
-      return deck && paid ? note({ ...paid, deck, phase: 'map', reward: null }, `Nowa karta: ${adventure.cards.find(card => card.id === action.card)!.name}`) : game
+      const paid = afterPurchase(adventure, game, game.reward.purchase)
+      if (!deck || !paid) return game
+      const pending = battleRemovalPrice(adventure, game) !== undefined
+      return note({ ...paid, deck, phase: pending ? 'reward' : 'map',
+        reward: pending ? { ...game.reward, taken: action.card } : null },
+        `Nowa karta: ${adventure.cards.find(card => card.id === action.card)!.name}`)
+    }
+    case 'removeCard': {
+      if (game.reward?.kind !== 'cards' || game.reward.removed) return game
+      const price = battleRemovalPrice(adventure, game)
+      if (price === undefined || game.gold < price) return game
+      const deck = deckWithoutCard(adventure, game.deck, action.index)
+      if (!deck) return game
+      const id = game.deck[action.index]
+      return note({ ...game, deck, gold: game.gold - price, reward: { ...game.reward, removed: id } },
+        `Usunięto kartę: ${adventure.cards.find(card => card.id === id)!.name} · −${price} złota`)
     }
     case 'skipReward':
       return game.phase === 'reward' ? { ...game, phase: 'map', reward: null } : game
@@ -154,14 +168,22 @@ export function observe(adventure: Adventure, game: Game) {
   const cardReward = game.reward?.kind === 'cards' ? game.reward : null
   const itemId = game.reward?.kind === 'item' ? game.reward.item : null
   const itemReward = adventure.items?.find(item => item.id === itemId)
+  const removalPrice = battleRemovalPrice(adventure, game)
+  const removalChoices = removalPrice !== undefined && !cardReward?.removed ? removableCards(adventure, game.deck) : []
   const reward = itemReward ? { kind: 'item' as const, item: itemReward, current: equipment.find(item => item.slot === itemReward.slot) }
-    : cardReward ? { kind: 'cards' as const, battleGold: cardReward.battleGold, offers: cardReward.offers.map(id => ({
-      card: adventure.cards.find(card => card.id === id)!,
-      add: !!deckWithReward(adventure, game, id),
-      replace: game.deck.flatMap((card, index) => deckWithReward(adventure, game, id, index) ? [{ card, index }] : []),
-    })) } : null
+    : cardReward ? { kind: 'cards' as const, battleGold: cardReward.battleGold,
+      taken: adventure.cards.find(card => card.id === cardReward.taken),
+      removed: adventure.cards.find(card => card.id === cardReward.removed),
+      removal: removalPrice === undefined ? null : { price: removalPrice, choices: removalChoices, affordable: game.gold >= removalPrice },
+      offers: cardReward.taken ? [] : cardReward.offers.map(id => ({
+        card: adventure.cards.find(card => card.id === id)!,
+        add: !!deckWithReward(adventure, game, id),
+        replace: game.deck.flatMap((card, index) => deckWithReward(adventure, game, id, index) ? [{ card, index }] : []),
+      })) } : null
   return {
     phase: game.phase, hp: game.hp, maxHp: game.maxHp, gold: game.gold, wins: game.wins, deck: game.deck,
+    deckLimit: adventure.rules.deck ? adventure.rules.deck.max : 5,
+    intro: story?.intro ?? adventure.intro,
     explored: game.visited.length, total: game.rooms.length, threat: game.visited.length - 1, story,
     finale: finale && {
       id: finale.id, name: finale.name,

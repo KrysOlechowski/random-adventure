@@ -19,8 +19,9 @@ export function assertRewards(adventure: Adventure) {
   const ids = new Set(adventure.cards.map(card => card.id))
   const rewards = new Set(rules.rewards)
   if (ids.size !== adventure.cards.length || rewards.size !== rules.rewards.length || rewards.size < 3
-      || [...rewards].some(id => !ids.has(id)) || !positive(rules.min) || !positive(rules.max)
-      || rules.min < 3 || rules.max > 7 || rules.min > rules.max
+      || [...rewards].some(id => !ids.has(id)) || !positive(rules.min) || rules.min < 3
+      || (rules.max !== undefined && (!positive(rules.max) || rules.max > 7 || rules.min > rules.max))
+      || (rules.removeAfterBattle !== undefined && (!positive(rules.removeAfterBattle) || rules.max !== undefined))
       || (adventure.rules.openingDraw !== undefined && !positive(adventure.rules.openingDraw))) {
     throw new Error('Nieprawidłowy limit talii lub pula nagród kart.')
   }
@@ -39,7 +40,7 @@ export function assertRewards(adventure: Adventure) {
   }
   for (const starter of adventure.starters) {
     const cards = starter.cards.map(id => adventure.cards.find(card => card.id === id))
-    if (cards.length < rules.min || cards.length > rules.max || cards.some(card => !card)
+    if (cards.length < rules.min || (rules.max !== undefined && cards.length > rules.max) || cards.some(card => !card)
         || !cards.some(card => card?.effect === 'attack') || !cards.some(card => card?.effect === 'block')) {
       throw new Error(`Nieprawidłowa talia startowa: ${starter.id}`)
     }

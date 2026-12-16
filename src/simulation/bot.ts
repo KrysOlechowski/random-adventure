@@ -195,6 +195,12 @@ export function makeBot(strategy: Strategy, botSeed: number) {
     previousCombat = null
     const damageCards = deck.filter(dealsDamage).length
     const canLoseCard = (index: number) => !dealsDamage(deck[index]) || damageCards > Math.ceil(deck.length / 2)
+    function removalChoice(available: { index: number }[]) {
+      const choices = available.filter(choice => random || canLoseCard(choice.index))
+      const worst = random ? pick(choices) : ordered(choices, choice => -cardValue(deck[choice.index], power))[0]?.item
+      if (worst && (random || (deck.length >= 5 && cardValue(deck[worst.index], power) <= 2.45))) return worst.index
+    }
+
     const reward = view.reward
     if (reward?.kind === 'item') {
       const gain = itemValue(reward.item, power) - itemValue(reward.current, power)
@@ -214,8 +220,12 @@ export function makeBot(strategy: Strategy, botSeed: number) {
         return choices
       })
       const best = random ? pick(options) : ordered(options, option => option.gain)[0]?.item
-      return best && (random ? roll() < .62 : best.gain > (view.expedition?.price ?? 0) * .075)
-        ? best.action : { type: 'skipReward' }
+      if (best && (random ? roll() < .62 : best.gain > (view.expedition?.price ?? 0) * .075)) return best.action
+      if (reward.removal?.affordable) {
+        const index = removalChoice(reward.removal.choices)
+        if (index !== undefined) return { type: 'removeCard', index }
+      }
+      return { type: 'skipReward' }
     }
 
     if (view.phase !== 'map') return null
@@ -237,10 +247,8 @@ export function makeBot(strategy: Strategy, botSeed: number) {
 
     function shopAction(offer: typeof shop[number]): Action | null {
       if (offer.kind === 'remove') {
-        const choices = world!.merchant!.removeChoices.filter(choice => random || canLoseCard(choice.index))
-        const worst = random ? pick(choices) : ordered(choices, choice => -cardValue(deck[choice.index], power))[0]?.item
-        if (!worst || (!random && (deck.length < 5 || cardValue(deck[worst.index], power) > 2.45))) return null
-        return { type: 'visitShop', offer: offer.id, remove: worst.index }
+        const remove = removalChoice(world!.merchant!.removeChoices)
+        return remove === undefined ? null : { type: 'visitShop', offer: offer.id, remove }
       }
       spentQuotes.add(`${location.id}:${offer.id}`)
       return { type: 'visitShop', offer: offer.id }

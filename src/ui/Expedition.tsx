@@ -67,7 +67,7 @@ export function WorldEffects({ expedition }: { expedition: ExpeditionView }) {
     <div className={styles.expeditionList}>
       {expedition.modifiers.map(effect => <div className={styles.expeditionRow} key={effect.id}>
         <Sparkles size={15} /><div><strong>{effect.name}</strong>
-          <small>{effect.detail} · Pozostałe odkrycia: {effect.remaining}</small></div>
+          <small>{effect.detail} · Pozostałe nowe komnaty: {effect.remaining}</small></div>
       </div>)}
     </div>
   </section>
@@ -115,15 +115,33 @@ export function InteractionOptions({ expedition, room, fullHealth, send, close }
   </div>
 }
 
+export function CardRemoval({ adventure, deck, choices, price, allowed, confirm, cancel }: {
+  adventure: Adventure; deck: string[]; choices: { index: number }[]; price: number; allowed: boolean
+  confirm: (index: number) => void; cancel?: () => void
+}) {
+  const [picked, setPicked] = useState<number>()
+  return <div className={styles.replaceList}>
+    <h4>Wybierz kartę do usunięcia</h4>
+    <div className={styles.removalCards}>{deck.map((id, index) => <CardFace key={index}
+      card={adventure.cards.find(card => card.id === id)!} selected={picked === index}
+      disabled={!choices.some(choice => choice.index === index)} action={() => setPicked(index)} />)}</div>
+    <p>W talii muszą zostać co najmniej {adventure.rules.deck?.min ?? 3} karty, w tym atak i obrona.</p>
+    <div className={styles.removalActions}>
+      {cancel && <button className={styles.secondary} onClick={cancel}>Anuluj usuwanie</button>}
+      <button className={styles.primary} disabled={!allowed || !choices.some(choice => choice.index === picked)} onClick={() => {
+        if (picked !== undefined) confirm(picked)
+      }}>Usuń kartę za {price} złota</button>
+    </div>
+  </div>
+}
+
 export function Shop({ adventure, view, send, close }: {
   adventure: Adventure; view: GameView; send: (action: Action) => void; close: () => void
 }) {
   const [removing, setRemoving] = useState<string>()
-  const [picked, setPicked] = useState<number>()
   const merchant = view.expedition?.merchant
   if (!merchant) return null
   const removal = merchant.offers.find(offer => offer.id === removing)
-  const allowed = merchant.removeChoices.some(choice => choice.index === picked)
 
   return <div className={styles.interactionOptions}>
     <div className={styles.shopBalance}><Coins size={16} /> {view.gold} złota</div>
@@ -131,7 +149,6 @@ export function Shop({ adventure, view, send, close }: {
       onClick={() => {
         if (offer.kind === 'remove') {
           setRemoving(offer.id)
-          setPicked(undefined)
           return
         }
         send({ type: 'visitShop', offer: offer.id })
@@ -140,17 +157,12 @@ export function Shop({ adventure, view, send, close }: {
       <ShoppingBag size={16} /><span><b>{offer.name}</b><small>{offer.detail}</small></span>
       <span className={styles.shopPrice}>{offer.price} <Coins size={13} /></span>
     </button>)}
-    {removal && <div className={styles.replaceList}>
-      <h4>Wybierz kartę do usunięcia</h4>
-      <div className={styles.removalCards}>{view.deck.map((id, index) => <CardFace key={index}
-        card={adventure.cards.find(card => card.id === id)!} selected={picked === index}
-        disabled={!merchant.removeChoices.some(choice => choice.index === index)} action={() => setPicked(index)} />)}</div>
-      <p>Zostaw w talii co najmniej jedną kartę ataku i obrony. Możesz usunąć jedną kartę na wizytę.</p>
-      <button className={styles.primary} disabled={!allowed || !removal.allowed} onClick={() => {
-        send({ type: 'visitShop', offer: removal.id, remove: picked })
+    {removal && <CardRemoval key={removal.id} adventure={adventure} deck={view.deck}
+      choices={merchant.removeChoices} price={removal.price} allowed={removal.allowed}
+      cancel={() => setRemoving(undefined)} confirm={index => {
+        send({ type: 'visitShop', offer: removal.id, remove: index })
         setRemoving(undefined)
-      }}>Usuń kartę za {removal.price} złota</button>
-    </div>}
+      }} />}
     {!merchant.offers.length && <p>Asortyment wyczerpany.</p>}
   </div>
 }

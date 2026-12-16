@@ -176,9 +176,10 @@ interface AdventureContent {
   version: number
   title: string
   subtitle: string
+  intro?: string
   objective: string
   theme: { accent: string; accentLight: string; floor: string; portrait: string; texture: string }
-  rules: { hp: number; energy: number; draw: number; openingDraw?: number; gold: number; threat?: ThreatRules; deck?: { min: number; max: number; rewards: string[] } }
+  rules: { hp: number; energy: number; draw: number; openingDraw?: number; gold: number; threat?: ThreatRules; deck?: { min: number; max?: number; rewards: string[]; removeAfterBattle?: number } }
   cards: Card[]
   starters: Starter[]
   enemies: Enemy[]
@@ -225,7 +226,7 @@ export interface Combat {
   discard: CardInstance[]
 }
 
-export type Reward = ({ kind: 'cards'; offers: string[]; battleGold?: number } | { kind: 'item'; item: string }) & { purchase?: string }
+export type Reward = ({ kind: 'cards'; offers: string[]; battleGold?: number; taken?: string; removed?: string } | { kind: 'item'; item: string }) & { purchase?: string }
 
 export interface Game {
   adventure: string
@@ -261,6 +262,7 @@ export type Action =
   | { type: 'openChest' }
   | { type: 'equip' }
   | { type: 'takeCard'; card: string; replace?: number }
+  | { type: 'removeCard'; index: number }
   | { type: 'skipReward' }
   | { type: 'acceptQuest' }
   | { type: 'npcHeal' }
