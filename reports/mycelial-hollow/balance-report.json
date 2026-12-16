@@ -1,0 +1,209 @@
+{
+  "status": "PASS",
+  "adventure": {
+    "id": "mycelial-hollow",
+    "sourceVersion": 4,
+    "version": 4
+  },
+  "simulations": 2900,
+  "sample": {
+    "training": 1000,
+    "holdout": 1000,
+    "competentHoldout": 858,
+    "benchmarkPerSize": 180,
+    "trainSeed": 200000,
+    "holdoutSeed": 100024002,
+    "mapValidationPerProfile": 128
+  },
+  "targets": {
+    "winRate": [
+      0.4,
+      0.6
+    ],
+    "purchases": [
+      1,
+      3.8
+    ],
+    "maxDeckGap": 0.25
+  },
+  "baseline": {
+    "simulations": 1000,
+    "winRate": 0.572,
+    "winInterval95": [
+      0.5411,
+      0.6023
+    ],
+    "bossRate": 0.762,
+    "averageRooms": 11.969,
+    "outcomes": {
+      "win": 572,
+      "defeat": 428
+    },
+    "fights": {
+      "fights": 4912,
+      "winRate": 0.9129,
+      "averageHpLost": 12.9656,
+      "averageHpHealed": 1.5061,
+      "averageTurns": 4.7636
+    },
+    "economy": {
+      "averageGoldEarned": 77.933,
+      "averageGoldSpent": 40.37,
+      "averageGoldLeft": 47.563,
+      "merchantReachRate": 0.937,
+      "averagePurchasesWhenTradingAvailable": 3.0832,
+      "averageItemsBought": 1.051
+    }
+  },
+  "holdout": {
+    "simulations": 858,
+    "winRate": 0.5361,
+    "winInterval95": [
+      0.5027,
+      0.5693
+    ],
+    "bossRate": 0.7436,
+    "averageRooms": 11.8648,
+    "outcomes": {
+      "win": 460,
+      "defeat": 398
+    },
+    "fights": {
+      "fights": 4179,
+      "winRate": 0.9048,
+      "averageHpLost": 12.9885,
+      "averageHpHealed": 1.4594,
+      "averageTurns": 4.7344
+    },
+    "economy": {
+      "averageGoldEarned": 76.2611,
+      "averageGoldSpent": 40.0769,
+      "averageGoldLeft": 46.1841,
+      "merchantReachRate": 0.9266,
+      "averagePurchasesWhenTradingAvailable": 3.0805,
+      "averageItemsBought": 1.0571
+    }
+  },
+  "lateFights": {
+    "fights": 805,
+    "winRate": 0.9193,
+    "averageHpLost": 8.9826,
+    "averageHpHealed": 1.4807,
+    "averageTurns": 4.0075,
+    "turnsAtLeastSeven": 70
+  },
+  "byStrategy": {
+    "balanced": {
+      "simulations": 143,
+      "winRate": 0.5245,
+      "bossRate": 0.7622
+    },
+    "offense": {
+      "simulations": 143,
+      "winRate": 0.2168,
+      "bossRate": 0.6643
+    },
+    "defense": {
+      "simulations": 143,
+      "winRate": 0.7273,
+      "bossRate": 0.7902
+    },
+    "explore": {
+      "simulations": 143,
+      "winRate": 0.7972,
+      "bossRate": 0.8322
+    },
+    "rush": {
+      "simulations": 143,
+      "winRate": 0.2238,
+      "bossRate": 0.5524
+    },
+    "cautious": {
+      "simulations": 143,
+      "winRate": 0.7273,
+      "bossRate": 0.8601
+    },
+    "random": {
+      "simulations": 142,
+      "winRate": 0,
+      "bossRate": 0
+    }
+  },
+  "decks": {
+    "3": {
+      "simulations": 180,
+      "winRate": 0.6,
+      "bossRate": 0.8
+    },
+    "4": {
+      "simulations": 180,
+      "winRate": 0.6444,
+      "bossRate": 0.8222
+    },
+    "5": {
+      "simulations": 180,
+      "winRate": 0.6,
+      "bossRate": 0.7389
+    },
+    "6": {
+      "simulations": 180,
+      "winRate": 0.6,
+      "bossRate": 0.7667
+    },
+    "7": {
+      "simulations": 180,
+      "winRate": 0.6667,
+      "bossRate": 0.8056
+    }
+  },
+  "deckGap": 0.0667,
+  "adjustments": {},
+  "resourceCheck": {
+    "boundedEnergyDrawAndHealing": true,
+    "cycles": 0
+  },
+  "detected": [],
+  "unresolved": [],
+  "examples": [
+    {
+      "map": 100024003,
+      "combat": 2285906578,
+      "bot": 3776081418,
+      "strategy": "offense",
+      "outcome": "defeat",
+      "cause": "battle:tender+sporeling+dry-spore"
+    },
+    {
+      "map": 100024006,
+      "combat": 2285906583,
+      "bot": 1411937472,
+      "strategy": "rush",
+      "outcome": "defeat",
+      "cause": "boss:heart"
+    },
+    {
+      "map": 100024008,
+      "combat": 2285906585,
+      "bot": 2950651770,
+      "strategy": "random",
+      "outcome": "defeat",
+      "cause": "battle:rind"
+    },
+    {
+      "map": 100024009,
+      "combat": 2285906584,
+      "bot": 2987242834,
+      "strategy": "balanced",
+      "outcome": "defeat",
+      "cause": "boss:heart"
+    },
+    {
+      "map": 100024011,
+      "combat": 2285906586,
+      "bot": 3156994267,
+      "strategy": "defense",
+      "outcome": "defeat",
+      "cause": "battle:sporeling+sporeling"
+    }
+  ]
+}

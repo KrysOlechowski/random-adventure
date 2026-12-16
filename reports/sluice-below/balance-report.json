@@ -1,0 +1,204 @@
+{
+  "status": "PASS",
+  "adventure": {
+    "id": "sluice-below",
+    "sourceVersion": 1,
+    "version": 1
+  },
+  "simulations": 2720,
+  "sample": {
+    "training": 1000,
+    "holdout": 1000,
+    "competentHoldout": 858,
+    "benchmarkPerSize": 180,
+    "trainSeed": 271000,
+    "holdoutSeed": 100032000,
+    "mapValidationPerProfile": 128
+  },
+  "targets": {
+    "winRate": [
+      0.4,
+      0.6
+    ],
+    "purchases": [
+      1,
+      3.8
+    ],
+    "maxDeckGap": 0.25
+  },
+  "baseline": {
+    "simulations": 1000,
+    "winRate": 0.599,
+    "winInterval95": [
+      0.5683,
+      0.6289
+    ],
+    "bossRate": 0.998,
+    "averageRooms": 13.456,
+    "outcomes": {
+      "win": 599,
+      "defeat": 401
+    },
+    "fights": {
+      "fights": 5108,
+      "winRate": 0.9215,
+      "averageHpLost": 10.6509,
+      "averageHpHealed": 0,
+      "averageTurns": 4.4867
+    },
+    "economy": {
+      "averageGoldEarned": 58.834,
+      "averageGoldSpent": 34.689,
+      "averageGoldLeft": 34.145,
+      "merchantReachRate": 1,
+      "averagePurchasesWhenTradingAvailable": 2.347,
+      "averageItemsBought": 1.193
+    }
+  },
+  "holdout": {
+    "simulations": 858,
+    "winRate": 0.5932,
+    "winInterval95": [
+      0.56,
+      0.6256
+    ],
+    "bossRate": 0.9965,
+    "averageRooms": 13.4918,
+    "outcomes": {
+      "win": 509,
+      "defeat": 349
+    },
+    "fights": {
+      "fights": 4379,
+      "winRate": 0.9203,
+      "averageHpLost": 10.8212,
+      "averageHpHealed": 0,
+      "averageTurns": 4.4839
+    },
+    "economy": {
+      "averageGoldEarned": 58.8438,
+      "averageGoldSpent": 34.8403,
+      "averageGoldLeft": 34.0035,
+      "merchantReachRate": 1,
+      "averagePurchasesWhenTradingAvailable": 2.3741,
+      "averageItemsBought": 1.1865
+    }
+  },
+  "lateFights": {
+    "fights": 172,
+    "winRate": 1,
+    "averageHpLost": 1.2674,
+    "averageHpHealed": 0,
+    "averageTurns": 3.5349,
+    "turnsAtLeastSeven": 0
+  },
+  "byStrategy": {
+    "balanced": {
+      "simulations": 143,
+      "winRate": 0.7343,
+      "bossRate": 1
+    },
+    "offense": {
+      "simulations": 143,
+      "winRate": 0.2308,
+      "bossRate": 0.986
+    },
+    "defense": {
+      "simulations": 143,
+      "winRate": 0.8112,
+      "bossRate": 1
+    },
+    "explore": {
+      "simulations": 143,
+      "winRate": 0.8671,
+      "bossRate": 1
+    },
+    "rush": {
+      "simulations": 143,
+      "winRate": 0.3007,
+      "bossRate": 0.993
+    },
+    "cautious": {
+      "simulations": 143,
+      "winRate": 0.6154,
+      "bossRate": 1
+    },
+    "random": {
+      "simulations": 142,
+      "winRate": 0,
+      "bossRate": 0
+    }
+  },
+  "decks": {
+    "3": {
+      "simulations": 180,
+      "winRate": 0.5278,
+      "bossRate": 0.9889
+    },
+    "4": {
+      "simulations": 180,
+      "winRate": 0.5611,
+      "bossRate": 1
+    },
+    "5": {
+      "simulations": 180,
+      "winRate": 0.6333,
+      "bossRate": 1
+    },
+    "6": {
+      "simulations": 180,
+      "winRate": 0.6278,
+      "bossRate": 1
+    }
+  },
+  "deckGap": 0.1055,
+  "adjustments": {},
+  "resourceCheck": {
+    "boundedEnergyDrawAndHealing": true,
+    "cycles": 0
+  },
+  "detected": [],
+  "unresolved": [],
+  "examples": [
+    {
+      "map": 100032001,
+      "combat": 2285914704,
+      "bot": 875654956,
+      "strategy": "offense",
+      "outcome": "defeat",
+      "cause": "boss:governor"
+    },
+    {
+      "map": 100032004,
+      "combat": 2285914709,
+      "bot": 951936052,
+      "strategy": "rush",
+      "outcome": "defeat",
+      "cause": "battle:seal"
+    },
+    {
+      "map": 100032006,
+      "combat": 2285914711,
+      "bot": 3041893730,
+      "strategy": "random",
+      "outcome": "defeat",
+      "cause": "battle:patrol"
+    },
+    {
+      "map": 100032008,
+      "combat": 2285914713,
+      "bot": 3641167888,
+      "strategy": "offense",
+      "outcome": "defeat",
+      "cause": "boss:governor"
+    },
+    {
+      "map": 100032011,
+      "combat": 2285914714,
+      "bot": 1358952401,
+      "strategy": "rush",
+      "outcome": "defeat",
+      "cause": "boss:governor"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+reports/**/balanced-adventure.json
+reports/**/balance-details.json
+reports/**/generated-layout.json
+reports/**/*.jsonl
+!reports/sluice-below/example-win.jsonl

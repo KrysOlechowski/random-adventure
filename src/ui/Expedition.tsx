@@ -1,0 +1,156 @@
+import { BookOpen, Check, Clock3, Coins, Heart, LockKeyhole, ScrollText, ShoppingBag, Sparkles } from 'lucide-react'
+import { useState } from 'react'
+import type { GameView } from '../engine/game'
+import type { Action, Adventure } from '../engine/types'
+import { CardFace } from './pieces'
+import styles from './game.module.css'
+
+export type ExpeditionView = NonNullable<GameView['expedition']>
+
+export function StoryJournal({ story }: { story: NonNullable<GameView['story']> }) {
+  return <section className={styles.storyJournal} aria-label="Historia wyprawy">
+    <p>{story.intro}</p>
+    {story.completed.map(chapter => <div key={chapter.id} className={styles.expeditionRow}>
+      <Check size={15} /><div><strong>{chapter.title}</strong><p>{chapter.recap}</p>
+        {chapter.choice && <small>{chapter.choice.label}</small>}
+      </div>
+    </div>)}
+    {story.next ? <div className={styles.storyChapter}>
+      <span>Rozdział {story.completed.length + 1} z {story.total}</span>
+      <strong>{story.next.title}</strong>
+      <p>{story.next.objective}</p>
+    </div> : <div className={styles.storyChapter}><strong>Droga do finału</strong><p>{story.briefing}</p></div>}
+  </section>
+}
+
+export function QuestList({ expedition, detailed = false }: { expedition: ExpeditionView; detailed?: boolean }) {
+  const rows = expedition.quests.map(quest => {
+    const active = quest.status === 'active'
+    const complete = quest.status === 'complete'
+    const status = active ? 'W toku' : complete ? 'Ukończono' : 'Termin minął'
+    const count = `${quest.progress}/${quest.total}`
+    const goal = quest.goal.kind === 'wins' ? 'Wygrane walki' : 'Odkrycie komnaty'
+    const remaining = active && quest.remaining !== undefined ? `Pozostałe odkrycia: ${quest.remaining}` : ''
+    const progress = [
+      (detailed || !active) && status,
+      active && (detailed ? `${goal} ${count}` : count),
+      remaining,
+    ].filter(Boolean).join(' · ')
+    return <div key={quest.id} className={styles.expeditionRow}>
+      {complete ? <Check size={15} /> : quest.limit !== undefined ? <Clock3 size={15} /> : <BookOpen size={15} />}
+      <div>
+        <strong>{quest.name}</strong>
+        {detailed && <p>{quest.description}</p>}
+        <small>{progress}</small>
+        {detailed && quest.gold > 0 && (active || complete) && <small className={styles.questReward}>
+          {complete ? 'Zdobyto' : 'Nagroda'} {quest.gold} złota
+        </small>}
+        {active && quest.goal.kind === 'visit' && <small className={styles.questHint}><ScrollText size={12} /> Ślad na mapie</small>}
+      </div>
+    </div>
+  })
+
+  return <div className={styles.expeditionList}>
+    {expedition.gate && <div className={styles.expeditionRow}>
+      <LockKeyhole size={15} /><div><strong>Finał zamknięty</strong><small>{expedition.gateLabels.join(' · ') || 'Ukończ rozdziały wyprawy'}</small></div>
+    </div>}
+    {detailed ? <section className={styles.questJournal} aria-labelledby="accepted-quests">
+      <h3 id="accepted-quests">Przyjęte misje</h3>
+      {rows.length ? rows : <p>Nie przyjęto jeszcze żadnej misji.</p>}
+    </section> : rows}
+  </div>
+}
+
+export function WorldEffects({ expedition }: { expedition: ExpeditionView }) {
+  if (!expedition.modifiers.length) return null
+  return <section className={styles.quest}><h3>Modyfikatory świata</h3>
+    <div className={styles.expeditionList}>
+      {expedition.modifiers.map(effect => <div className={styles.expeditionRow} key={effect.id}>
+        <Sparkles size={15} /><div><strong>{effect.name}</strong>
+          <small>{effect.detail} · Pozostałe odkrycia: {effect.remaining}</small></div>
+      </div>)}
+    </div>
+  </section>
+}
+
+export function InteractionOptions({ expedition, room, fullHealth, send, close }: {
+  expedition: ExpeditionView; room: GameView['room']; fullHealth: boolean; send: (action: Action) => void; close: () => void
+}) {
+  function choose(action: Action) {
+    send(action)
+    close()
+  }
+  if (room.kind === 'npc' && expedition.npc) {
+    const { npc } = expedition
+    return <div className={styles.interactionOptions}>
+      {npc.quest && <div className={styles.dialogQuest}>
+        <h3>{npc.quest.name}</h3>
+        <p>{npc.quest.description}</p>
+        <small>+{npc.quest.gold} złota{npc.quest.limit ? ` · Limit odkryć: ${npc.quest.limit}` : ''}</small>
+        {!npc.status
+          ? <button className={styles.primary} onClick={() => choose({ type: 'acceptQuest' })}><ScrollText size={15} /> Przyjmij misję</button>
+          : <p>{npc.status === 'complete' ? 'Misja ukończona' : npc.status === 'expired' ? 'Termin minął' : 'Misja w toku'}</p>}
+      </div>}
+      {npc.heal && <button className={styles.starter} disabled={fullHealth} onClick={() => choose({ type: 'npcHeal' })}>
+        <Heart size={16} /><span><b>Przyjmij pomoc</b><small>+{npc.heal} PŻ</small></span>
+      </button>}
+    </div>
+  }
+  if (room.kind === 'trap') return <div className={styles.interactionOptions}>
+    {expedition.trapClue && <div className={styles.dialogQuest}>
+      <p>{expedition.trapClue}</p>
+      <small>Właściwy ruch rozbroi pułapkę. Pomyłka ją uruchomi.</small>
+    </div>}
+    {expedition.trap.map(option => <button key={option.id} className={styles.starter} disabled={!option.allowed}
+      onClick={() => choose({ type: 'trap', choice: option.id })}>
+      <LockKeyhole size={16} /><span><b>{option.label}</b>{option.detail && <small>{option.detail}</small>}</span>
+    </button>)}
+  </div>
+  return <div className={styles.interactionOptions}>
+    {room.chapter && <p>{room.description}</p>}
+    {expedition.event.map(option => <button key={option.id} className={styles.starter} disabled={!option.allowed}
+      onClick={() => choose({ type: 'event', choice: option.id })}>
+      <Sparkles size={16} /><span><b>{option.label}</b><small>{option.detail}</small></span>
+    </button>)}
+  </div>
+}
+
+export function Shop({ adventure, view, send, close }: {
+  adventure: Adventure; view: GameView; send: (action: Action) => void; close: () => void
+}) {
+  const [removing, setRemoving] = useState<string>()
+  const [picked, setPicked] = useState<number>()
+  const merchant = view.expedition?.merchant
+  if (!merchant) return null
+  const removal = merchant.offers.find(offer => offer.id === removing)
+  const allowed = merchant.removeChoices.some(choice => choice.index === picked)
+
+  return <div className={styles.interactionOptions}>
+    <div className={styles.shopBalance}><Coins size={16} /> {view.gold} złota</div>
+    {merchant.offers.map(offer => <button key={offer.id} className={styles.starter} disabled={!offer.allowed}
+      onClick={() => {
+        if (offer.kind === 'remove') {
+          setRemoving(offer.id)
+          setPicked(undefined)
+          return
+        }
+        send({ type: 'visitShop', offer: offer.id })
+        if (offer.kind === 'card' || offer.kind === 'item') close()
+      }}>
+      <ShoppingBag size={16} /><span><b>{offer.name}</b><small>{offer.detail}</small></span>
+      <span className={styles.shopPrice}>{offer.price} <Coins size={13} /></span>
+    </button>)}
+    {removal && <div className={styles.replaceList}>
+      <h4>Wybierz kartę do usunięcia</h4>
+      <div className={styles.removalCards}>{view.deck.map((id, index) => <CardFace key={index}
+        card={adventure.cards.find(card => card.id === id)!} selected={picked === index}
+        disabled={!merchant.removeChoices.some(choice => choice.index === index)} action={() => setPicked(index)} />)}</div>
+      <p>Zostaw w talii co najmniej jedną kartę ataku i obrony. Możesz usunąć jedną kartę na wizytę.</p>
+      <button className={styles.primary} disabled={!allowed || !removal.allowed} onClick={() => {
+        send({ type: 'visitShop', offer: removal.id, remove: picked })
+        setRemoving(undefined)
+      }}>Usuń kartę za {removal.price} złota</button>
+    </div>}
+    {!merchant.offers.length && <p>Asortyment wyczerpany.</p>}
+  </div>
+}

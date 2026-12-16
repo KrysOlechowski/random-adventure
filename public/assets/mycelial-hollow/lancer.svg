@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 248">
+  <title>Kolczasty Strażnik Mycelium</title>
+  <defs><linearGradient id="bark" x2=".95" y2=".9"><stop stop-color="#b9c3a1"/><stop offset=".49" stop-color="#6b8876"/><stop offset="1" stop-color="#314a4e"/></linearGradient><linearGradient id="fungus" x2=".3" y2="1"><stop stop-color="#c69a7f"/><stop offset="1" stop-color="#7d5968"/></linearGradient></defs>
+  <g stroke="#213438" stroke-width="2.6" stroke-linejoin="round">
+    <path d="M119 246l-5-68 20-44 32-22 40 5 29 32 19 38-14 60z" fill="url(#bark)"/>
+    <path d="m37 247 26-132-14-26 10-78 20 21 8 58-10 27-24 130z" fill="#789981"/>
+    <path d="m58 102-8-45 10-38 14 33 4 49z" fill="url(#fungus)"/>
+    <path d="M82 233l-10-20 26-41-4-29 27-3 4 19 18-3-9 43-27 34z" fill="url(#bark)"/>
+    <path d="M219 154l35-10 13 21-1 17 33 26-18 36-32-7-18-32z" fill="url(#bark)"/>
+    <path d="M145 107l-16-22-25-40 33-4 6-29 34 20 28-20 9 26 31 5-13 32-16 27-6 33-31 22-33-25z" fill="url(#fungus)"/>
+    <path d="M146 86l32-33 42 23-7 35-33 28-26-17z" fill="url(#bark)"/>
+    <path d="m151 96 22 4 8 8 12-13 19-10-4 17-14 12-12 18-12-13-14-7z" fill="#203c40"/>
+    <path d="m156 104 16 0-7 7-9-3zm35 3 16-14-3 11-11 7z" fill="#d3ebb2"/>
+    <path d="M164 155l18 13 26-19 8 25-10 35-25 31-26-28-9-29z" fill="#586e5f"/>
+  </g>
+  <g fill="none" stroke="#d5d8a4" opacity=".65"><path d="m133 84-5-20-14-15m39 24-10-23 5-26m28 23 2-9m18 18 8-34m9 47 21-20m-79 32 19-16 29 3m-32 114 11 52m24-64-10 41m-90-25 20-16m127 23 16 22m-197-84-21 104"/><path d="m158 70 4-4m40 8 5 1m-43-42 4 3" stroke-width="3"/></g>
+</svg>

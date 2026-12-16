@@ -1,0 +1,81 @@
+{"adventure":"sluice-below","version":1,"scenario":{"map":1280785754,"combat":2784433632,"bot":17,"strategy":"balanced"}}
+{"step":0,"action":{"type":"start","starter":"keeper"},"phase":"map","room":"entry","hp":40,"gold":10}
+{"step":1,"action":{"type":"move","room":"room-4"},"phase":"combat","room":"room-4","hp":40,"gold":10,"turn":1,"message":"Piaskownik"}
+{"step":2,"action":{"type":"play","key":2},"phase":"combat","room":"room-4","hp":40,"gold":10,"turn":1,"message":"Zyskujesz 11 obrony. Kontratak za 4."}
+{"step":3,"action":{"type":"endTurn"},"phase":"combat","room":"room-4","hp":31,"gold":10,"turn":2,"message":"Otrzymujesz 9 obrażeń."}
+{"step":4,"action":{"type":"play","key":0},"phase":"combat","room":"room-4","hp":31,"gold":10,"turn":2,"message":"Zadajesz 10 obrażeń."}
+{"step":5,"action":{"type":"endTurn"},"phase":"combat","room":"room-4","hp":31,"gold":10,"turn":3,"message":"Wróg zyskuje 3 obrony."}
+{"step":6,"action":{"type":"play","key":0},"phase":"reward","room":"room-4","hp":31,"gold":20,"message":"Zwycięstwo · +10 złota"}
+{"step":7,"action":{"type":"takeCard","card":"feed"},"phase":"map","room":"room-4","hp":31,"gold":20,"message":"Nowa karta: Obieg awaryjny"}
+{"step":8,"action":{"type":"move","room":"room-15"},"phase":"map","room":"room-15","hp":31,"gold":20,"message":"Nowa karta: Obieg awaryjny"}
+{"step":9,"action":{"type":"event","choice":"supply"},"phase":"map","room":"room-15","hp":35,"gold":20,"message":"Zabierz apteczkę dyżurnego · +4 PŻ"}
+{"step":10,"action":{"type":"move","room":"room-7"},"phase":"map","room":"room-7","hp":35,"gold":20,"message":"Zabierz apteczkę dyżurnego · +4 PŻ"}
+{"step":11,"action":{"type":"openChest"},"phase":"reward","room":"room-7","hp":38,"gold":20,"message":"Skrzynia otwarta · +3 PŻ"}
+{"step":12,"action":{"type":"equip"},"phase":"map","room":"room-7","hp":44,"gold":20,"message":"Założono: Płaszcz technika"}
+{"step":13,"action":{"type":"move","room":"room-13"},"phase":"combat","room":"room-13","hp":44,"gold":20,"turn":1,"message":"Brama nocnej zmiany"}
+{"step":14,"action":{"type":"play","key":5},"phase":"combat","room":"room-13","hp":44,"gold":20,"turn":1,"message":"Zadajesz 9 obrażeń. Zyskujesz 6 obrony."}
+{"step":15,"action":{"type":"endTurn"},"phase":"combat","room":"room-13","hp":40,"gold":20,"turn":2,"message":"Otrzymujesz 4 obrażeń."}
+{"step":16,"action":{"type":"play","key":2},"phase":"combat","room":"room-13","hp":40,"gold":20,"turn":2,"message":"Zyskujesz 11 obrony. Kontratak za 4."}
+{"step":17,"action":{"type":"endTurn"},"phase":"combat","room":"room-13","hp":40,"gold":20,"turn":3,"message":"Wróg zyskuje 3 obrony."}
+{"step":18,"action":{"type":"play","key":2},"phase":"combat","room":"room-13","hp":40,"gold":20,"turn":3,"message":"Zyskujesz 11 obrony. Kontratak za 4."}
+{"step":19,"action":{"type":"endTurn"},"phase":"combat","room":"room-13","hp":39,"gold":20,"turn":4,"message":"Otrzymujesz 1 obrażeń. Wróg zyskuje 4 obrony."}
+{"step":20,"action":{"type":"play","key":2},"phase":"combat","room":"room-13","hp":39,"gold":20,"turn":4,"message":"Zyskujesz 11 obrony. Kontratak za 4."}
+{"step":21,"action":{"type":"endTurn"},"phase":"combat","room":"room-13","hp":39,"gold":20,"turn":5,"message":"Wrogowie nie zadali obrażeń."}
+{"step":22,"action":{"type":"play","key":0},"phase":"reward","room":"room-13","hp":39,"gold":31,"message":"Zwycięstwo · +11 złota"}
+{"step":23,"action":{"type":"takeCard","card":"arc","replace":1},"phase":"map","room":"room-13","hp":39,"gold":31,"message":"Nowa karta: Obrót klucza"}
+{"step":24,"action":{"type":"visitShop","offer":"heal"},"phase":"map","room":"room-13","hp":46,"gold":20,"message":"Leczenie · +7 PŻ · −11 złota"}
+{"step":25,"action":{"type":"visitShop","offer":"copper"},"phase":"reward","room":"room-13","hp":46,"gold":20,"message":"Leczenie · +7 PŻ · −11 złota"}
+{"step":26,"action":{"type":"equip"},"phase":"map","room":"room-13","hp":46,"gold":5,"message":"Założono: Miedziana płytka"}
+{"step":27,"action":{"type":"move","room":"room-22"},"phase":"map","room":"room-22","hp":46,"gold":5,"message":"Założono: Miedziana płytka"}
+{"step":28,"action":{"type":"move","room":"room-19"},"phase":"map","room":"room-19","hp":46,"gold":5,"message":"Założono: Miedziana płytka"}
+{"step":29,"action":{"type":"move","room":"room-6"},"phase":"combat","room":"room-6","hp":46,"gold":5,"turn":1,"message":"Korytarz zaworów"}
+{"step":30,"action":{"type":"play","key":2},"phase":"combat","room":"room-6","hp":46,"gold":5,"turn":1,"message":"Zyskujesz 13 obrony. Kontratak za 4."}
+{"step":31,"action":{"type":"endTurn"},"phase":"combat","room":"room-6","hp":46,"gold":5,"turn":2,"message":"Wrogowie nie zadali obrażeń."}
+{"step":32,"action":{"type":"play","key":2},"phase":"combat","room":"room-6","hp":46,"gold":5,"turn":2,"message":"Zyskujesz 13 obrony. Kontratak za 4."}
+{"step":33,"action":{"type":"endTurn"},"phase":"combat","room":"room-6","hp":46,"gold":5,"turn":3,"message":"Wróg zyskuje 3 obrony."}
+{"step":34,"action":{"type":"play","key":2},"phase":"combat","room":"room-6","hp":46,"gold":5,"turn":3,"message":"Zyskujesz 13 obrony. Kontratak za 4."}
+{"step":35,"action":{"type":"endTurn"},"phase":"combat","room":"room-6","hp":46,"gold":5,"turn":4,"message":"Wróg zyskuje 4 obrony."}
+{"step":36,"action":{"type":"target","key":1},"phase":"combat","room":"room-6","hp":46,"gold":5,"turn":4,"message":"Wróg zyskuje 4 obrony."}
+{"step":37,"action":{"type":"play","key":5},"phase":"combat","room":"room-6","hp":46,"gold":5,"turn":4,"message":"Zadajesz 7 obrażeń. Zyskujesz 8 obrony."}
+{"step":38,"action":{"type":"endTurn"},"phase":"combat","room":"room-6","hp":46,"gold":5,"turn":5,"message":"Wrogowie nie zadali obrażeń."}
+{"step":39,"action":{"type":"play","key":2},"phase":"combat","room":"room-6","hp":46,"gold":5,"turn":5,"message":"Zyskujesz 13 obrony. Kontratak za 4."}
+{"step":40,"action":{"type":"endTurn"},"phase":"combat","room":"room-6","hp":46,"gold":5,"turn":6,"message":"Wrogowie nie zadali obrażeń."}
+{"step":41,"action":{"type":"play","key":0},"phase":"reward","room":"room-6","hp":46,"gold":16,"message":"Zwycięstwo · +11 złota"}
+{"step":42,"action":{"type":"takeCard","card":"feed","replace":3},"phase":"map","room":"room-6","hp":46,"gold":16,"message":"Nowa karta: Obieg awaryjny"}
+{"step":43,"action":{"type":"move","room":"room-14"},"phase":"map","room":"room-14","hp":46,"gold":16,"message":"Nowa karta: Obieg awaryjny"}
+{"step":44,"action":{"type":"event","choice":"market"},"phase":"map","room":"room-14","hp":46,"gold":16,"message":"Zalej targowisko, osusz piwnice · Boss zacznie z PŻ mniejszymi o 9"}
+{"step":45,"action":{"type":"move","room":"room-21"},"phase":"combat","room":"room-21","hp":46,"gold":16,"turn":1,"message":"Zamykacz grodzi"}
+{"step":46,"action":{"type":"play","key":0},"phase":"combat","room":"room-21","hp":46,"gold":16,"turn":1,"message":"Zadajesz 13 obrażeń."}
+{"step":47,"action":{"type":"endTurn"},"phase":"combat","room":"room-21","hp":46,"gold":16,"turn":2,"message":"Wróg zyskuje 5 obrony."}
+{"step":48,"action":{"type":"play","key":2},"phase":"combat","room":"room-21","hp":46,"gold":16,"turn":2,"message":"Zyskujesz 13 obrony. Kontratak za 4."}
+{"step":49,"action":{"type":"endTurn"},"phase":"combat","room":"room-21","hp":45,"gold":16,"turn":3,"message":"Otrzymujesz 1 obrażeń."}
+{"step":50,"action":{"type":"play","key":0},"phase":"combat","room":"room-21","hp":45,"gold":16,"turn":3,"message":"Zadajesz 13 obrażeń."}
+{"step":51,"action":{"type":"endTurn"},"phase":"combat","room":"room-21","hp":45,"gold":16,"turn":4,"message":"Wrogowie nie zadali obrażeń."}
+{"step":52,"action":{"type":"play","key":4},"phase":"reward","room":"room-21","hp":45,"gold":27,"message":"Zwycięstwo · +11 złota"}
+{"step":53,"action":{"type":"skipReward"},"phase":"map","room":"room-21","hp":45,"gold":27,"message":"Zwycięstwo · +11 złota"}
+{"step":54,"action":{"type":"visitShop","offer":"copper"},"phase":"reward","room":"room-21","hp":45,"gold":27,"message":"Zwycięstwo · +11 złota"}
+{"step":55,"action":{"type":"skipReward"},"phase":"map","room":"room-21","hp":45,"gold":27,"message":"Zwycięstwo · +11 złota"}
+{"step":56,"action":{"type":"visitShop","offer":"coil"},"phase":"reward","room":"room-21","hp":45,"gold":27,"message":"Zwycięstwo · +11 złota"}
+{"step":57,"action":{"type":"equip"},"phase":"map","room":"room-21","hp":48,"gold":4,"message":"Założono: Cewka zapasowa"}
+{"step":58,"action":{"type":"move","room":"room-3"},"phase":"map","room":"room-3","hp":48,"gold":4,"message":"Założono: Cewka zapasowa"}
+{"step":59,"action":{"type":"move","room":"room-18"},"phase":"map","room":"room-18","hp":48,"gold":4,"message":"Założono: Cewka zapasowa"}
+{"step":60,"action":{"type":"event","choice":"cool"},"phase":"map","room":"room-18","hp":48,"gold":4,"message":"Opróżnij zbiornik · Niski stan wody · −1 ataku wrogów · 3 odkryć"}
+{"step":61,"action":{"type":"move","room":"room-2"},"phase":"map","room":"room-2","hp":48,"gold":4,"message":"Opróżnij zbiornik · Niski stan wody · −1 ataku wrogów · 3 odkryć"}
+{"step":62,"action":{"type":"move","room":"room-1"},"phase":"combat","room":"room-1","hp":48,"gold":4,"turn":1,"message":"Regulator Nurtu"}
+{"step":63,"action":{"type":"play","key":0},"phase":"combat","room":"room-1","hp":48,"gold":4,"turn":1,"message":"Zadajesz 13 obrażeń."}
+{"step":64,"action":{"type":"endTurn"},"phase":"combat","room":"room-1","hp":48,"gold":4,"turn":2,"message":"Wrogowie nie zadali obrażeń."}
+{"step":65,"action":{"type":"play","key":2},"phase":"combat","room":"room-1","hp":48,"gold":4,"turn":2,"message":"Zyskujesz 14 obrony. Kontratak za 4."}
+{"step":66,"action":{"type":"endTurn"},"phase":"combat","room":"room-1","hp":42,"gold":4,"turn":3,"message":"Otrzymujesz 6 obrażeń."}
+{"step":67,"action":{"type":"play","key":0},"phase":"combat","room":"room-1","hp":42,"gold":4,"turn":3,"message":"Zadajesz 13 obrażeń."}
+{"step":68,"action":{"type":"endTurn"},"phase":"combat","room":"room-1","hp":42,"gold":4,"turn":4,"message":"Wrogowie nie zadali obrażeń."}
+{"step":69,"action":{"type":"play","key":2},"phase":"combat","room":"room-1","hp":42,"gold":4,"turn":4,"message":"Zyskujesz 14 obrony. Kontratak za 4."}
+{"step":70,"action":{"type":"endTurn"},"phase":"combat","room":"room-1","hp":36,"gold":4,"turn":5,"message":"Otrzymujesz 6 obrażeń."}
+{"step":71,"action":{"type":"play","key":0},"phase":"combat","room":"room-1","hp":36,"gold":4,"turn":5,"message":"Zadajesz 13 obrażeń. Wróg zmienia zamiar!"}
+{"step":72,"action":{"type":"endTurn"},"phase":"combat","room":"room-1","hp":36,"gold":4,"turn":6,"message":"Wrogowie nie zadali obrażeń."}
+{"step":73,"action":{"type":"play","key":2},"phase":"combat","room":"room-1","hp":36,"gold":4,"turn":6,"message":"Zyskujesz 14 obrony. Kontratak za 4."}
+{"step":74,"action":{"type":"endTurn"},"phase":"combat","room":"room-1","hp":21,"gold":4,"turn":7,"message":"Otrzymujesz 15 obrażeń."}
+{"step":75,"action":{"type":"play","key":0},"phase":"combat","room":"room-1","hp":21,"gold":4,"turn":7,"message":"Zadajesz 13 obrażeń."}
+{"step":76,"action":{"type":"endTurn"},"phase":"combat","room":"room-1","hp":21,"gold":4,"turn":8,"message":"Wróg zyskuje 7 obrony."}
+{"step":77,"action":{"type":"play","key":2},"phase":"combat","room":"room-1","hp":21,"gold":4,"turn":8,"message":"Zyskujesz 14 obrony. Kontratak za 4."}
+{"step":78,"action":{"type":"endTurn"},"phase":"combat","room":"room-1","hp":7,"gold":4,"turn":9,"message":"Otrzymujesz 14 obrażeń."}
+{"step":79,"action":{"type":"play","key":1},"phase":"victory","room":"room-1","hp":7,"gold":27,"message":"Zwycięstwo · +23 złota"}

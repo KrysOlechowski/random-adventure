@@ -1,0 +1,918 @@
+{
+  "id": "iron-keep",
+  "version": 7,
+  "title": "Pod żelazną twierdzą",
+  "subtitle": "Lochy Żelaznej Straży",
+  "objective": "Pokonaj Żelaznego Naczelnika",
+  "theme": {
+    "accent": "#ba9150",
+    "accentLight": "#e6c286",
+    "floor": "#544736",
+    "portrait": "/assets/iron-keep/hero.svg",
+    "texture": "/assets/iron-keep/chart.svg"
+  },
+  "rules": {
+    "hp": 40,
+    "energy": 2,
+    "draw": 4,
+    "gold": 10,
+    "threat": {
+      "hpEvery": 5,
+      "hpStepPercent": 8,
+      "hpMaxPercent": 24,
+      "attackEvery": 10,
+      "attackMax": 2
+    },
+    "deck": {
+      "min": 3,
+      "max": 7,
+      "rewards": [
+        "sweep",
+        "double",
+        "venom",
+        "pummel",
+        "mark",
+        "counter",
+        "rush",
+        "plan",
+        "feast",
+        "rage",
+        "guard",
+        "strike",
+        "cleave",
+        "halfguard",
+        "armor-gap",
+        "iron-return",
+        "march"
+      ]
+    },
+    "openingDraw": 5
+  },
+  "cards": [
+    {
+      "id": "strike",
+      "name": "Cięcie",
+      "cost": 1,
+      "effect": "attack",
+      "amount": 6,
+      "rarity": "common"
+    },
+    {
+      "id": "guard",
+      "name": "Garda",
+      "cost": 1,
+      "effect": "block",
+      "amount": 6,
+      "rarity": "common"
+    },
+    {
+      "id": "cleave",
+      "name": "Rozłupanie",
+      "cost": 2,
+      "effect": "attack",
+      "amount": 11,
+      "rarity": "common"
+    },
+    {
+      "id": "feint",
+      "name": "Półobrót",
+      "cost": 1,
+      "effect": "attack",
+      "amount": 5,
+      "rarity": "common"
+    },
+    {
+      "id": "bastion",
+      "name": "Bastion",
+      "cost": 2,
+      "effect": "block",
+      "amount": 11,
+      "rarity": "common",
+      "riposte": 4
+    },
+    {
+      "id": "salve",
+      "name": "Opatrunek",
+      "cost": 1,
+      "effect": "heal",
+      "amount": 4,
+      "uses": 1,
+      "rarity": "common"
+    },
+    {
+      "id": "sweep",
+      "name": "Szerokie cięcie",
+      "cost": 2,
+      "effect": "attack",
+      "amount": 7,
+      "rarity": "uncommon",
+      "target": "all"
+    },
+    {
+      "id": "double",
+      "name": "Podwójne ostrze",
+      "cost": 1,
+      "effect": "attack",
+      "amount": 4,
+      "rarity": "rare",
+      "hits": 2
+    },
+    {
+      "id": "venom",
+      "name": "Smoła z rudy",
+      "cost": 1,
+      "effect": "status",
+      "amount": 3,
+      "rarity": "uncommon",
+      "status": "poison",
+      "duration": 2
+    },
+    {
+      "id": "pummel",
+      "name": "Zbicie gardy",
+      "cost": 1,
+      "effect": "status",
+      "amount": 2,
+      "rarity": "uncommon",
+      "status": "weak",
+      "duration": 2
+    },
+    {
+      "id": "mark",
+      "name": "Krwawy znak",
+      "cost": 1,
+      "effect": "status",
+      "amount": 2,
+      "rarity": "uncommon",
+      "status": "exposed",
+      "duration": 2
+    },
+    {
+      "id": "counter",
+      "name": "Żelazna riposta",
+      "cost": 1,
+      "effect": "counter",
+      "amount": 5,
+      "rarity": "uncommon"
+    },
+    {
+      "id": "rush",
+      "name": "Zryw",
+      "cost": 0,
+      "effect": "energy",
+      "amount": 1,
+      "rarity": "rare",
+      "uses": 1
+    },
+    {
+      "id": "plan",
+      "name": "Plan natarcia",
+      "cost": 0,
+      "effect": "draw",
+      "amount": 2,
+      "rarity": "uncommon",
+      "uses": 1
+    },
+    {
+      "id": "feast",
+      "name": "Bandaż polowy",
+      "cost": 1,
+      "effect": "heal",
+      "amount": 5,
+      "rarity": "rare",
+      "uses": 1
+    },
+    {
+      "id": "rage",
+      "name": "Stalowa wola",
+      "cost": 1,
+      "effect": "status",
+      "amount": 2,
+      "rarity": "uncommon",
+      "status": "might",
+      "target": "self",
+      "duration": 2
+    },
+    {
+      "id": "halfguard",
+      "name": "Cięcie spod gardy",
+      "cost": 1,
+      "effect": "attack",
+      "amount": 4,
+      "guard": 3,
+      "rarity": "uncommon"
+    },
+    {
+      "id": "armor-gap",
+      "name": "Cios w szczelinę",
+      "cost": 1,
+      "effect": "attack",
+      "amount": 5,
+      "piercing": true,
+      "rarity": "uncommon"
+    },
+    {
+      "id": "iron-return",
+      "name": "Odbicie tarczą",
+      "cost": 1,
+      "effect": "block",
+      "amount": 4,
+      "riposte": 3,
+      "rarity": "uncommon"
+    },
+    {
+      "id": "march",
+      "name": "Natarcie z osłoną",
+      "cost": 2,
+      "effect": "attack",
+      "amount": 9,
+      "guard": 5,
+      "rarity": "uncommon"
+    }
+  ],
+  "starters": [
+    {
+      "id": "blade",
+      "name": "Ostrze",
+      "description": "Cięcia w jeden cel i całą grupę",
+      "cards": [
+        "strike",
+        "guard",
+        "sweep",
+        "cleave",
+        "mark",
+        "armor-gap"
+      ]
+    },
+    {
+      "id": "scout",
+      "name": "Zwiad",
+      "description": "Trucizna, leczenie i dobieranie",
+      "cards": [
+        "strike",
+        "guard",
+        "salve",
+        "venom",
+        "plan",
+        "halfguard"
+      ]
+    },
+    {
+      "id": "iron",
+      "name": "Bastion",
+      "description": "Silna obrona i kontratak",
+      "cards": [
+        "strike",
+        "guard",
+        "bastion",
+        "cleave",
+        "counter",
+        "iron-return"
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "id": "sentry",
+      "name": "Orczy wartownik",
+      "hp": 22,
+      "gold": 9,
+      "art": "/assets/iron-keep/orc.svg",
+      "intents": [
+        {
+          "kind": "attack",
+          "amount": 9
+        },
+        {
+          "kind": "attack",
+          "amount": 11
+        },
+        {
+          "kind": "block",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "warden",
+      "name": "Strażnik mostu",
+      "hp": 31,
+      "gold": 12,
+      "art": "/assets/iron-keep/orc.svg",
+      "intents": [
+        {
+          "kind": "block",
+          "amount": 5
+        },
+        {
+          "kind": "attack",
+          "amount": 12
+        },
+        {
+          "kind": "attack",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "id": "raider",
+      "name": "Orczy szabrownik",
+      "hp": 25,
+      "gold": 10,
+      "art": "/assets/iron-keep/orc.svg",
+      "intents": [
+        {
+          "kind": "attack",
+          "amount": 8
+        },
+        {
+          "kind": "attack",
+          "amount": 12
+        }
+      ]
+    },
+    {
+      "id": "chief",
+      "name": "Żelazny Naczelnik",
+      "hp": 48,
+      "gold": 20,
+      "art": "/assets/iron-keep/chief.svg",
+      "intents": [
+        {
+          "kind": "attack",
+          "amount": 12
+        },
+        {
+          "kind": "block",
+          "amount": 7
+        },
+        {
+          "kind": "attack",
+          "amount": 14
+        }
+      ],
+      "phase": {
+        "atHp": 22,
+        "intents": [
+          {
+            "kind": "attack",
+            "amount": 16
+          },
+          {
+            "kind": "summon",
+            "enemy": "shieldling"
+          },
+          {
+            "kind": "block",
+            "amount": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "runner",
+      "name": "Goniec",
+      "hp": 10,
+      "gold": 3,
+      "art": "/assets/iron-keep/orc.svg",
+      "intents": [
+        {
+          "kind": "attack",
+          "amount": 7
+        },
+        {
+          "kind": "status",
+          "amount": 1,
+          "status": "exposed",
+          "target": "hero",
+          "duration": 1
+        }
+      ]
+    },
+    {
+      "id": "miner",
+      "name": "Rębacz",
+      "hp": 12,
+      "gold": 3,
+      "art": "/assets/iron-keep/orc.svg",
+      "intents": [
+        {
+          "kind": "block",
+          "amount": 2
+        },
+        {
+          "kind": "attack",
+          "amount": 8
+        }
+      ]
+    },
+    {
+      "id": "herbalist",
+      "name": "Znachorka",
+      "hp": 12,
+      "gold": 3,
+      "art": "/assets/iron-keep/orc.svg",
+      "intents": [
+        {
+          "kind": "status",
+          "amount": 2,
+          "status": "poison",
+          "target": "hero",
+          "duration": 1
+        },
+        {
+          "kind": "heal",
+          "amount": 3
+        },
+        {
+          "kind": "attack",
+          "amount": 7
+        }
+      ]
+    },
+    {
+      "id": "shieldling",
+      "name": "Młody tarczownik",
+      "hp": 9,
+      "gold": 2,
+      "art": "/assets/iron-keep/orc.svg",
+      "intents": [
+        {
+          "kind": "attack",
+          "amount": 7
+        },
+        {
+          "kind": "block",
+          "amount": 3
+        }
+      ]
+    }
+  ],
+  "generation": {
+    "size": [
+      18,
+      22
+    ],
+    "mainPath": [
+      9,
+      10
+    ],
+    "counts": {
+      "battle": [
+        7,
+        9
+      ],
+      "rest": [
+        1,
+        2
+      ],
+      "chest": [
+        3,
+        4
+      ],
+      "npc": [
+        2,
+        3
+      ],
+      "trap": [
+        1,
+        2
+      ],
+      "event": [
+        1,
+        2
+      ]
+    },
+    "required": [
+      "npc",
+      "chest",
+      "battle",
+      "battle",
+      "trap",
+      "rest",
+      "battle"
+    ],
+    "templates": {
+      "entrance": [
+        {
+          "kind": "entrance",
+          "name": "Kamienna brama",
+          "description": "Pod warownią wciąż płoną pochodnie. Przez bramę ciągnie zapach żelaza."
+        }
+      ],
+      "boss": [
+        {
+          "kind": "boss",
+          "name": "Sala Naczelnika",
+          "description": "Pęknięta korona spoczywa na ramieniu żelaznego tronu.",
+          "enemy": "chief"
+        }
+      ],
+      "battle": [
+        {
+          "kind": "battle",
+          "name": "Strażnica",
+          "description": "Ciężkie kroki dudnią o kamienną posadzkę.",
+          "enemy": "sentry"
+        },
+        {
+          "kind": "battle",
+          "name": "Most nad szybem",
+          "description": "Stalowy pomost prowadzi w głąb warowni.",
+          "enemy": "warden"
+        },
+        {
+          "kind": "battle",
+          "name": "Koszary zwiadu",
+          "description": "Czyjś gwizd rozlega się za przewróconą ławą.",
+          "enemies": [
+            "raider",
+            "runner"
+          ]
+        },
+        {
+          "kind": "battle",
+          "name": "Brygada w sztolni",
+          "description": "Cienie trzech orków zbiegają się między podporami.",
+          "enemies": [
+            "miner",
+            "runner",
+            "herbalist"
+          ]
+        },
+        {
+          "kind": "battle",
+          "name": "Magazyn stali",
+          "description": "Między stelażami słychać kroki i grzechot tarczy.",
+          "enemies": [
+            "raider",
+            "shieldling"
+          ]
+        }
+      ],
+      "rest": [
+        {
+          "kind": "rest",
+          "name": "Nisza przy ogniu",
+          "description": "Żar pod popiołem wystarczy na krótki odpoczynek.",
+          "heal": 10
+        },
+        {
+          "kind": "rest",
+          "name": "Studnia pod murem",
+          "description": "Z pękniętego kamienia sączy się czysta woda.",
+          "heal": 10
+        }
+      ],
+      "empty": [
+        {
+          "kind": "empty",
+          "name": "Wygaszona kuźnia",
+          "description": "Stygnące palenisko rzuca cień żelaznego kowadła."
+        },
+        {
+          "kind": "empty",
+          "name": "Komora sztandarów",
+          "description": "Pod porwanymi sztandarami słychać krople wody."
+        },
+        {
+          "kind": "empty",
+          "name": "Skład żużlu",
+          "description": "Pod nogami trzeszczą ostygłe odłamki rudy."
+        },
+        {
+          "kind": "empty",
+          "name": "Zawalona cysterna",
+          "description": "Woda znika między poluzowanymi płytami."
+        },
+        {
+          "kind": "empty",
+          "name": "Puste cele",
+          "description": "Krata nosi świeże ślady piłowania."
+        },
+        {
+          "kind": "empty",
+          "name": "Kręty krużganek",
+          "description": "Dym z pochodni osiada na sklepieniu."
+        },
+        {
+          "kind": "empty",
+          "name": "Zbrojownia",
+          "description": "Na hakach pozostały tylko pasy i nity."
+        },
+        {
+          "kind": "empty",
+          "name": "Korytarz nitów",
+          "description": "Ściany usztywniono pasami ciemnego metalu."
+        },
+        {
+          "kind": "empty",
+          "name": "Komora miechów",
+          "description": "Pęknięty miech leży pod kilofami."
+        },
+        {
+          "kind": "empty",
+          "name": "Podparty szyb",
+          "description": "Belki uginają się nad wyschniętym szybem."
+        },
+        {
+          "kind": "empty",
+          "name": "Pralnia straży",
+          "description": "Pomiędzy korytami zalega popiół."
+        },
+        {
+          "kind": "empty",
+          "name": "Zimna kaplica",
+          "description": "Żeliwna misa stoi pośrodku niszy."
+        }
+      ],
+      "chest": [
+        {
+          "kind": "chest",
+          "name": "Kantorek z rusznikarni",
+          "description": "Zamek skrzyni rozchodzi się pod naciskiem.",
+          "loot": {
+            "item": "sabre",
+            "gold": 6
+          }
+        },
+        {
+          "kind": "chest",
+          "name": "Skład tarcz",
+          "description": "Pod stosem skór stoi poobijana skrzynia.",
+          "loot": {
+            "item": "buckler",
+            "heal": 3
+          }
+        },
+        {
+          "kind": "chest",
+          "name": "Pancerna skrytka",
+          "description": "Obita metalem skrzynia ocalała z zawaliska.",
+          "loot": {
+            "item": "mail",
+            "gold": 4
+          }
+        },
+        {
+          "kind": "chest",
+          "name": "Szkatuła klucznika",
+          "description": "W ryglu tkwi żelazna szpilka.",
+          "loot": {
+            "item": "sigil",
+            "heal": 4
+          }
+        },
+        {
+          "kind": "chest",
+          "name": "Skrzynia pod podporą",
+          "description": "Pęknięta belka zakrywa wieko żelaznej skrzyni.",
+          "loot": {
+            "item": "war-axe"
+          }
+        }
+      ],
+      "npc": [
+        {
+          "kind": "npc",
+          "name": "Wrota strażnicy",
+          "description": "Więzień zna mechanizm wrót do warowni.",
+          "npc": {
+            "name": "Żelazny więzień",
+            "quest": "passage"
+          }
+        },
+        {
+          "kind": "npc",
+          "name": "Wypalona cela",
+          "description": "Archiwistka skrywa klucz do osłabienia Naczelnika.",
+          "npc": {
+            "name": "Archiwistka Runa",
+            "quest": "seal"
+          }
+        },
+        {
+          "kind": "npc",
+          "name": "Kryjówka medyka",
+          "description": "Medyk rozgrzewa bandaże nad żarem.",
+          "npc": {
+            "name": "Medyk Borun",
+            "heal": 5
+          }
+        }
+      ],
+      "trap": [
+        {
+          "kind": "trap",
+          "name": "Krata z przeciwwagą",
+          "description": "Ząbkowana listwa przecina drogę do wyjścia.",
+          "trap": {
+            "damage": 5,
+            "toll": 7,
+            "check": {
+              "stat": "attack",
+              "minimum": 2
+            },
+            "mechanism": {
+              "clue": "Zęby kraty naprężają się przy pociąganiu za łańcuch. Drewniany klin w bocznej prowadnicy utrzymuje przeciwwagę w górze.",
+              "parts": [
+                "Zabezpiecz klin w prowadnicy",
+                "Pociągnij za łańcuch"
+              ],
+              "safe": 0
+            }
+          }
+        },
+        {
+          "kind": "trap",
+          "name": "Zapadnia z kolcami",
+          "description": "Sprężyna napina się przy każdym nacisku na płytę.",
+          "trap": {
+            "damage": 5,
+            "check": {
+              "stat": "defense",
+              "minimum": 2
+            },
+            "mechanism": {
+              "clue": "Płyta zapadni jest połączona z napiętą sprężyną. Boczny rygiel pasuje do otworu w prowadnicy i może unieruchomić płytę.",
+              "parts": [
+                "Dociśnij płytę",
+                "Wsuń rygiel w prowadnicę"
+              ],
+              "safe": 1
+            }
+          }
+        }
+      ],
+      "event": [
+        {
+          "kind": "event",
+          "name": "Kocioł straży",
+          "description": "W palenisku żarzy się znak żelaznej tarczy.",
+          "event": [
+            {
+              "id": "oath",
+              "label": "Złóż przysięgę",
+              "gold": -4,
+              "modifier": "iron-oath"
+            },
+            {
+              "id": "douse",
+              "label": "Zgaś palenisko",
+              "gold": 8,
+              "modifier": "alarm"
+            }
+          ]
+        },
+        {
+          "kind": "event",
+          "name": "Fontanna w mroku",
+          "description": "Kamienna misa wciąż napełnia się wodą.",
+          "event": [
+            {
+              "id": "drink",
+              "label": "Napij się",
+              "hp": 5
+            },
+            {
+              "id": "drain",
+              "label": "Przeszukaj odpływ",
+              "gold": 10,
+              "hp": -3
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "items": [
+    {
+      "id": "sabre",
+      "name": "Szabla z czarnej stali",
+      "slot": "weapon",
+      "rarity": "uncommon",
+      "attack": 2
+    },
+    {
+      "id": "buckler",
+      "name": "Tarcza z nitami",
+      "slot": "shield",
+      "rarity": "common",
+      "defense": 2
+    },
+    {
+      "id": "mail",
+      "name": "Kolczuga wartownika",
+      "slot": "armor",
+      "rarity": "rare",
+      "hp": 6
+    },
+    {
+      "id": "sigil",
+      "name": "Pieczęć z żelaza",
+      "slot": "amulet",
+      "rarity": "uncommon",
+      "hp": 3,
+      "defense": 1
+    },
+    {
+      "id": "war-axe",
+      "name": "Topór spod sztolni",
+      "slot": "weapon",
+      "rarity": "rare",
+      "attack": 3
+    }
+  ],
+  "expedition": {
+    "quests": [
+      {
+        "id": "seal",
+        "name": "Pieczęć popiołu",
+        "description": "Odnajdź pieczęć. Jej przejęcie osłabi Naczelnika.",
+        "goal": {
+          "kind": "visit",
+          "site": "ash-seal"
+        },
+        "limit": 4,
+        "gold": 15
+      },
+      {
+        "id": "passage",
+        "name": "Klucz z odpływu",
+        "description": "Żelazny więzień ukrył skradziony klucz w skrytce pod podłogą. Podążaj za śladem na mapie i odzyskaj klucz. Otwiera przejście do Naczelnika.",
+        "goal": {
+          "kind": "visit",
+          "site": "drain-cache"
+        },
+        "gold": 10
+      }
+    ],
+    "gate": {
+      "requires": [
+        "passage"
+      ],
+      "weakenedBy": {
+        "quest": "seal",
+        "hp": 6
+      }
+    },
+    "modifiers": [
+      {
+        "id": "alarm",
+        "name": "Alarm w kuźni",
+        "discoveries": 3,
+        "enemyAttack": 1
+      },
+      {
+        "id": "iron-oath",
+        "name": "Przysięga tarczy",
+        "discoveries": 3,
+        "startBlock": 4
+      }
+    ],
+    "merchant": {
+      "afterWins": [
+        2,
+        5
+      ],
+      "extraChance": 0.12,
+      "stock": [
+        {
+          "id": "salve",
+          "kind": "heal",
+          "amount": 7,
+          "price": 12
+        },
+        {
+          "id": "prune",
+          "kind": "remove",
+          "price": 9
+        },
+        {
+          "id": "cut",
+          "kind": "card",
+          "card": "strike",
+          "price": 12
+        },
+        {
+          "id": "double",
+          "kind": "card",
+          "card": "double",
+          "price": 25
+        },
+        {
+          "id": "buckler",
+          "kind": "item",
+          "item": "buckler",
+          "price": 15
+        },
+        {
+          "id": "sabre",
+          "kind": "item",
+          "item": "sabre",
+          "price": 25
+        }
+      ]
+    }
+  }
+}

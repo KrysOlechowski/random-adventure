@@ -1,0 +1,60 @@
+# Status projektu
+
+## Generator rozdziałów i wyprawa Gdy stanęły pompy
+
+Generator losuje główny korytarz i odnogi, a rozdziały osadza na określonych pozycjach wymaganej sekwencji komnat. Walidator sprawdza ich kolejność, budżety i wykonalność obowiązkowych decyzji. Rozstrzygnięte komnaty wyznaczają postęp rozdziałów. Wybory są zapisane w stanie i mogą zmienić walkę finałową oraz epilog. We wszystkich światach mapa oznacza sąsiedni finał, a potwierdzenie wejścia podaje nazwę bossa.
+
+Nowa wyprawa ma drogę główną długości 12–14 komnat i cztery rozdziały. Na seedzie mapy `1280785754` droga ma 14 komnat, a na tym samym seedzie w Grzybni miała 7. Na podanych seedach mapy i walki bot `balanced` z seedem 17 wygrał nową wyprawę po 14 odkryciach i pięciu starciach. [Zapis przebiegu](../reports/sluice-below/example-win.jsonl)
+
+Program zweryfikował 10 000 seedów mapy. Raport PASS obejmuje 2720 symulacji. Kompetentne strategie wygrały 59,3% partii na zbiorze weryfikacyjnym. Build, 40 testów Vitest i 14 testów Playwright przeszły. Próby z graczami pozostają potrzebne do pomiaru czasu wyprawy. [Raport balansu](../reports/sluice-below/balance-report.json)
+
+## Przebudowa walk, zadań i nagród
+
+Bieżące wyprawy używają `iron-keep` v7 i `mycelial-hollow` v4. Zapisy z v6 Twierdzy i v3 Grzybni przechodzą na nowe zasady przy wczytaniu. Aktualizacja zachowuje stan walki, talię, topologię mapy, ekwipunek, PŻ i złoto. Ukończona Przepustka do twierdzy zachowuje historyczną nagrodę i dostęp do finału.
+
+- Nowe talie startowe mają sześć kart i limit siedmiu. Pierwsza ręka ma do pięciu kart, dalsze do czterech. Dodano po cztery karty na świat, w tym ataki z osłoną i przebicie bloku. Bastion daje 11 obrony i 4 kontry przed premią wyposażenia.
+- **Klucz z odpływu** prowadzi po śladzie do ukrytej skrytki. Pieczęć popiołu nadal daje opcjonalną przewagę w finale. Pułapki mają wskazówkę i próbę rozbrojenia dostępną bez wyposażenia.
+- Złoto z walki jest przyznawane od razu. Ekran nagrody pokazuje wypłatę i pozwala przejść dalej bez karty. Usunięcie jednej karty na wizytę kosztuje 9 złota w Twierdzy i 8 w Grzybni, czyli w przybliżeniu wypłatę za pojedynczego zwykłego przeciwnika na głównej trasie. Gracz wybiera kartę z podglądu talii i potwierdza cenę.
+
+Oba raporty mają status PASS. Weryfikacja obejmuje po 2900 symulacji na konfigurację oraz po 10 000 seedów mapy. Kompetentne strategie wygrały 59,4% prób w Twierdzy i 53,6% w Grzybni. Na tych samych seedach udział zwykłych walk przy zagrożeniu co najmniej 10, które trwały siedem tur lub dłużej, spadł w Twierdzy z 11,9% do 3,1%. W Grzybni wzrósł z 7,5% do 8,7%. Zmienione strategie bota uruchomiono również na poprzednich konfiguracjach. [Raport Twierdzy](../reports/balance-report.json) · [Raport Grzybni](../reports/mycelial-hollow/balance-report.json)
+
+Build, 38 testów Vitest i 13 testów Playwright przeszły. Test Chromium potwierdził wznowienie zapisu Twierdzy v6, podgląd kart i pobranie ceny za jedno usunięcie. Ocena urozmaicenia rozgrywki wymaga prób z graczami.
+
+## Opisy w interfejsie
+
+Podpowiedzi przy założonym wyposażeniu pokazują premie przedmiotów. Test przeglądarkowy potwierdza wyświetlenie premii tarczy po najechaniu na jej nazwę.
+
+Okno **Misje** ma sekcję **Przyjęte misje** z opisem celu, nazwanym licznikiem postępu, statusem i nagrodą. Test przeglądarkowy sprawdza widok przed przyjęciem misji, w trakcie i po ukończeniu oraz deadline i ślad misji poszukiwawczej. Build, 37 testów Vitest i 12 testów Playwright przeszły.
+
+Klawisz `M` oraz przycisk **Ściągawka** w menu otwierają legendę walki. Na karcie ataku podgląd „Teraz: −6 PŻ” pokazuje przewidywaną utratę PŻ wybranego wroga. Wybranego wroga wskazuje ikona celownika z opisem po najechaniu.
+
+Panel komnaty wyjaśnia, że zagrożenie rośnie przy pierwszym wejściu. Etykieta pokazuje progi właściwe dla świata. Zamiary wrogów, efekty, Skupienie i zasoby walki mają podpowiedzi po najechaniu, zaznaczeniu klawiaturą albo dotknięciu. Build, 37 testów Vitest i 12 testów Playwright przeszły. Testy przeglądarkowe sprawdzają podpowiedzi, ich zamykanie i położenie przy szerokości 390 px.
+
+## Czytelność walk i talie startowe
+
+Wersje `iron-keep` v6 i `mycelial-hollow` v3 wprowadziły pięć kart startowych i dobieranie do czterech przy dwóch energiach na turę. Talie oparto na atakach obszarowych, truciznie z leczeniem albo obronie z kontratakiem. Pierwszą wersję obronnej Kory skorygowano, zastępując dodatkową osłonę mocnym atakiem.
+
+Zagrożenie jest opisane jako premia dla zwykłych wrogów przy wejściu. Karty pokazują utratę PŻ po obronie i efektach. Skupienie za 1 energię usuwa aktywne Osłabienie i powstrzymuje pierwsze zapowiedziane Osłabienie w tej turze. Działa raz na walkę, również po wznowieniu starego zapisu. Wcześniejsze wersje zachowują zapisane talie i zasady dobierania.
+
+Obie konfiguracje przeszły walidację po 10 000 seedów mapy. Raporty PASS obejmowały po 2540 symulacji, w tym 858 partii kompetentnych strategii na niezależnym zbiorze dla każdego świata. Te strategie wygrały 55,6% wypraw w Twierdzy i 47,8% w Grzybni. W porównaniu talii 3–5 kart różnica między skrajnymi wynikami wyniosła 14,5 i 18,3 pkt proc. Nie wykryto cykli zasobów.
+
+Build, 37 testów Vitest i 11 testów Playwright przeszły. Test Chromium wznowił Szkółkę strzępek z wersji 2 przy szerokości 390 px i potwierdził, że przygotowane Skupienie zachowuje się po odświeżeniu. Wyniki grywalności i czasu wypraw nadal wymagają prób z graczami.
+
+## Etap 6 wdrożony i sprawdzony automatycznie
+
+Gra oferuje dwie przygody wybierane przez **Menu → Nowa wyprawa**. Obie korzystają z tego samego silnika, generatora i interfejsu. Serce Grzybni dodano przez konfigurację JSON oraz sześć modułowych grafik SVG. W symulatorze dostosowano strategię szybkiego finału do obowiązkowego celu polegającego na odkryciu komnaty.
+
+| Przygoda | Plan główny | Warunek finału | Wyróżnik walk |
+| --- | --- | --- | --- |
+| Pod żelazną twierdzą | 9–10 komnat, trzy zwykłe walki na głównej trasie | Przyjęcie przepustki i dwa zwycięstwa | Bezpośrednie ataki, pancerz i przywołanie wsparcia przez bossa |
+| Serce Grzybni | 6–7 komnat, dwie zwykłe walki na głównej trasie i poszukiwanie węzła | Przyjęcie misji i odkrycie Węzła przewodniego | Trucizna, leczenie sojuszników i Matka Strzępek zmieniająca leczenie na silniejszy atak |
+
+## Wyniki etapu 6 przed zmianą talii
+
+- Oba raporty mają status PASS. Każde przygotowanie obejmuje 7540 partii. Na niezależnym zbiorze kompetentne boty wygrały 43,2% wypraw w twierdzy oraz 57,5% w grzybni. Strategia defensywna wygrała odpowiednio 74,8% i 54,5%, a strategia eksploracji 23,1% i 72,0%. Wyniki opisują testowane boty.
+- W etapie 6 zweryfikowano `iron-keep` v5 oraz `mycelial-hollow` v2. Ponowne przygotowanie twierdzy odtworzyło tę samą konfigurację i raport.
+- Build, 36 testów Vitest i 10 testów Playwright przeszły. Testy Chromium przełączają świat, wznawiają walkę po odświeżeniu i odtwarzają zwycięskie przebiegi obu przygód. Porównano motywy w Chromium przy 1366 × 850. Walidator sprawdził 10 000 seedów aktywnej grzybni.
+
+## Próby z ludźmi
+
+Czas 25–40 minut, grywalność obu światów i wygoda na fizycznym touchpadzie wymagają sesji z graczami. Przygotowano [arkusz prób](PLAYTEST.md) do rejestrowania seedów, czasu, wyniku i uwag.

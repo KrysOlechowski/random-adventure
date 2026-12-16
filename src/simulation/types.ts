@@ -1,0 +1,80 @@
+import type { GameView } from '../engine/game.ts'
+import type { Action, Card, Seeds } from '../engine/types.ts'
+
+export const strategies = ['balanced', 'offense', 'defense', 'explore', 'rush', 'cautious', 'random'] as const
+export type Strategy = typeof strategies[number]
+export const deckSizes = [3, 4, 5, 6, 7] as const
+export type DeckSize = typeof deckSizes[number]
+
+export interface Scenario extends Seeds {
+  bot: number
+  strategy: Strategy
+  deckSize?: DeckSize
+}
+
+export interface ChoiceContext {
+  view: GameView
+  deck: Card[]
+  starters: { id: string; cards: Card[] }[]
+}
+
+export interface TraceEntry {
+  step: number
+  action: Action
+  phase: GameView['phase']
+  room: string
+  hp: number
+  gold: number
+  turn?: number
+  message?: string
+}
+
+export type Outcome = 'win' | 'defeat' | 'stalled' | 'cycle' | 'limit' | 'invalid'
+export interface Fight {
+  won: boolean
+  boss: boolean
+  turns: number
+  hpLost: number
+  hpHealed: number
+  enemies: string[]
+  equipment: string[]
+  modifiers: string[]
+  deckSize: number
+  threat: number
+}
+
+export interface CardUse {
+  uses: number
+  damage: number
+  block: number
+  healing: number
+  draw: number
+  energy: number
+}
+
+export interface Healing {
+  available: number
+  recovered: number
+}
+
+export interface Run {
+  scenario: Scenario
+  outcome: Outcome
+  cause?: string
+  reachedBoss: boolean
+  turns: number
+  steps: number
+  rooms: number
+  totalRooms: number
+  hp: number
+  gold: { earned: number; spent: number; left: number }
+  purchases: { total: number; heal: number; item: number; card: number; remove: number }
+  visits: number
+  fights: Fight[]
+  healing: Record<string, Healing>
+  cards: Record<string, CardUse>
+  quests: Record<string, { offered: boolean; status?: 'complete' | 'expired' | 'active' }>
+  modifiers: string[]
+  deck: number
+  loot: { card: number; item: number; chest: number }
+}

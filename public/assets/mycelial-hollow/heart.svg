@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 248">
+  <title>Matka Strzępek</title>
+  <defs>
+    <linearGradient id="mantle" x2=".7" y2="1"><stop stop-color="#cac0bb"/><stop offset=".41" stop-color="#a888a5"/><stop offset=".75" stop-color="#636b86"/><stop offset="1" stop-color="#344b55"/></linearGradient>
+    <linearGradient id="roots" x2=".4" y2="1"><stop stop-color="#9fb68d"/><stop offset="1" stop-color="#355a56"/></linearGradient>
+    <radialGradient id="eye"><stop stop-color="#f0ffd0"/><stop offset=".64" stop-color="#bbef9e"/><stop offset="1" stop-color="#6c9e76"/></radialGradient>
+  </defs>
+  <g stroke="#172833" stroke-width="2.4" stroke-linejoin="round">
+    <path fill="url(#roots)" d="M8 247q14-32 46-43l42-31 20 9-31 30-15 31zm324 0q-17-39-53-48l-35-33-19 10 29 35 16 32zM87 247l16-40 23-23 22 13-8 22 14 26zM188 245l14-34-13-21 24-11 21 20 20 47z"/>
+    <path fill="url(#roots)" d="M108 176l13-54 37-22 63 12 20 54-17 40-38 39-55-23z"/>
+    <path fill="url(#mantle)" d="M19 141q-9-25 29-40Q65 67 89 57q28-16 61-11 35 2 68 23 48-5 76 32 32 17 29 36-29 36-72 27l-77-12-82 13q-43 1-73-24z"/>
+    <path fill="url(#mantle)" d="M58 90q-15-26 13-39l22-24 26 4 30-22 34 13 40-1 22 27 32 3 11 29q-17 24-45 23l-68 3-68 4-32-10z"/>
+    <path fill="url(#mantle)" d="M123 67q-9-20 10-29-1-21 17-30 22-13 40 2l17 7 6 30 10 16-24 15-56 5z"/>
+    <path fill="#263e4b" d="M32 132q43 8 84-6l55-11 62 12 71 3-17 19-42 6-71-9-77 11-36-5z"/>
+    <path fill="#29454a" d="m128 169 22-19 23 1 20-6 30 15-7 42-45 31-35-26z"/>
+    <path fill="#476e60" d="M137 177l18-14 28-4 26 14-5 26-30 22-27-15z"/>
+    <path fill="url(#eye)" d="M148 184q18-18 42-10l11 9q-10 20-31 19-16-1-22-18z"/>
+    <path fill="#355354" d="M174 176q7 0 7 9t-6 11q-7-2-7-11t6-9z"/>
+  </g>
+  <g fill="none" stroke="#decee4" opacity=".69"><path d="M65 85q45-30 73-36m-47 48 43-33m95-31 31 29m-36-15 34 36m-83-76 18 25m-56 16 18-13m-11 26 20-9m37 8-18-9M35 126q41-33 86-42m91 7q45 6 70 28m-213 19 30-8m18 17 27-21m79 18-24-22m63 22-24-12"/><path d="m92 65 8-5m137 12 7 5m-109 15 7-3m50-58 7 7" stroke-width="3"/></g>
+  <g fill="none" stroke="#a9cc93" opacity=".76"><path d="m105 205-26 17-15 17m65-35-23 29m113-24 19 22m-28-38 24 8m28 9 25 12 12 16m-128-7 8-12"/><circle cx="174" cy="186" r="35" stroke-dasharray="2 7" opacity=".52"/></g>
+  <g fill="#c6f4a8" opacity=".7"><circle cx="51" cy="64" r="2"/><circle cx="59" cy="49" r="2.4"/><circle cx="289" cy="45" r="2.6"/><circle cx="301" cy="56" r="1.5"/><circle cx="122" cy="28" r="1.4"/></g>
+</svg>

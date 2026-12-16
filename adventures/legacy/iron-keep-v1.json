@@ -1,0 +1,42 @@
+{
+  "id": "iron-keep",
+  "version": 1,
+  "title": "Pod żelazną twierdzą",
+  "subtitle": "Lochy Żelaznej Straży",
+  "objective": "Pokonaj Żelaznego Naczelnika",
+  "theme": {
+    "accent": "#ba9150",
+    "accentLight": "#e6c286",
+    "floor": "#544736",
+    "portrait": "/assets/iron-keep/hero.svg",
+    "texture": "/assets/iron-keep/chart.svg"
+  },
+  "rules": { "hp": 40, "energy": 2, "draw": 3, "gold": 10 },
+  "cards": [
+    { "id": "strike", "name": "Cięcie", "cost": 1, "effect": "attack", "amount": 6 },
+    { "id": "guard", "name": "Garda", "cost": 1, "effect": "block", "amount": 7 },
+    { "id": "cleave", "name": "Rozłupanie", "cost": 2, "effect": "attack", "amount": 13 },
+    { "id": "feint", "name": "Półobrót", "cost": 1, "effect": "attack", "amount": 5 },
+    { "id": "bastion", "name": "Bastion", "cost": 2, "effect": "block", "amount": 14 },
+    { "id": "salve", "name": "Opatrunek", "cost": 1, "effect": "heal", "amount": 5, "uses": 1 }
+  ],
+  "starters": [
+    { "id": "blade", "name": "Ostrze", "description": "Silne uderzenia", "cards": ["strike", "cleave", "feint", "guard"] },
+    { "id": "scout", "name": "Zwiad", "description": "Atak i leczenie", "cards": ["strike", "cleave", "guard", "salve"] },
+    { "id": "iron", "name": "Bastion", "description": "Mocniejsza obrona", "cards": ["strike", "cleave", "guard", "bastion"] }
+  ],
+  "enemies": [
+    { "id": "sentry", "name": "Orczy wartownik", "hp": 16, "gold": 9, "art": "/assets/iron-keep/orc.svg", "intents": [{ "kind": "attack", "amount": 5 }, { "kind": "attack", "amount": 7 }, { "kind": "block", "amount": 4 }] },
+    { "id": "warden", "name": "Strażnik mostu", "hp": 22, "gold": 12, "art": "/assets/iron-keep/orc.svg", "intents": [{ "kind": "block", "amount": 5 }, { "kind": "attack", "amount": 8 }, { "kind": "attack", "amount": 6 }] },
+    { "id": "chief", "name": "Żelazny Naczelnik", "hp": 34, "gold": 20, "art": "/assets/iron-keep/chief.svg", "intents": [{ "kind": "attack", "amount": 8 }, { "kind": "block", "amount": 7 }, { "kind": "attack", "amount": 10 }], "phase": { "atHp": 16, "intents": [{ "kind": "attack", "amount": 12 }, { "kind": "attack", "amount": 7 }, { "kind": "block", "amount": 5 }] } }
+  ],
+  "rooms": [
+    { "id": "entry", "x": 0, "y": 1, "links": ["guardroom", "camp"], "kind": "entrance", "name": "Kamienna brama", "description": "Pod warownią wciąż płoną pochodnie. Przez bramę ciągnie zapach żelaza." },
+    { "id": "camp", "x": -1, "y": 1, "links": ["entry"], "kind": "rest", "name": "Nisza przy ogniu", "description": "Żar pod popiołem wystarczy na krótki odpoczynek.", "heal": 12 },
+    { "id": "guardroom", "x": 0, "y": 0, "links": ["entry", "forge", "bridge"], "kind": "battle", "name": "Strażnica", "description": "Ciężkie kroki dudnią o kamienną posadzkę.", "enemy": "sentry" },
+    { "id": "forge", "x": 1, "y": 0, "links": ["guardroom"], "kind": "empty", "name": "Wygaszona kuźnia", "description": "Stygnące palenisko rzuca cień żelaznego kowadła.", "variants": [{}, { "name": "Skład żużlu", "description": "Pod nogami trzeszczą ostygłe odłamki rudy." }] },
+    { "id": "bridge", "x": 0, "y": -1, "links": ["guardroom", "crypt", "throne"], "kind": "battle", "name": "Most nad szybem", "description": "Stalowy pomost prowadzi w głąb warowni.", "enemy": "warden" },
+    { "id": "crypt", "x": -1, "y": -1, "links": ["bridge"], "kind": "empty", "name": "Komora sztandarów", "description": "Pod porwanymi sztandarami słychać krople wody." },
+    { "id": "throne", "x": 0, "y": -2, "links": ["bridge"], "kind": "boss", "name": "Sala Naczelnika", "description": "Pęknięta korona spoczywa na ramieniu żelaznego tronu.", "enemy": "chief" }
+  ]
+}

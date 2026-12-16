@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 248">
+  <title>Pędrak zarodnikowy</title>
+  <defs>
+    <linearGradient id="cap" x2=".3" y2="1"><stop stop-color="#9ab98d"/><stop offset=".55" stop-color="#52786d"/><stop offset="1" stop-color="#2a4b51"/></linearGradient>
+    <linearGradient id="body" x2=".7" y2="1"><stop stop-color="#b2c5a0"/><stop offset="1" stop-color="#436963"/></linearGradient>
+  </defs>
+  <g stroke="#172c32" stroke-width="2.5" stroke-linejoin="round">
+    <path fill="#345953" d="M83 171q-28 9-35 30l-17 16 24 7 47-7 30-25m116-25q29 9 40 33l20 12-21 13-50-8-27-28"/>
+    <path fill="url(#body)" d="M79 158q7-49 72-55 67-10 100 37 15 37-16 61l-51 19-11 20-24-6-8-13-33-7q-25-23-29-56z"/>
+    <path fill="#294951" d="M61 126q33-27 53-51 42-32 87-20 51 9 77 59l-12 20-39 28-45 8-49-4-48-15z"/>
+    <path fill="url(#cap)" d="M37 121q37-46 67-67 45-32 97-15 59 20 86 77l-17-2-38 12-54 8-61-4-38-10z"/>
+    <path fill="#1e3940" d="M115 159q7 25 29 35 22 10 47-6l27-26-37 12-39-3z"/>
+    <path fill="#aee7a4" d="M116 154l24 7-6 10-15-6zm66 11 27-12-2 12-16 10z"/>
+    <path fill="#d2dfb6" d="M144 182l4 14 7-8zm34 8 9-16-11 9z"/>
+  </g>
+  <g fill="none" stroke="#c1dfab" opacity=".66"><path d="M47 117q53-49 111-65m-93 65q27-21 55-30m69-39q38 15 66 44m-79-43q33 28 45 69M98 140l15 18m21-17 9 24m15-22 5 25m25-23-2 21m28-26-6 18m27-26-8 15M103 182l27 21m82-11 15-22"/><path d="m130 64 7-4m78 19 7 5m-118 6 10-4m69-21 4 4" stroke-width="3"/></g>
+  <g fill="#bce6a0" opacity=".65"><circle cx="105" cy="26" r="3"/><circle cx="122" cy="21" r="1.7"/><circle cx="228" cy="35" r="2.3"/><circle cx="240" cy="29" r="1.4"/></g>
+</svg>

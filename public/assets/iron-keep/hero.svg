@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="270" height="252" viewBox="0 0 270 252">
+  <defs>
+    <radialGradient id="smoke"><stop stop-color="#6c5434"/><stop offset="1" stop-color="#22201b"/></radialGradient>
+    <linearGradient id="metal" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#b9a286"/><stop offset=".37" stop-color="#655b4b"/><stop offset=".66" stop-color="#322e28"/><stop offset="1" stop-color="#171714"/></linearGradient>
+    <linearGradient id="cloak" x2="1" y2="1"><stop stop-color="#713e2e"/><stop offset=".65" stop-color="#3c2520"/><stop offset="1" stop-color="#1b1916"/></linearGradient>
+    <pattern id="scratches" width="17" height="13" patternUnits="userSpaceOnUse"><path d="M1 7l4-1m4 5l3-1m1-8l3 2" stroke="#cfb997" opacity=".22" stroke-width=".6"/></pattern>
+  </defs>
+  <path fill="url(#smoke)" d="M0 0h270v252H0z"/>
+  <g stroke="#9d8053" fill="none" opacity=".4">
+    <circle cx="135" cy="107" r="78"/><circle cx="135" cy="107" r="66" stroke-dasharray="1 5"/>
+    <path d="M135 18v178M49 107h172M63 35l144 144M207 35L63 179"/>
+    <path d="m135 23 5 7-5 7-5-7zM213 107l7-5 7 5-7 5zM43 107l7-5 7 5-7 5z" fill="#ad8955"/>
+  </g>
+  <g stroke="#171613" stroke-linejoin="round" stroke-width="2">
+    <path d="m32 252 13-65 33-36 35-18 46 3 35 14 31 39 15 63z" fill="url(#cloak)"/>
+    <path d="m97 139 31 22 17-2 28-23-8 49-31 50-37-50z" fill="url(#metal)"/>
+    <path d="m134 165 26-10 7 26-32 40-30-37 5-25z" fill="#312e28"/>
+    <path d="m126 173 10 5 14-6-4 18-11 13-11-16z" fill="#aa8050"/>
+    <path d="m57 211-14-23 16-23 39-22 12 21-14 23zM210 213l15-24-20-24-36-20-10 24 16 21z" fill="url(#metal)"/>
+    <path d="m57 207 12 12 32-19 9-36-17 10-10 15zM210 208l-9 13-35-20-7-32 13 8 11 15z" fill="#35342d"/>
+    <path d="M84 218l-19 34H41l8-40 20 7zM188 216l19 36h27l-10-42-21 11z" fill="#4a3329"/>
+    <path d="m97 104-4-26 7-26 18-15 24-4 24 10 13 23 1 36-11 26-15 26-27 4-23-18z" fill="url(#metal)"/>
+    <path d="m94 90 18-3 23 6 23-5 22 2-3 16-20 1-21 7-20-8-20 1z" fill="#1b1b16"/>
+    <path d="m105 94 18 2-4 5-13-2zM150 97l18-3-3 5-14 2z" fill="#e1ae62" stroke-width=".8"/>
+    <path d="m135 44 7 57-7 19-8-16z" fill="#8d7e65"/>
+    <path d="m102 109 15 2 17 10 19-10 21-1-12 30-15 12-19 2-20-15z" fill="url(#metal)"/>
+    <path d="m120 123 7 19m6-16 2 22m7-21-1 20m9-23-3 20m11-25-6 19" fill="none" stroke="#23211e"/>
+  </g>
+  <g fill="none" stroke="#c6a575" opacity=".58"><path d="m49 188 18-19 29-20m120 40-16-18-28-19M106 68l9-15 15-8m19 4 14 10 5 12M96 84l22-3 18 6 22-5 17 1m-68 53 21 15m30-13 9-18M75 216l-12 29m131-27 14 27"/><path d="m57 180 2 5m8-11 2 5m124-3 2-5m6 12 3-5" stroke-width="2"/></g>
+  <path fill="url(#scratches)" d="M0 0h270v252H0z"/>
+</svg>

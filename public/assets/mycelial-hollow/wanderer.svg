@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="270" height="252" viewBox="0 0 270 252">
+  <title>Wędrowiec w płaszczu z grzybni</title>
+  <defs>
+    <radialGradient id="back"><stop stop-color="#3d6860"/><stop offset="1" stop-color="#192934"/></radialGradient>
+    <linearGradient id="wrap" x2="1" y2="1"><stop stop-color="#608c71"/><stop offset=".58" stop-color="#314d48"/><stop offset="1" stop-color="#203137"/></linearGradient>
+    <linearGradient id="steel" x2=".95" y2=".9"><stop stop-color="#b9cbb1"/><stop offset=".43" stop-color="#738c81"/><stop offset="1" stop-color="#35464a"/></linearGradient>
+    <pattern id="grain" width="21" height="18" patternUnits="userSpaceOnUse"><path d="M1 3h1m15 9h1M9 15h1m3-9h1" stroke="#9ee6bf" opacity=".28"/></pattern>
+  </defs>
+  <path d="M0 0h270v252H0z" fill="url(#back)"/>
+  <g fill="none" stroke="#93c6a9" opacity=".49"><circle cx="135" cy="101" r="71"/><circle cx="135" cy="101" r="60" stroke-dasharray="2 5"/>
+    <path d="M10 214Q44 143 84 166T143 181Q196 151 262 205M21 195q3-37 41-84-5-24 8-48m87 135q46-51 64-106m4-15q9-22 25-32M13 215l9-45-2-15m210 37 23-31 3-28"/>
+  </g>
+  <g stroke="#172a2c" stroke-width="2.1" stroke-linejoin="round">
+    <path d="M24 252q8-56 46-78l33-21 45-16 50 16q44 35 50 99z" fill="url(#wrap)"/>
+    <path d="M51 248l22-58 28-14 30 26 19 45zm171 0-18-57-25-16-29 24-19 48z" fill="url(#steel)"/>
+    <path d="M92 159q-18-28-14-67 4-40 28-55 14-13 30-25 46 31 55 71 8 43-16 80l-39 28z" fill="url(#wrap)"/>
+    <path d="M95 120q-8-29 17-62l24-12 25 11 16 29-8 43-34 32-32-29z" fill="#24383b"/>
+    <path d="M100 97l7-21 21-21 14-3 23 17 10 24-8 35-31 28-29-24z" fill="url(#steel)"/>
+    <path d="M101 103l19-5 14 6 17-7 19 3-5 15-17 4-13 10-13-8-17-2z" fill="#1b3035"/>
+    <path d="m109 108 14-2-4 6-9 1zm36 3 16-6-2 5-13 5z" fill="#b4e9a1" stroke-width="1"/>
+    <path d="M134 57l8 51-8 20-8-13zM115 124l19 9 19-11 10 4-15 20-14 10-15-10-12-17z" fill="#608179"/>
+    <path d="M88 173l23-21 24 13 25-13 22 16-15 29-31 24-33-24z" fill="url(#wrap)"/>
+    <path d="m124 177 11-10 13 9-7 15-11-1z" fill="#b7e0a1"/>
+  </g>
+  <g fill="none" stroke="#a8d1a2" opacity=".7"><path d="M94 83l9-20 23-23 13-8 22 18m10 17 12 27-5 30M44 234l13-29 16-10m119-4 18 18 9 28m-111-57 22 19m16-3 19-20m-47-38 7 9m26-11-7 11"/></g>
+  <path d="M0 0h270v252H0z" fill="url(#grain)"/>
+</svg>

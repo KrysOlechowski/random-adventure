@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 248">
+  <title>Opiekunka strzępek</title>
+  <defs>
+    <linearGradient id="mantle" x2=".8" y2="1"><stop stop-color="#a290b6"/><stop offset=".55" stop-color="#5a617f"/><stop offset="1" stop-color="#354354"/></linearGradient>
+    <linearGradient id="stem" x2=".9" y2="1"><stop stop-color="#c1c6a7"/><stop offset="1" stop-color="#526d63"/></linearGradient>
+  </defs>
+  <g stroke="#1b2935" stroke-width="2.3" stroke-linejoin="round">
+    <path fill="#48695a" d="M90 248q11-25 40-28l-18 25-52 3 4-9zm162 0q-10-25-42-28l20 25 55 3-6-14z"/>
+    <path fill="url(#stem)" d="M112 237q18-28 17-59-8-20-28-34l21-18 99 4 18 20q-36 15-32 44 2 21 19 43l-29 9-25-6-29 8z"/>
+    <path fill="#3c5960" d="M119 137q-32 19-53 53l-26 6 10 14 27-5 43-31 24-14zm98 27q24 22 42 39l24 5 16-14-27-7-32-49z"/>
+    <path fill="url(#mantle)" d="M82 125Q34 116 38 91q25-15 47-50 24-27 54-22 29 1 58 2 39 3 57 21 21 19 56 48 12 16-25 34l-75 21-77-4z"/>
+    <path fill="#324450" d="M49 103q48 10 91 4 74-8 156-10-11 17-53 31l-39 10-67-2-69-15z"/>
+    <path fill="#243943" d="m135 127 26 12 19-2 26-10-2 23-22 26-22-3-22-21z"/>
+    <path fill="#d2f3ab" d="m142 140 18 3-5 6-11-2zm38 5 20-7-4 8-14 5z"/>
+    <path fill="url(#mantle)" d="M150 177l20 9 26-13-8 52-17 18-21-26z"/>
+  </g>
+  <g fill="none" stroke="#d3c8ed" opacity=".65"><path d="M51 88q51-15 69-49m-43 53q39-29 49-51m12 50 12-54m44 57-28-57m68 54-40-54m74 52-46-48M76 118l22-6m20 16 13-13m94 16-12-14m48 4-20-10M155 188l15 41m6-39-2 46"/><path d="m111 51 5-6m71 11 6 3m40 14 5 3" stroke-width="3"/></g>
+  <g fill="#aef3b9" opacity=".65"><circle cx="76" cy="37" r="3"/><circle cx="87" cy="26" r="1.5"/><circle cx="253" cy="32" r="2.2"/><circle cx="266" cy="42" r="1.2"/></g>
+</svg>
