@@ -1,6 +1,6 @@
 # Random Adventure
 
-*A turn-based dungeon crawler with three worlds, small decks, and a dungeon you can replay from a seed.*
+*A turn-based dungeon crawler with small decks and a dungeon you can replay from recorded commands.*
 
 <p align="center">
   <img src="public/assets/sluice-below/governor.png" width="300" alt="The bronze Flow Regulator, with a ceramic face set into a turbine ring">
@@ -10,13 +10,9 @@ The guard is about to strike. You have two energy left. You could raise your shi
 
 Choose a starter deck, follow rumors into uncharted rooms, and make room for the cards you want to draw again. Enemies show their intentions before acting. Equipment and card choices carry into the next fight, and the browser saves your expedition as you go.
 
-## Three expeditions
+## When the Pumps Stopped · Gdy stanęły pompy
 
-| Expedition | What awaits |
-| --- | --- |
-| **Beneath the Iron Keep** · *Pod żelazną twierdzą* | Follow a prisoner's lead to a hidden key, work your way around the garrison, and decide whether to risk a detour for a seal that can weaken the Warden. |
-| **Heart of the Mycelium** · *Serce Grzybni* | Follow the pulse of a buried network. Sporelings poison you, caretakers keep wounded foes alive, and the order in which you deal with them matters. |
-| **When the Pumps Stopped** · *Gdy stanęły pompy* | Descend into a flooded district's pumping station. Across four chapters, trace the order that shut the district's gates, then choose where to send the water. Your decision changes the fight with the Flow Regulator and the epilogue. |
+Descend into a flooded district's pumping station. Across four chapters, trace the order that shut the district's gates, then choose where to send the water. Your decision changes the fight with the Flow Regulator and the epilogue.
 
 ## Play locally
 
@@ -27,7 +23,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL Vite prints. The game interface is in Polish. Pick an expedition under **Menu → Nowa wyprawa**, select a starter deck, and click a neighboring room to move. Press **M** for the combat reference. Drag to pan the map, use **+** and **−** to zoom, and refresh the page to resume your browser's save.
+Open the local URL Vite prints. The game interface is in Polish. Start under **Menu → Nowa wyprawa**, select a starter deck, and click a neighboring room to move. Press **M** for the combat reference. Drag to pan the map, use **+** and **−** to zoom, and refresh the page to resume your browser's save.
 
 ## Behind the dungeon
 
@@ -37,14 +33,15 @@ Open the local URL Vite prints. The game interface is in Polish. Pick an expedit
 
 ### Replay an expedition
 
-This simulation reproduces a recorded victory in **When the Pumps Stopped**. Its log records every action through the final fight.
+Record one simulation, then replay its commands through the shared engine. Omit `--step` to replay the full file.
 
 ```sh
 npm run adventure:simulate -- adventures/sluice-below.json \
-  --map 1280785754 --combat 2784433632 --bot 17 --strategy balanced
+  --map 1280785754 --combat 2784433632 --bot 17 --strategy balanced --record /tmp/pumps-replay.json
+npm run adventure:replay -- /tmp/pumps-replay.json --step 10
 ```
 
-[Recorded replay](reports/sluice-below/example-win.jsonl) · [Balance report](reports/sluice-below/balance-report.json)
+The game menu can also record and download the actions you take from the current position. [Replay format and diagnostics](docs/BALANCE_RULES.md#odtwarzanie-komend) · [Historical v1 report](reports/sluice-below/balance-report.json)
 
 ### Test and validate
 
@@ -57,4 +54,4 @@ npm run adventure:validate -- adventures/sluice-below.json 10000
 npm run adventure:prepare -- adventures/sluice-below.json --output reports/sluice-below
 ```
 
-[Game rules](docs/GAME_RULES.md) · [Architecture](docs/ARCHITECTURE.md) · [World generation](docs/GENERATION_RULES.md) · [Simulation and balance](docs/BALANCE_RULES.md) · [Art direction](docs/ART_DIRECTION.md) · [Roadmap](ROADMAP.md) · [Project status](docs/PROJECT_STATUS.md) · [Playtest notes](docs/PLAYTEST.md)
+[Game rules](docs/GAME_RULES.md) · [Architecture](docs/ARCHITECTURE.md) · [World generation](docs/GENERATION_RULES.md) · [Simulation and balance](docs/BALANCE_RULES.md) · [Art direction](docs/ART_DIRECTION.md) · [Development requirements](docs/REQUIREMENTS.md) · [Repository audit](docs/AUDIT.md) · [Roadmap](ROADMAP.md) · [Project status](docs/PROJECT_STATUS.md) · [Playtest notes](docs/PLAYTEST.md)

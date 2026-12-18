@@ -1,8 +1,8 @@
 # Architektura i decyzje
 
-Silnik dostaje definicję świata, stan oraz komendę. Wynik zawiera następną migawkę stanu. Niedozwolona komenda pozostawia poprzednią migawkę. UI odczytuje wyłącznie widok zwrócony przez funkcję obserwacji tam, gdzie gra ukrywa informacje. Tę samą funkcję będą wywoływały boty. Stan jest zwykłymi danymi i można go zapisać lokalnie. Pamięć przeglądarki działa poza silnikiem.
+Silnik dostaje definicję świata, stan oraz komendę. Wynik zawiera następną migawkę stanu. Niedozwolona komenda pozostawia poprzednią migawkę. UI odczytuje wyłącznie widok zwrócony przez funkcję obserwacji tam, gdzie gra ukrywa informacje. Boty wywołują tę samą funkcję. Stan jest zwykłymi danymi i można go zapisać lokalnie. Pamięć przeglądarki działa poza silnikiem.
 
-Mapa i jej warianty używają generatora z ziarnem mapy. Tasowania używają osobnego ziarna walki i zapisanego kursora RNG. Wznowienie korzysta z migawki, a deterministyczne odtworzenie z konfiguracji, seedów i tych samych komend. Późniejszy format raportów może dopisać zdarzenia i statystyki przy tych samych przejściach stanu.
+Mapa i jej warianty używają generatora z ziarnem mapy. Tasowania używają osobnego ziarna walki i zapisanego kursora RNG. Wznowienie korzysta z migawki, a deterministyczne odtworzenie z konfiguracji, seedów i tych samych komend. Odtwarzanie komend ma własny wersjonowany format.
 
 Wybór talii odbywa się w widoku wejścia. Generator buduje ortogonalne drzewo, najpierw losując drogę do finału, a potem rozbudowując odnogi. Walidator przechodzi drzewo od wejścia i sprawdza całą drogę do bossa wraz z budżetem i kolejnością wymaganych komnat. Silnik zapisuje ukończony układ w migawce. Ukryte komnaty mają techniczne identyfikatory wymieszane niezależnie od kolejności ich budowania.
 
@@ -22,3 +22,9 @@ Generator osadza rozdziały na wybranych pozycjach wymaganej sekwencji komnat. W
 
 
 Symulator uruchamia te same komendy silnika w Node. Pętla symulacji ma dostęp do pełnej migawki na potrzeby pomiarów, a funkcja bota otrzymuje obserwację i publiczne definicje posiadanych kart. Seeder przydziela niezależny trzeci seed losowym decyzjom bota. Kalibracja tworzy konfiguracje pochodne bez zmian obiektu wejściowego. Wyniki na seedach weryfikacyjnych są używane do końcowej oceny wybranego wariantu.
+
+## Zapis lokalny i przebiegi diagnostyczne
+
+Bieżąca gra używa klucza `random-adventure-save-current`. Gdy go brakuje, integracja odczytuje poprzedni klucz `random-adventure-save`. Dawne dane pozostają pod nim w oryginalnej postaci. Zapis stacji pomp v1 można wznowić z regułami v2. Przy braku definicji zapisanej wyprawy gra pokazuje nowy start stacji pomp i informację o pozostawionych danych. [Integracja zapisu](../src/store.ts)
+
+Odtwarzanie jest odrębne od automatycznego zapisu. Plik przechowuje konfigurację i start z seedów albo migawki. Każda komenda zaakceptowana przez `act` ma numer i sumę kontrolną pełnego stanu po wykonaniu, łącznie z kursorem RNG. Zwrócenie tej samej migawki oznacza odrzucenie komendy. Zmiany reguł, generatora lub RNG wpływające na zapisane rozstrzygnięcia wymagają świadomej decyzji o wersji reguł odtwarzania. [Moduł odtwarzania](../src/engine/replay.ts) · [Polecenia lokalne](BALANCE_RULES.md#odtwarzanie-komend)

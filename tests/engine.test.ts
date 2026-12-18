@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import definition from '../adventures/legacy/iron-keep-v1.json'
+import { fixedAdventure as adventure } from './fixtures/adventure'
 import { act, createGame, observe } from '../src/engine/game'
-import type { Action, Adventure } from '../src/engine/types'
+import type { Action } from '../src/engine/types'
 
-const adventure = definition as Adventure
 const seeds = { map: 45, combat: 17 }
 const start: Action = { type: 'start', starter: 'scout' }
 const guardroom: Action = { type: 'move', room: 'guardroom' }

@@ -1,14 +1,13 @@
 # Próba grywalności
 
-Wybierz przygodę w menu gry. Przetestuj oba światy. Gdy w próbie bierze udział więcej osób, zamień kolejność światów dla części graczy, by oddzielić przyzwyczajenie do interfejsu od wrażeń z przygody.
+Wybierz „Gdy stanęły pompy” w menu gry. Zapisz wersję świata, oba seedy i talię. Dodatkowe próby na archiwalnych wersjach opisuj oddzielnie. [Wymagania](REQUIREMENTS.md)
 
-1. Zapisz oba seedy z menu i wybraną talię. Uruchom stoper po wybraniu talii.
-2. Graj do zwycięstwa, śmierci albo zakończenia sesji. Zapisz czas aktywnej gry bez przerw. Osobno zaznacz czas i wynik przegranej lub przerwanej partii.
-3. Zapisz po jednym konkretnym momencie, w którym pomocne albo mylące były przejścia na mapie, zamiary przeciwników lub ślad misji. Jeśli grasz na touchpadzie, sprawdź przesuwanie dwoma palcami, przybliżanie i powrót kamery na bohatera.
+1. Uruchom stoper po wybraniu talii lub wznów go przy kolejnym podejściu do tej samej wyprawy. Graj do zwycięstwa, śmierci albo zakończenia sesji. Zapisz aktywny czas bez przerw oraz wynik, w tym porażkę lub przerwanie.
+2. Jeśli masz dane o przebiegu, zapisz liczbę walk, tur, wydarzeń i decyzji. Przy pomiarze ręcznym wystarczy zapisać dostępne liczniki i wyróżniające się fragmenty.
+3. Zapisz konkretne przykłady czytelnych i mylących wyborów. Zwróć uwagę na wynik pułapki, podgląd sklepu, rozwój talii oraz powtarzalność walk. Na touchpadzie sprawdź przesuwanie dwoma palcami, przybliżanie i powrót kamery na bohatera.
 
-| Świat | Seed mapy | Seed walki | Talia | Wynik | Aktywny czas | Obserwacja |
+| Wersja | Seed mapy | Seed walki | Talia | Wynik | Aktywny czas | Liczniki i obserwacje |
 | --- | --- | --- | --- | --- | --- | --- |
-| Pod żelazną twierdzą | | | | | | |
-| Serce Grzybni | | | | | | |
+| | | | | | | |
 
-Zakres 25–40 minut porównaj z czasem ukończonych wypraw. Przy kilku próbach podaj liczbę ukończeń, medianę i przedział czasów dla każdego świata. Test domyślny powinien korzystać z aktywnych wersji przygód. Dodatkowe próby na archiwalnym balansie warto zapisać osobno.
+Porównaj czas zwycięskich wypraw z zakresem 30–60 minut i preferencją około 40–50 minut. Przy kilku próbach podaj liczbę ukończeń, medianę i przedział czasów. Czasy porażek i przerwanych prób podaj wraz z wynikiem.

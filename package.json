@@ -12,6 +12,7 @@
     "adventure:generate": "node scripts/adventure.mjs generate",
     "adventure:validate": "node scripts/adventure.mjs validate",
     "adventure:simulate": "node scripts/adventure.mjs simulate",
+    "adventure:replay": "node scripts/adventure.mjs replay",
     "adventure:balance": "node scripts/adventure.mjs balance",
     "adventure:report": "node scripts/adventure.mjs report",
     "adventure:prepare": "node scripts/adventure.mjs prepare"

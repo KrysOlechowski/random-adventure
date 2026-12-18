@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import definition from '../adventures/legacy/iron-keep-v4.json'
+import { missionAdventure as adventure } from './fixtures/adventure'
 import { createGame, observe } from '../src/engine/game'
 import { makeBot } from '../src/simulation/bot'
 import { balance, settingsFrom } from '../src/simulation/balance'
@@ -7,10 +7,8 @@ import { fixedDeckSize, run, scenarios } from '../src/simulation/run'
 import { neutral, tuneAdventure } from '../src/simulation/tuning'
 import { buildLayout } from '../src/generator/layout'
 import { resourceRisks } from '../src/validation/rewards'
-import type { Adventure } from '../src/engine/types'
 import type { TraceEntry } from '../src/simulation/types'
 
-const adventure = definition as unknown as Adventure
 
 describe('symulacje', () => {
   it('odtwarza bota i działania z tych samych trzech seedów', () => {

@@ -1,19 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import definition from '../adventures/legacy/iron-keep-v4.json'
+import { missionAdventure as adventure } from './fixtures/adventure'
 import { act, createGame, observe } from '../src/engine/game'
 import { buildLayout } from '../src/generator/layout'
 import { discoveryCosts, routesFrom } from '../src/generator/paths'
 import { validateLayout } from '../src/validation/layout'
-import type { Adventure, Game, Room } from '../src/engine/types'
+import type { Game, Room } from '../src/engine/types'
 
-const adventure = definition as unknown as Adventure
 const game = act(adventure, createGame(adventure, { map: 45, combat: 17 }), { type: 'start', starter: 'scout' })
 const entrance = game.rooms.find(room => room.kind === 'entrance')!
 const boss = game.rooms.find(room => room.kind === 'boss')!
 const firstBattle = game.rooms.find(room => room.kind === 'battle')!
 const requiredNpc = game.rooms.find(room => room.npc?.quest === 'passage')!
 const optionalNpc = game.rooms.find(room => room.npc?.quest === 'seal')!
-const site = game.rooms.find(room => room.site === 'ash-seal')!
+const site = game.rooms.find(room => room.site === 'cache')!
 const trap = game.rooms.find(room => room.kind === 'trap')!
 
 function from(room: Room, state = game): Game {
@@ -119,7 +118,7 @@ describe('pułapki i wydarzenia', () => {
 
   it('nalicza ostatnie odkrycie do działania modyfikatora i nie powtarza wydarzenia', () => {
     const worldRoom = game.rooms.find(room => room.kind === 'event')!
-    const event = { ...worldRoom, event: [{ id: 'oath', label: 'Przysięga', gold: -4, modifier: 'iron-oath' }] }
+    const event = { ...worldRoom, event: [{ id: 'oath', label: 'Osłona', gold: -4, modifier: 'barrier' }] }
     const arrived = from(event, { ...game, rooms: game.rooms.map(room => room.id === event.id ? event : room) })
     const active = act(adventure, arrived, { type: 'event', choice: 'oath' })
     expect(active.gold).toBe(6)

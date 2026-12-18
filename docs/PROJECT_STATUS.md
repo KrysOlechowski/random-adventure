@@ -1,5 +1,27 @@
 # Status projektu
 
+## Etap 2 zakończony · odtwarzanie i wycofanie wypraw
+
+Jedyną wyprawą w menu i domyślną konfiguracją CLI jest **Gdy stanęły pompy v2**. Wersja v1 służy do odczytu wcześniejszych zapisów i historycznych przebiegów. Konfiguracje, grafiki i śledzone raporty Twierdzy i Grzybni usunięto z projektu. Testy wspólnych mechanik korzystają z danych syntetycznych lub stacji pomp. Dotychczasowe lokalne zapisy pozostały pod kluczem `random-adventure-save`. Gra zapisuje bieżącą wyprawę pod `random-adventure-save-current` i informuje o zachowaniu starszych danych, gdy brakuje konfiguracji. Lokalne artefakty ignorowane przez Git pozostały w katalogu raportów.
+
+`adventure:simulate --record` zapisuje pojedynczy przebieg. `adventure:replay` wykonuje komendy, może zatrzymać się przez `--step` i podaje pierwszy krok rozbieżności. Plik obejmuje zamrożoną konfigurację, start z seedów albo migawki oraz sumy SHA-256. Menu gry pozwala zacząć rejestrację bieżącej sesji i pobrać przebieg. [Instrukcje i scenariusz bota](BALANCE_RULES.md) · [Architektura zapisu](ARCHITECTURE.md#zapis-lokalny-i-przebiegi-diagnostyczne)
+
+**Weryfikacja.** Build, 47 testów Vitest i 12 Playwright przeszły. Playwright użył tymczasowej konfiguracji z lokalnym Chromium Headless Shell 156.0.8078.4. Walidacja mapy stacji pomp v2 przeszła na 10 000 seedów. Ograniczona seria 210 wypraw od seedu `200000` dała 95 zwycięstw i 115 porażek bez anomalii. Scenariusz `1280785754/2784433632/17` dał ten sam stan po 87 komendach. Odtworzenie zatrzymało się na kroku 10 i, po uszkodzeniu sumy, zgłosiło pierwszą rozbieżność na tym kroku. Ograniczone `prepare` (70 treningowych, 70 holdout, po 14 na rozmiar, 1 iteracja i po 32 seedy walidacyjne) ponownie zwróciło FAIL dla rozpiętości 35,71 pkt proc. przy progu 25. Parametry i progi są takie jak w audycie.
+
+**Wydajność bez diagnostyki.** Porównanie runnera z `72ca7b5` i aktualnej wersji na Node 22.22.3. Każda seria obejmowała 700 tych samych scenariuszy od `200000`, domyślne siedem strategii i tę samą konfigurację v2. Układ uruchomień był bazowy, bieżący, bieżący, bazowy. Każdy proces miał jedną serię rozgrzewkową i siedem mierzonych. Mediany wyniosły 762,77 ms i 772,85 ms (+1,32%), przy nakładających się zakresach 726,60–804,07 ms i 735,56–924,40 ms. Każda seria dała 314 zwycięstw, 52 825 komend i zero anomalii. Pomiar nie obejmował uruchomienia Node ani zapisu diagnostyki.
+
+**Następne zadanie po poleceniu użytkownika.** Etap 3A, kompetencje walki. `node scripts/check-bot.mjs` odtwarza przypadek, w którym `balanced` zagrywa `brass` i ginie. Test potwierdza, że `shear` i `joint` wygrywają w tej samej turze. Zacząć od tej regresji i publicznego modelu sekwencji tury. Strojenie `prepare` wróci po sprawdzeniu kompetencji botów. [Plan etapów](../ROADMAP.md#fundamenty-boty-i-diagnostyka)
+
+## Etap 1 zakończony · audyt z 18 grudnia 2026 r.
+
+Punktem odniesienia jest `72ca7b5`. Aktywne są Twierdza v8, Grzybnia v5 i stacja pomp v2. „Gdy stanęły pompy” jest wyprawą testową dla dalszego rozwoju. Pierwszy etap dostarczył dokumentację, bez zmian kodu gry, konfiguracji i raportów w repozytorium. [Wymagania](REQUIREMENTS.md) · [Audyt](AUDIT.md) · [Plan etapów](../ROADMAP.md)
+
+**Weryfikacja.** Build, 41 testów Vitest i 15 Playwright przeszły. Playwright korzystał z dostępnego lokalnego Chromium wskazanego w konfiguracji tymczasowej. Walidacja przeszła na 10 000 seedów na świat. W 630 krótkich symulacjach wszystkie wyprawy zakończyły się zwycięstwem lub porażką. Próba `prepare` dla stacji pomp v2 wykonała 210 symulacji i zgłosiła zbyt dużą rozpiętość wyników między rozmiarami talii w małej próbie. Wciąż brakuje pomiarów aktywnego czasu graczy dla v2.
+
+## Historia przed audytem
+
+Poniższe wpisy zachowują ówczesne wersje, zakresy i wyniki. Aktualne wymagania czasu i plan prób znajdują się w [wymaganiach](REQUIREMENTS.md) i [arkuszu prób](PLAYTEST.md).
+
 ## Wprowadzenie i opcje nagrody za walkę
 
 Przed wyborem talii widać krótkie wprowadzenie do wyprawy. Etykieta **Zagrożenie** pokazuje bieżącą premię w podpowiedzi. Wybory wydarzeń oraz aktywne modyfikatory podają czas działania w nowych komnatach. Licznik zmienia się przy pierwszym wejściu do komnaty.
@@ -24,7 +46,7 @@ Bieżące wyprawy używają `iron-keep` v7 i `mycelial-hollow` v4. Zapisy z v6 T
 - **Klucz z odpływu** prowadzi po śladzie do ukrytej skrytki. Pieczęć popiołu nadal daje opcjonalną przewagę w finale. Pułapki mają wskazówkę i próbę rozbrojenia dostępną bez wyposażenia.
 - Złoto z walki jest przyznawane od razu. Ekran nagrody pokazuje wypłatę i pozwala przejść dalej bez karty. Usunięcie jednej karty na wizytę kosztuje 9 złota w Twierdzy i 8 w Grzybni, czyli w przybliżeniu wypłatę za pojedynczego zwykłego przeciwnika na głównej trasie. Gracz wybiera kartę z podglądu talii i potwierdza cenę.
 
-Oba raporty mają status PASS. Weryfikacja obejmuje po 2900 symulacji na konfigurację oraz po 10 000 seedów mapy. Kompetentne strategie wygrały 59,4% prób w Twierdzy i 53,6% w Grzybni. Na tych samych seedach udział zwykłych walk przy zagrożeniu co najmniej 10, które trwały siedem tur lub dłużej, spadł w Twierdzy z 11,9% do 3,1%. W Grzybni wzrósł z 7,5% do 8,7%. Zmienione strategie bota uruchomiono również na poprzednich konfiguracjach. [Raport Twierdzy](../reports/balance-report.json) · [Raport Grzybni](../reports/mycelial-hollow/balance-report.json)
+Oba raporty mają status PASS. Weryfikacja obejmuje po 2900 symulacji na konfigurację oraz po 10 000 seedów mapy. Kompetentne strategie wygrały 59,4% prób w Twierdzy i 53,6% w Grzybni. Na tych samych seedach udział zwykłych walk przy zagrożeniu co najmniej 10, które trwały siedem tur lub dłużej, spadł w Twierdzy z 11,9% do 3,1%. W Grzybni wzrósł z 7,5% do 8,7%. Zmienione strategie bota uruchomiono również na poprzednich konfiguracjach. Raporty są dostępne w historii Git przed etapem 2.
 
 Build, 38 testów Vitest i 13 testów Playwright przeszły. Test Chromium potwierdził wznowienie zapisu Twierdzy v6, podgląd kart i pobranie ceny za jedno usunięcie. Ocena urozmaicenia rozgrywki wymaga prób z graczami.
 

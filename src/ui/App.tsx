@@ -39,6 +39,10 @@ export default function App() {
   const game = useGame(state => state.game)
   const send = useGame(state => state.send)
   const reset = useGame(state => state.reset)
+  const unavailableSave = useGame(state => state.unavailableSave)
+  const recording = useGame(state => state.recording)
+  const startRecording = useGame(state => state.startRecording)
+  const [recordingError, setRecordingError] = useState(false)
   const adventure = getAdventure(game.adventure, game.version)!
   const view = observe(adventure, game)
   const expedition = view.expedition
@@ -66,6 +70,22 @@ export default function App() {
   function open(which: Modal) {
     setNewAdventure(null)
     setModal(which)
+  }
+
+  async function downloadRecording() {
+    if (!recording) return
+    setRecordingError(false)
+    try {
+      const replay = await recording.finish()
+      const url = URL.createObjectURL(new Blob([JSON.stringify(replay, null, 2)], { type: 'application/json' }))
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `${adventure.id}-przebieg.json`
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch {
+      setRecordingError(true)
+    }
   }
 
   function move(room: string) {
@@ -153,6 +173,7 @@ export default function App() {
         </div>
         {view.phase === 'setup' && <section className={styles.starters}>
           {view.intro && <section className={styles.intro} aria-label="Wprowadzenie"><p>{view.intro}</p></section>}
+          {unavailableSave && <p role="status">Zapis poprzedniej wyprawy pozostał w przeglądarce. Ta wersja gry otwiera nową wyprawę.</p>}
           <h3>Wybierz talię startową</h3>
           <p className={styles.panelHelp}>
             {adventure.rules.openingDraw
@@ -251,6 +272,10 @@ export default function App() {
         <BookOpen size={17} /><span><b>Ściągawka</b></span><kbd>M</kbd>
       </button>
       <dl className={styles.seeds}><dt>Seed mapy</dt><dd>{game.seeds.map}</dd><dt>Seed walki</dt><dd>{game.seeds.combat}</dd></dl>
+      {globalThis.crypto?.subtle && (recording
+        ? <button className={styles.secondary} onClick={downloadRecording}>Pobierz przebieg</button>
+        : <button className={styles.secondary} onClick={startRecording}>Rejestruj przebieg do odświeżenia</button>)}
+      {recordingError && <p role="status">Zapis przebiegu nie powiódł się.</p>}
       {adventures.map(world => <button key={world.id} className={styles.starter} onClick={() => setNewAdventure(world.id)}>
         <RotateCcw size={17} /><span><b>Nowa wyprawa</b><small>{world.title}</small></span><ChevronRight size={14} />
       </button>)}

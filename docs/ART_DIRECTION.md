@@ -1,12 +1,8 @@
 # Oprawa
 
-Żelazna twierdza używa ciemnej patyny, ciepłego mosiądzu, beżowej typografii i karminu dla zagrożeń. Każda komnata używa warstw kafelka. Podłoże, obrys, progi od strony znanych przejść oraz znaczniki miejsca są wspólne. Kontrast podłoża i ikon różnicuje odkryte rodzaje komnat. Ilustracja wroga występuje na ekranie walki. Mapa oznacza finał już z sąsiedniej komnaty.
+Każda komnata używa warstw kafelka. Podłoże, obrys, progi od strony znanych przejść oraz znaczniki miejsca są wspólne. Kontrast podłoża i ikon różnicuje odkryte rodzaje komnat. Ilustracja wroga występuje na ekranie walki. Mapa oznacza finał już z sąsiedniej komnaty.
 
 Motyw definiuje kolory i ścieżki grafik. Kolejny świat powinien mieć własne sylwetki, teksturę, dekoracje i tło walki. Ikony akcji zachowują znaczenie w każdym motywie. W pierwszej kolejności używaj istniejących warstw lub modułowych SVG.
-
-## Serce Grzybni
-
-Grzybnia używa granatu, chłodnych zieleni, przygaszonego fioletu i jasnej seledynowej poświaty. Teksturę otaczają strzępki, blaszki i kapelusze zamiast kamiennych konturów. Pędrak ma niski i szeroki obrys, Opiekunka wachlarz blaszek, Strażnik wysokie kolce, a Matka warstwy kapeluszy z jasnym rdzeniem. Osobny portret przedstawia wędrowca w płaszczu z grzybni. Motyw korzysta z istniejących warstw kafelków, układu walki i symboli akcji.
 
 ## Gdy stanęły pompy
 

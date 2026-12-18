@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import definition from '../adventures/legacy/iron-keep-v3.json'
+import { rewardAdventure as adventure } from './fixtures/adventure'
 import pumpDefinition from '../adventures/sluice-below.json'
 import { act, createGame, observe } from '../src/engine/game'
 import { layoutBudget } from '../src/validation/layout'
 import { buildLayout } from '../src/generator/layout'
 import type { Adventure, Game, Room } from '../src/engine/types'
 
-const adventure = definition as unknown as Adventure
 const game = act(adventure, createGame(adventure, { map: 45, combat: 17 }), { type: 'start', starter: 'scout' })
 
 function enter(room: Room, state = game): Game {

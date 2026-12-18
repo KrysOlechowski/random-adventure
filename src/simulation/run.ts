@@ -127,12 +127,14 @@ function consumeMetrics(result: Run, view: GameView, before: Game, after: Game, 
   active.turns = before.combat!.turn
 }
 
-export function run(adventure: Adventure, scenario: Scenario, trace?: (entry: TraceEntry) => void): Run {
+export function run(adventure: Adventure, scenario: Scenario, trace?: (entry: TraceEntry) => void,
+  record?: (adventure: Adventure, start: Game) => (action: Action, after: Game) => void): Run {
   if (scenario.deckSize) adventure = fixedDeckSize(adventure, scenario.deckSize)
   const choose = makeBot(scenario.strategy, scenario.bot)
   const cards = new Map(adventure.cards.map(card => [card.id, card]))
   const starters = adventure.starters.map(starter => ({ id: starter.id, cards: starter.cards.map(id => cards.get(id)!) }))
   let game = createGame(adventure, { map: scenario.map, combat: scenario.combat })
+  const recordStep = record?.(adventure, game)
   let fight: Fight | null = null
   let resourceStates = new Set<string>()
   const seenHealing = new Set<string>()
@@ -164,6 +166,7 @@ export function run(adventure: Adventure, scenario: Scenario, trace?: (entry: Tr
       break
     }
     result.steps++
+    recordStep?.(action, after)
     consumeMetrics(result, view, game, after, action, cards, fight)
     if (after.world?.merchant && !game.world?.merchant) result.visits++
     if (after.combat && !game.combat) {

@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import definition from '../adventures/legacy/iron-keep-v2.json'
+import { layoutAdventure as adventure } from './fixtures/adventure'
 import { act, createGame, observe } from '../src/engine/game'
 import { threatAt } from '../src/engine/threat'
 import type { Adventure, Room } from '../src/engine/types'
 import { buildLayout } from '../src/generator/layout'
 import { layoutBudget, validateLayout } from '../src/validation/layout'
 
-const adventure = definition as unknown as Adventure
 
 describe('proceduralna mapa', () => {
   it('odtwarza mapę niezależnie od seeda walki i realizuje różne budżety', () => {

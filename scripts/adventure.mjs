@@ -1,6 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
+import { recordReplay, replayCommands, ReplayError } from '../src/engine/replay.ts'
 import { buildLayout } from '../src/generator/layout.ts'
 import { layoutBudget } from '../src/validation/layout.ts'
 import { balance, settingsFrom } from '../src/simulation/balance.ts'
@@ -9,10 +10,11 @@ import { summarize, unexpected } from '../src/simulation/statistics.ts'
 import { deckSizes, strategies } from '../src/simulation/types.ts'
 
 const [command, ...args] = process.argv.slice(2)
-const defaultFile = 'adventures/iron-keep.json'
+const defaultFile = 'adventures/sluice-below.json'
+const defaultReportDirectory = 'reports/sluice-below'
 const json = value => JSON.stringify(value, null, 2) + '\n'
 const readJson = async path => JSON.parse(await readFile(path, 'utf8'))
-const options = Object.fromEntries(['seed', 'map', 'combat', 'bot', 'deck-size', 'strategy', 'trace', 'output', 'settings'].map(name =>
+const options = Object.fromEntries(['seed', 'map', 'combat', 'bot', 'deck-size', 'strategy', 'trace', 'record', 'step', 'output', 'settings'].map(name =>
   [name, { type: 'string' }]))
 
 function integer(value, label, min = 0) {
@@ -39,8 +41,14 @@ try {
   const { positionals, values } = parseArgs({ args, options, allowPositionals: true })
   if (positionals.length > 2) throw new Error('Zbyt wiele argumentów pozycyjnych.')
   const [file = defaultFile, argument] = positionals
-  if (command === 'report') {
-    const report = await readJson(positionals[0] ?? 'reports/balance-report.json')
+  if (command === 'replay') {
+    if (!positionals[0] || argument !== undefined) throw new Error('Użycie: replay <plik.json> [--step <numer>].')
+    const data = await readJson(file)
+    const step = values.step === undefined ? undefined : integer(values.step, 'numer kroku')
+    const result = await replayCommands(data, step)
+    console.log(json({ status: 'PASS', ...result }).trimEnd())
+  } else if (command === 'report') {
+    const report = await readJson(positionals[0] ?? join(defaultReportDirectory, 'balance-report.json'))
     console.log(json({ status: report.status, adventure: report.adventure, simulations: report.simulations,
       holdout: report.holdout, decks: report.decks, adjustments: report.adjustments,
       invalidSeeds: report.examples?.filter(example => !['win', 'defeat'].includes(example.outcome)),
@@ -72,15 +80,27 @@ try {
         if (strategy && !strategies.includes(strategy)) throw new Error(`Nieznana strategia: ${strategy}`)
         const deckSize = values['deck-size'] === undefined ? undefined : integer(values['deck-size'], 'wielkość talii')
         if (deckSize !== undefined && !deckSizes.includes(deckSize)) throw new Error('Wielkość talii musi wynosić od 3 do 7.')
-        const replay = [values.map, values.combat, values.bot].some(value => value !== undefined)
-        const plan = replay ? [{
+        const singleScenario = [values.map, values.combat, values.bot].some(value => value !== undefined)
+        const count = singleScenario ? 1 : integer(argument ?? '1000', 'liczba partii', 1)
+        if ((values.trace || values.record) && count !== 1) {
+          throw new Error('Zapis przebiegu wymaga jednej symulacji.')
+        }
+        const plan = singleScenario ? [{
           map: integer(values.map, 'seed mapy'), combat: integer(values.combat, 'seed walki'), bot: integer(values.bot, 'seed bota'),
           strategy: strategy ?? 'balanced', deckSize,
-        }] : scenarios(integer(values.seed ?? '0', 'seed bazowy'), integer(argument ?? '1000', 'liczba partii', 1),
-          strategy ? [strategy] : strategies, deckSize)
-        if (values.trace && plan.length !== 1) throw new Error('Zapis szczegółowego przebiegu wymaga jednej symulacji.')
+        }] : scenarios(integer(values.seed ?? '0', 'seed bazowy'), count, strategy ? [strategy] : strategies, deckSize)
+        if (values.record && values.trace && resolve(values.record) === resolve(values.trace)) {
+          throw new Error('Podaj różne pliki dla --trace i --record.')
+        }
         const trace = values.trace ? [] : undefined
-        const results = plan.map(scenario => run(adventure, scenario, trace && (entry => trace.push(entry))))
+        let recording
+        const results = plan.map(scenario => run(adventure, scenario, trace && (entry => trace.push(entry)),
+          values.record ? (configuration, initial) => {
+            recording = recordReplay(configuration, initial,
+              { kind: 'bot', seed: scenario.bot, strategy: scenario.strategy, deckSize: scenario.deckSize }, 'seeds')
+            return recording.append
+          } : undefined))
+        if (recording) await saveJson(dirname(values.record), basename(values.record), await recording.finish())
         if (trace) {
           const header = { adventure: adventure.id, version: adventure.version, scenario: plan[0] }
           await writeFile(values.trace, [header, ...trace].map(entry => JSON.stringify(entry)).join('\n') + '\n')
@@ -96,7 +116,7 @@ try {
       }
       case 'balance':
       case 'prepare': {
-        const output = values.output ?? 'reports'
+        const output = values.output ?? defaultReportDirectory
         try {
           const overrides = values.settings ? await readJson(values.settings) : {}
           if (argument !== undefined) overrides.trainRuns = overrides.holdoutRuns = integer(argument, 'liczba partii', 1)
@@ -119,10 +139,10 @@ try {
         break
       }
       default:
-        throw new Error('Użycie: generate, validate, simulate, balance, report albo prepare.')
+        throw new Error('Użycie: generate, validate, simulate, replay, balance, report albo prepare.')
     }
   }
 } catch (error) {
-  console.error(JSON.stringify({ status: 'FAIL', issue: error.message }))
+  console.error(JSON.stringify({ status: 'FAIL', ...(error instanceof ReplayError && { step: error.step }), issue: error.message }))
   process.exitCode = 1
 }
