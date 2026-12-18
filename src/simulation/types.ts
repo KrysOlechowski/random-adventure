@@ -3,12 +3,18 @@ import type { Action, Card, Seeds } from '../engine/types.ts'
 
 export const strategies = ['balanced', 'offense', 'defense', 'explore', 'rush', 'cautious', 'random'] as const
 export type Strategy = typeof strategies[number]
+export const combatPolicies = ['greedy', 'planner'] as const
+export type CombatPolicy = typeof combatPolicies[number]
+export function defaultCombatPolicy(strategy: Strategy): CombatPolicy {
+  return strategy === 'balanced' ? 'planner' : 'greedy'
+}
 export const deckSizes = [3, 4, 5, 6, 7] as const
 export type DeckSize = typeof deckSizes[number]
 
 export interface Scenario extends Seeds {
   bot: number
   strategy: Strategy
+  combatPolicy?: CombatPolicy
   deckSize?: DeckSize
 }
 
@@ -59,6 +65,7 @@ export interface Healing {
 
 export interface Run {
   scenario: Scenario
+  planning?: { decisions: number; states: number; limited: number }
   outcome: Outcome
   cause?: string
   reachedBoss: boolean

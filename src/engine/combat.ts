@@ -47,14 +47,18 @@ function takeDamage(foe: Fighter, amount: number, ignoreBlock = false): Fighter 
   return { ...foe, hp, block }
 }
 
-function drawCards(adventure: Adventure, combat: Combat, rng: number, count: number) {
+export function hasUses(card: Card, used: number) {
+  return card.uses === undefined || used < card.uses
+}
+
+function drawCards(cards: readonly Card[], combat: Combat, rng: number, count: number) {
   const hand = [...combat.hand]
   let { draw, discard } = combat
   while (count > 0) {
     if (draw.length === 0) {
       const available = discard.filter(instance => {
-        const card = adventure.cards.find(card => card.id === instance.cardId)!
-        return card.uses === undefined || instance.used < card.uses
+        const card = cards.find(card => card.id === instance.cardId)!
+        return hasUses(card, instance.used)
       })
       if (!available.length) break
       const shuffled = shuffle(available, rng)
@@ -88,7 +92,7 @@ export function startCombat(adventure: Adventure, game: Game, room: Room,
     foes, target: 0, gold: foes.reduce((total, foe) => total + foe.enemy.gold, 0), effects: {}, counter: 0,
     turn: 1, energy: adventure.rules.energy, block: modifiers.startBlock, draw: shuffled.items, discard: [], hand: [],
   }
-  return drawCards(adventure, initial, shuffled.seed, adventure.rules.openingDraw ?? adventure.rules.draw)
+  return drawCards(adventure.cards, initial, shuffled.seed, adventure.rules.openingDraw ?? adventure.rules.draw)
 }
 
 function nextTarget(combat: Combat): Combat {
@@ -97,14 +101,18 @@ function nextTarget(combat: Combat): Combat {
 }
 
 export function playCard(adventure: Adventure, game: Game, combat: Combat, key: number) {
+  return resolveCard(adventure.cards, game, combat, key, equipmentStats(adventure, game.equipment))
+}
+
+export function resolveCard(cards: readonly Card[], hero: Pick<Game, 'hp' | 'maxHp' | 'rng'>, combat: Combat,
+  key: number, stats: { attack: number; defense: number }, draw: typeof drawCards = drawCards) {
   const instance = combat.hand.find(card => card.key === key)
   if (!instance) return null
-  const card = adventure.cards.find(card => card.id === instance.cardId)!
-  if (card.cost > combat.energy || (card.uses !== undefined && instance.used >= card.uses)) return null
+  const card = cards.find(card => card.id === instance.cardId)!
+  if (card.cost > combat.energy || !hasUses(card, instance.used)) return null
 
   let result = { ...combat, energy: combat.energy - card.cost, hand: combat.hand.filter(card => card.key !== key) }
-  let { hp, rng } = game
-  const stats = equipmentStats(adventure, game.equipment)
+  let { hp, rng } = hero
   const affected = (foe: Fighter) => foe.hp > 0 && (card.target === 'all' || foe.key === combat.target)
   let message: string
   switch (card.effect) {
@@ -135,11 +143,11 @@ export function playCard(adventure: Adventure, game: Game, combat: Combat, key: 
       }
       break
     case 'heal':
-      hp = Math.min(game.maxHp, hp + card.amount)
-      message = `Odzyskujesz ${hp - game.hp} PŻ.`
+      hp = Math.min(hero.maxHp, hp + card.amount)
+      message = `Odzyskujesz ${hp - hero.hp} PŻ.`
       break
     case 'draw': {
-      const drawn = drawCards(adventure, result, rng, card.amount)
+      const drawn = draw(cards, result, rng, card.amount)
       result = drawn.combat
       rng = drawn.rng
       message = `Dobierasz ${result.hand.length - combat.hand.length + 1} kart.`
@@ -166,8 +174,7 @@ export function playCard(adventure: Adventure, game: Game, combat: Combat, key: 
   return { combat: nextTarget(result), hp, rng, message }
 }
 
-export function endCombatTurn(adventure: Adventure, game: Game, combat: Combat) {
-  let hp = game.hp
+export function resolveEnemyPhase(adventure: { enemies: readonly Enemy[]; rules: { energy: number } }, hp: number, combat: Combat) {
   let block = combat.block
   let effects = combat.effects
   let focus = combat.focus
@@ -245,6 +252,13 @@ export function endCombatTurn(adventure: Adventure, game: Game, combat: Combat) 
     ...(focus && { focus: 'spent' as const }),
     turn: combat.turn + 1, energy: adventure.rules.energy, hand: [], discard: [...combat.discard, ...combat.hand],
   })
-  const drawn = hp && living.length ? drawCards(adventure, nextTurn, game.rng, adventure.rules.draw) : { combat: nextTurn, rng: game.rng }
-  return { ...drawn, hp, message }
+  return { combat: nextTurn, hp, message }
+}
+
+export function endCombatTurn(adventure: Adventure, game: Game, combat: Combat) {
+  const resolved = resolveEnemyPhase(adventure, game.hp, combat)
+  const drawn = resolved.hp && resolved.combat.foes.length
+    ? drawCards(adventure.cards, resolved.combat, game.rng, adventure.rules.draw)
+    : { combat: resolved.combat, rng: game.rng }
+  return { ...drawn, hp: resolved.hp, message: resolved.message }
 }

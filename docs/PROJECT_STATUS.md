@@ -1,5 +1,27 @@
 # Status projektu
 
+## Etap 3A zakończony · planowanie walki
+
+`balanced` sprawdza sekwencje całej tury w publicznym stanie walki, ze wspólnym resolverem kart i fazy wrogów. Wykonuje pierwszą komendę i planuje ponownie z nowej obserwacji. Poprzednia polityka jest dostępna jako `--combat-policy greedy`. Przypadek z audytu kończył się śmiercią po Ściance grodzi. Planer zagrywa dwa ataki i kończy walkę przy 3 PŻ. CLI potrafi objaśnić decyzję na konkretnej migawce z pliku odtworzenia. [Polecenia i metodologia](BALANCE_RULES.md#scenariusz-i-diagnoza-z-odtworzenia)
+
+Porównanie na 64 wspólnych scenariuszach stacji pomp v2 od seedu `200000` w Node 22.22.3. Obie polityki grały jako `balanced`. W obu seriach rozpoczęło się po 320 walk. Pomiar straty PŻ i długości obejmuje wszystkie te walki, także zakończone porażką. Czasy to mediany sześciu przeplatanych serii po rozgrzewce, bez diagnostycznego przeszukiwania odniesienia.
+
+| Miara | `greedy` | `planner` |
+| --- | ---: | ---: |
+| Wygrane wyprawy | 49/64 | 61/64 |
+| Pominięte zwycięstwa w turach z wykrytą możliwością | 16/321 | 0/317 |
+| Możliwe do uniknięcia śmierci w turach z wykrytym przeżyciem | 7/1551 | 0/1528 |
+| Średnia utrata PŻ na walkę | 9,16 | 7,60 |
+| Średnia liczba tur na walkę | 4,87 | 4,78 |
+| Czas serii 64 wypraw | 80,70 ms | 151,87 ms |
+| Osiągnięcie limitu 384 stanów na decyzję | — | 0/3181 |
+
+Niezależna diagnostyka rozstrzygnęła wszystkie 1559 tur `greedy` i 1531 tur `planner` w wariantach bez dobierania. Planer sprawdził średnio 5,73 stanu na decyzję. Na 49 seedach wygrały oba boty, na 12 tylko planer, a na 3 żadna polityka. Wcześniejszy pomiar bazowy przed zmianami dał 49/64 i medianę 99,95 ms w pięciu seriach. Różnice decyzji zmieniają późniejsze stany, więc wspólne seedy same nie przypisują każdego dodatkowego zwycięstwa konkretnej decyzji. Diagnostyka tur potwierdza poprawę w badanym zakresie. Pierwsze przykłady błędów starej polityki pochodzą z map `200004` i `200015`. [Skrypt porównawczy](../scripts/compare-bots.mjs)
+
+**Weryfikacja.** Przeszły build, 61 testów Vitest i 12 Playwright z lokalnym Chromium. Testy obejmują m.in. zabicie kilkoma kartami, kolejność, cel, konieczną obronę, leczenie, kontrę, zasoby, ukrytą kolejność talii i limit. Odtworzenie zapisu sporządzonego przez silnik etapu 2 potwierdziło wszystkie sumy po 87 komendach. Kontrolna seria 210 wypraw obejmująca siedem strategii zakończyła się 103 zwycięstwami i 107 porażkami bez anomalii. Skrypt `prepare` i jego progi nie były przedmiotem strojenia.
+
+**Następne zadanie po poleceniu użytkownika.** Etap 3B. Rozdzielić kompetencję od strategii poza walką, przygotować przypadki oceny decyzji o nagrodach i trasach, porównać je na tych samych seedach i gotowych stanach. Przy dalszych testach raportować osobno tury z dobieraniem i zmianą faz bossa. Prognoza obecnego planera zakłada ogłoszony zamiar, szacuje wartość dobierania i nie ocenia pełnego przebiegu kolejnej tury. [Plan etapów](../ROADMAP.md#fundamenty-boty-i-diagnostyka)
+
 ## Etap 2 zakończony · odtwarzanie i wycofanie wypraw
 
 Jedyną wyprawą w menu i domyślną konfiguracją CLI jest **Gdy stanęły pompy v2**. Wersja v1 służy do odczytu wcześniejszych zapisów i historycznych przebiegów. Konfiguracje, grafiki i śledzone raporty Twierdzy i Grzybni usunięto z projektu. Testy wspólnych mechanik korzystają z danych syntetycznych lub stacji pomp. Dotychczasowe lokalne zapisy pozostały pod kluczem `random-adventure-save`. Gra zapisuje bieżącą wyprawę pod `random-adventure-save-current` i informuje o zachowaniu starszych danych, gdy brakuje konfiguracji. Lokalne artefakty ignorowane przez Git pozostały w katalogu raportów.
@@ -9,8 +31,6 @@ Jedyną wyprawą w menu i domyślną konfiguracją CLI jest **Gdy stanęły pomp
 **Weryfikacja.** Build, 47 testów Vitest i 12 Playwright przeszły. Playwright użył tymczasowej konfiguracji z lokalnym Chromium Headless Shell 156.0.8078.4. Walidacja mapy stacji pomp v2 przeszła na 10 000 seedów. Ograniczona seria 210 wypraw od seedu `200000` dała 95 zwycięstw i 115 porażek bez anomalii. Scenariusz `1280785754/2784433632/17` dał ten sam stan po 87 komendach. Odtworzenie zatrzymało się na kroku 10 i, po uszkodzeniu sumy, zgłosiło pierwszą rozbieżność na tym kroku. Ograniczone `prepare` (70 treningowych, 70 holdout, po 14 na rozmiar, 1 iteracja i po 32 seedy walidacyjne) ponownie zwróciło FAIL dla rozpiętości 35,71 pkt proc. przy progu 25. Parametry i progi są takie jak w audycie.
 
 **Wydajność bez diagnostyki.** Porównanie runnera z `72ca7b5` i aktualnej wersji na Node 22.22.3. Każda seria obejmowała 700 tych samych scenariuszy od `200000`, domyślne siedem strategii i tę samą konfigurację v2. Układ uruchomień był bazowy, bieżący, bieżący, bazowy. Każdy proces miał jedną serię rozgrzewkową i siedem mierzonych. Mediany wyniosły 762,77 ms i 772,85 ms (+1,32%), przy nakładających się zakresach 726,60–804,07 ms i 735,56–924,40 ms. Każda seria dała 314 zwycięstw, 52 825 komend i zero anomalii. Pomiar nie obejmował uruchomienia Node ani zapisu diagnostyki.
-
-**Następne zadanie po poleceniu użytkownika.** Etap 3A, kompetencje walki. `node scripts/check-bot.mjs` odtwarza przypadek, w którym `balanced` zagrywa `brass` i ginie. Test potwierdza, że `shear` i `joint` wygrywają w tej samej turze. Zacząć od tej regresji i publicznego modelu sekwencji tury. Strojenie `prepare` wróci po sprawdzeniu kompetencji botów. [Plan etapów](../ROADMAP.md#fundamenty-boty-i-diagnostyka)
 
 ## Etap 1 zakończony · audyt z 18 grudnia 2026 r.
 

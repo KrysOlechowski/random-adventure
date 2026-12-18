@@ -32,14 +32,32 @@ Plik zawiera efektywną konfigurację, ID i wersję wyprawy, wersję formatu i r
 
 `--trace` nadal zapisuje skrócony plik JSONL, przydatny do przeglądu zdarzeń. Do pełnego sprawdzenia stanu użyj `--record`. Seria symulacji bez tych opcji nie zapisuje śladów i nie oblicza sum stanów. Historyczny raport i ślad stacji pomp obejmują v1. [Ślad historyczny](../reports/sluice-below/example-win.jsonl)
 
-## Scenariusz jakości bota
+## Polityka walki
+
+`balanced` domyślnie używa `planner`. Opcja `--combat-policy greedy` odtwarza poprzednią politykę walki przy tych samych seedach i tej samej strategii poza walką. Pozostałe strategie zachowują swoje domyślne zachowanie, w tym `random`. Użyj `greedy` przy porównaniu z historycznym śladem bota. Wersjonowane pliki odtworzeń już zawierają komendy.
+
+Planer sprawdza zakończenie tury oraz legalne sekwencje zagrania kart, zmian celu i Skupienia. Używa resolvera kart oraz fazy wrogów ze wspólnego silnika. Punktem wyjścia jest obserwacja gracza. Kolejka przeszukiwania sprawdza krótsze sekwencje jako pierwsze i odrzuca równoważne stany. Limit wynosi 384 unikalne stany na decyzję. `planning.decisions` liczy wywołania planera, `planning.states` zbadane stany, a `planning.limited` decyzje, przy których odrzucono kolejny stan z powodu limitu.
+
+Ocena najpierw uwzględnia zwycięstwo i przeżycie, a przy dalszym starciu porównuje zdrowie, pozostających wrogów, ich obronę, efekty i zużyte zasoby. Wartość niewydanej energii wynika z możliwości, które daje w symulowanej sekwencji. Prognoza posługuje się zapowiedzianymi zamiarami. Siła nieznanego pomocnika jest szacowana na podstawie widocznych wrogów, a nieogłoszona zmiana fazy może zmienić wynik. Dobranie dostaje oszacowaną wartość zależną od dostępnych kart i energii. W gałęzi zachowujemy tylko jawne karty. Po rzeczywistym dobraniu lub zmianie zamiaru bot planuje ponownie. [Planer](../src/simulation/turn-planner.ts)
+
+## Scenariusz i diagnoza z odtworzenia
 
 ```sh
-node scripts/check-bot.mjs --record /tmp/porazka-do-unikniecia.json
-npm run adventure:replay -- /tmp/porazka-do-unikniecia.json
+node scripts/check-bot.mjs --combat-policy greedy
+node scripts/check-bot.mjs --explain --record /tmp/dwie-karty.json
+npm run adventure:replay -- /tmp/dwie-karty.json
+node scripts/check-bot.mjs --replay /tmp/pompy.json --step 2 --explain
 ```
 
-Bohater ma 3 PŻ i 2 energii, wróg ma 10 PŻ i atak za 15. Dwa ataki `shear` i `joint` wygrywają przed akcją wroga. Skrypt wypisuje przebieg aktualnej polityki `balanced` i wynik zwycięskiej sekwencji. Test potwierdza poprawne rozstrzygnięcie silnika, a poprawa decyzji bota należy do etapu 3A. [Dane scenariusza](../tests/fixtures/avoidable-defeat.ts)
+Bohater ma 3 PŻ i 2 energii, wróg ma 10 PŻ i atak za 15. `greedy` wybiera Ściankę grodzi i ginie. `planner` zagrywa `shear` i `joint`, wygrywając przy 3 PŻ. `--explain` dodaje rękę, zamiary, sekwencję, rozważane alternatywy, przewidywane konsekwencje i licznik stanów. Dla dowolnego zapisanego przebiegu wskaż krok, w którym trwa walka. Raport szczegółowy powstaje na żądanie. [Scenariusz kontrolny](../tests/fixtures/avoidable-defeat.ts)
+
+## Porównanie polityk
+
+```sh
+node scripts/compare-bots.mjs --runs 64 --seed 200000
+```
+
+Porównanie wykonuje obie polityki na tych samych scenariuszach i konfiguracji, w tym samym profilu decyzji poza walką. Po rozgrzewce mierzy po sześć serii w przeplatanej kolejności, bez dodatkowego przeszukiwania diagnostycznego w skali każdej tury. Osobny przebieg diagnozuje tury, które faktycznie wystąpiły dla danej polityki. Niezależne przeszukiwanie sprawdza rzeczywiste konsekwencje wszystkich legalnych sekwencji bez dobierania. Ocenia tylko wynik tej tury. Pominięte zwycięstwa liczy wśród tur z wykrytym zwycięskim wariantem, a możliwe do uniknięcia śmierci wśród tur z wykrytym przeżyciem. Przypadki bez rozstrzygnięcia do limitu 1024 stanów są raportowane osobno. Diagnostyka zna rzeczywisty stan do sprawdzenia konsekwencji, a bot otrzymuje wyłącznie obserwację. Liczba wykrytych okazji stanowi dolne oszacowanie, ponieważ pomija sekwencje wymagające dobrania. [Wyniki etapu](PROJECT_STATUS.md#etap-3a-zakończony--planowanie-walki)
 
 ## Interpretacja
 

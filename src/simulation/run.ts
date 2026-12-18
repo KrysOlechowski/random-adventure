@@ -130,7 +130,15 @@ function consumeMetrics(result: Run, view: GameView, before: Game, after: Game, 
 export function run(adventure: Adventure, scenario: Scenario, trace?: (entry: TraceEntry) => void,
   record?: (adventure: Adventure, start: Game) => (action: Action, after: Game) => void): Run {
   if (scenario.deckSize) adventure = fixedDeckSize(adventure, scenario.deckSize)
-  const choose = makeBot(scenario.strategy, scenario.bot)
+  const planning = { decisions: 0, states: 0, limited: 0 }
+  const choose = makeBot(scenario.strategy, scenario.bot, {
+    combatPolicy: scenario.combatPolicy,
+    onPlan: plan => {
+      planning.decisions++
+      planning.states += plan.states
+      planning.limited += Number(plan.limited)
+    },
+  })
   const cards = new Map(adventure.cards.map(card => [card.id, card]))
   const starters = adventure.starters.map(starter => ({ id: starter.id, cards: starter.cards.map(id => cards.get(id)!) }))
   let game = createGame(adventure, { map: scenario.map, combat: scenario.combat })
@@ -204,6 +212,7 @@ export function run(adventure: Adventure, scenario: Scenario, trace?: (entry: Tr
   for (const [id, state] of Object.entries(game.world?.quests ?? {})) {
     if (state) result.quests[id] = { offered: true, status: state.status }
   }
+  if (planning.decisions) result.planning = planning
   result.rooms = game.visited.length
   result.hp = game.hp
   result.gold.left = game.gold

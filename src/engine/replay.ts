@@ -7,7 +7,7 @@ const rulesVersion = 1
 
 type ReplayStart = { kind: 'seeds'; seeds: Seeds } | { kind: 'snapshot'; game: Game }
 type ReplaySource = { kind: 'player' | 'diagnostic' }
-  | { kind: 'bot'; seed: number; strategy: string; deckSize?: number }
+  | { kind: 'bot'; seed: number; strategy: string; combatPolicy?: string; deckSize?: number }
 
 export interface Replay {
   formatVersion: number

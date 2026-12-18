@@ -1,7 +1,8 @@
 import { attackValue } from '../engine/effects.ts'
 import { next } from '../engine/random.ts'
 import type { Action, Card, Item } from '../engine/types.ts'
-import type { ChoiceContext, Strategy } from './types.ts'
+import { planTurn, type TurnPlan } from './turn-planner.ts'
+import { defaultCombatPolicy, type ChoiceContext, type CombatPolicy, type Strategy } from './types.ts'
 
 type View = ChoiceContext['view']
 type CombatView = NonNullable<View['combat']>
@@ -149,7 +150,12 @@ function starterValue(cards: Card[], power: Power, strategy: Strategy) {
   return base
 }
 
-export function makeBot(strategy: Strategy, botSeed: number) {
+export function makeBot(strategy: Strategy, botSeed: number, settings: {
+  combatPolicy?: CombatPolicy
+  onPlan?: (plan: TurnPlan) => void
+  explain?: boolean
+} = {}) {
+  const planner = (settings.combatPolicy ?? defaultCombatPolicy(strategy)) === 'planner'
   const power = styles[strategy]
   const random = strategy === 'random'
   const spentQuotes = new Set<string>()
@@ -179,7 +185,11 @@ export function makeBot(strategy: Strategy, botSeed: number) {
         if (!previousCombat || previousCombat.room !== view.room.id || hp < previousCombat.hp) {
           previousCombat = { room: view.room.id, hp, progress: combat.turn }
         }
-        return combatAction(view, combat, power, combat.turn - previousCombat.progress)
+        const quietTurns = combat.turn - previousCombat.progress
+        if (!planner) return combatAction(view, combat, power, quietTurns)
+        const plan = planTurn(view, deck, quietTurns, settings.explain)
+        settings.onPlan?.(plan)
+        return plan.action
       }
       const choices: Action[] = combat.hand.filter(card => card.cost <= combat.energy).map(card => ({ type: 'play', key: card.key }))
       choices.push({ type: 'endTurn' })

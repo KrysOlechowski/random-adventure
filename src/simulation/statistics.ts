@@ -28,7 +28,16 @@ function wilson95(wins: number, runs: number): [number, number] {
 export function headline(runs: Run[]) {
   const wins = runs.filter(run => run.outcome === 'win').length
   const withMerchant = runs.filter(run => run.visits > 0)
+  const planning = { decisions: 0, states: 0, limited: 0 }
+  for (const run of runs) {
+    if (!run.planning) continue
+    planning.decisions += run.planning.decisions
+    planning.states += run.planning.states
+    planning.limited += run.planning.limited
+  }
   return {
+    ...(planning.decisions && { planning: { ...planning,
+      limitedRate: share(planning.limited, planning.decisions), averageStates: share(planning.states, planning.decisions) } }),
     simulations: runs.length,
     winRate: share(wins, runs.length),
     winInterval95: wilson95(wins, runs.length),

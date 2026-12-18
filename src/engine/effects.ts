@@ -24,6 +24,10 @@ export function ageStatuses(effects: Statuses, poison: boolean, previous = effec
   return next
 }
 
+export function attackModifier(attacker: Statuses, defender: Statuses) {
+  return (attacker.might?.amount ?? 0) - (attacker.weak?.amount ?? 0) + (defender.exposed?.amount ?? 0)
+}
+
 export function attackValue(amount: number, attacker: Statuses, defender: Statuses) {
-  return Math.max(0, amount + (attacker.might?.amount ?? 0) - (attacker.weak?.amount ?? 0) + (defender.exposed?.amount ?? 0))
+  return Math.max(0, amount + attackModifier(attacker, defender))
 }

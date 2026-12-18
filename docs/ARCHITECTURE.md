@@ -28,3 +28,7 @@ Symulator uruchamia te same komendy silnika w Node. Pętla symulacji ma dostęp 
 Bieżąca gra używa klucza `random-adventure-save-current`. Gdy go brakuje, integracja odczytuje poprzedni klucz `random-adventure-save`. Dawne dane pozostają pod nim w oryginalnej postaci. Zapis stacji pomp v1 można wznowić z regułami v2. Przy braku definicji zapisanej wyprawy gra pokazuje nowy start stacji pomp i informację o pozostawionych danych. [Integracja zapisu](../src/store.ts)
 
 Odtwarzanie jest odrębne od automatycznego zapisu. Plik przechowuje konfigurację i start z seedów albo migawki. Każda komenda zaakceptowana przez `act` ma numer i sumę kontrolną pełnego stanu po wykonaniu, łącznie z kursorem RNG. Zwrócenie tej samej migawki oznacza odrzucenie komendy. Zmiany reguł, generatora lub RNG wpływające na zapisane rozstrzygnięcia wymagają świadomej decyzji o wersji reguł odtwarzania. [Moduł odtwarzania](../src/engine/replay.ts) · [Polecenia lokalne](BALANCE_RULES.md#odtwarzanie-komend)
+
+## Prognoza tury bota
+
+Planer odtwarza stan potrzebny do rozstrzygnięcia tury z `GameView`. Stan prognozy zawiera widoczną rękę oraz ogłoszone zamiary. Zmiany energii, kart, trafień, efektów i Skupienia rozstrzyga wspólny silnik. Ten sam resolver fazy wrogów służy grze i prognozie. W grze po nim następuje dobieranie kolejnej ręki. Planer zatrzymuje prognozę przed losowaniem, a przy karcie dobierania szacuje wartość ujawnienia informacji bez dostępu do stosu lub kursora RNG gry. [Reguły walki](../src/engine/combat.ts) · [Planer](../src/simulation/turn-planner.ts)
