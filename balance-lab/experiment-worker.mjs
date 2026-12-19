@@ -92,7 +92,11 @@ document.experimentAnalysis = Object.fromEntries(report.groups.map(group => {
   return [group.key, analyzeRuns(group, trials.map(row => row.result), samples)]
 }))
 document.experimentTrials = Object.fromEntries([...rows].map(([label, trials]) =>
-  [label, trials.map(row => compactTrial(row.result))]))
+  [label, trials.map(row => {
+    const diagnostics = ['worseGearQuote', 'paidHealingCoveredByFreeSource', 'moreExpensiveFullHealing',
+      'worseGearEquipped', 'avoidableTrapCost'].filter(key => row.counters[key] > 0)
+    return { ...compactTrial(row.result), diagnostics }
+  })]))
 document.elapsedMs = Math.round(performance.now() - started)
 document.experiment.elapsedMs = document.elapsedMs
 parentPort.postMessage({ type: 'finished', document })

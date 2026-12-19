@@ -6,15 +6,15 @@ import styles from './map.module.css'
 type MapRoom = GameView['map'][number]
 export type Side = 'north' | 'south' | 'west' | 'east'
 
-export function RoomTile({ room, sides, move }: { room: MapRoom; sides: Side[]; move: (keyboard: boolean) => void }) {
+export function RoomTile({ room, sides, move }: { room: MapRoom; sides: Side[]; move?: (keyboard: boolean) => void }) {
   const Icon = room.finale ? roomIcons.boss : room.kind ? roomIcons[room.kind] : MysteryIcon
   return <>
     <button type="button" className={styles.room} data-room={room.id} data-kind={room.finale ? 'boss' : room.kind ?? 'unknown'}
-      data-current={room.current} data-near={room.adjacent} data-resolved={room.resolved}
-      aria-current={room.current ? 'location' : undefined} aria-disabled={!room.reachable} title={room.locked ?? undefined}
+      data-current={room.current} data-near={room.adjacent} data-resolved={room.resolved} data-replay-reachable={!move && room.reachable}
+      aria-current={room.current ? 'location' : undefined} aria-disabled={!room.reachable || !move} title={room.locked ?? undefined}
       tabIndex={room.reachable || room.current ? 0 : -1}
-      aria-label={[room.finale ? 'Finał wyprawy' : room.name, room.locked, room.hint ? 'Ślad misji' : null].filter(Boolean).join('. ')}
-      onClick={event => { if (room.reachable) move(event.detail === 0) }}>
+      aria-label={[room.finale ? 'Finał wyprawy' : room.name, room.locked, room.hint ? 'Ślad misji' : null, !move && room.reachable ? 'Dostępna w tym kroku' : null].filter(Boolean).join('. ')}
+      onClick={event => { if (room.reachable) move?.(event.detail === 0) }}>
       <span className={styles.tileFloor} />
       <svg className={styles.tileStone} viewBox="0 0 100 74" aria-hidden="true">
         <path d="M2 14 14 2h72l12 12v46L86 72H14L2 60z" />

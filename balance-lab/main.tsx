@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Activity, Beaker, Compass, FlaskConical, History as HistoryIcon, Layers, LayoutDashboard, RefreshCw, ShieldCheck, Swords, Wallet } from 'lucide-react'
+import { Activity, Beaker, Compass, FlaskConical, History as HistoryIcon, Layers, LayoutDashboard, PlaySquare, RefreshCw, ShieldCheck, Swords, Wallet } from 'lucide-react'
 import type { CatalogEntry, Report, RunResponse } from './report'
 import { Experiments } from './experiments'
+import { Playback } from './playback'
 import { History } from './history'
 import { statusLabels, type ExperimentInput, type ExperimentJob } from './experiment'
 import { Dashboard, tabs } from './panels'
@@ -30,8 +31,8 @@ function useData<T>(load: (signal: AbortSignal) => Promise<T>, key: string, enab
   return enabled && state.key === key ? state : {}
 }
 
-const icons = [LayoutDashboard, Swords, Layers, Wallet, Compass, ShieldCheck, Beaker, HistoryIcon]
-const navigation = [...tabs, 'Eksperymenty', 'Historia'] as const
+const icons = [LayoutDashboard, Swords, Layers, Wallet, Compass, ShieldCheck, Beaker, HistoryIcon, PlaySquare]
+const navigation = [...tabs, 'Eksperymenty', 'Historia', 'Rozgrywki'] as const
 const dateFormat = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'short', timeStyle: 'short' })
 const reportLabel = (entry: CatalogEntry) => {
   const title = entry.experiment ? 'Eksperyment' : entry.kind === 'quality' ? 'Diagnostyka 3C'
@@ -75,6 +76,7 @@ function App() {
 
   const experimenting = tab === 'Eksperymenty'
   const historical = tab === 'Historia'
+  const playback = tab === 'Rozgrywki'
   function showExperiments() {
     setVisitedExperiments(true)
     setTab('Eksperymenty')
@@ -112,8 +114,8 @@ function App() {
         <button className="refresh" onClick={refreshCatalog}><RefreshCw size={15} />Odśwież</button>
       </header>
       <main>
-        <div className="page-heading"><div><h1>{tab}</h1>{!experimenting && !historical && report && <p>{worldName(report.id)} <span>·</span> v{report.version} <span>·</span> {report.kind === 'quality' ? report.data.experiment ? 'Eksperyment' : 'Diagnostyka symulacji' : 'Raport balansu'}</p>}</div>
-          {!experimenting && !historical && group && report?.kind === 'quality' && <label>Seria<select value={group.key} onChange={event => setGroup(event.target.value)}>
+        <div className="page-heading"><div><h1>{tab}</h1>{!experimenting && !historical && !playback && report && <p>{worldName(report.id)} <span>·</span> v{report.version} <span>·</span> {report.kind === 'quality' ? report.data.experiment ? 'Eksperyment' : 'Diagnostyka symulacji' : 'Raport balansu'}</p>}</div>
+          {!experimenting && !historical && !playback && group && report?.kind === 'quality' && <label>Seria<select value={group.key} onChange={event => setGroup(event.target.value)}>
             <optgroup label="Rzeczywista wyprawa">{report.groups.filter(row => row.section === 'production').map(row => <option key={row.key} value={row.key}>{row.name}</option>)}</optgroup>
             <optgroup label="Scenariusze syntetyczne">{report.groups.filter(row => row.section === 'synthetic').map(row => <option key={row.key} value={row.key}>Syntetyczny · {row.name}</option>)}</optgroup>
           </select></label>}
@@ -122,7 +124,8 @@ function App() {
         {visitedHistory && <div hidden={!historical}><History refresh={refresh} onSaved={refreshCatalog} onOpen={openExperiment}
           onReuse={input => { setDraft(input); showExperiments() }}
           onRepeat={job => { setRepeated(job); showExperiments() }} /></div>}
-        {tab !== 'Eksperymenty' && tab !== 'Historia' && <>
+        {playback && <Playback path={path} revision={refresh} />}
+        {tab !== 'Eksperymenty' && tab !== 'Historia' && tab !== 'Rozgrywki' && <>
         {(catalog.error || reportState.error) && <div className="notice error" role="alert">{catalog.error ?? reportState.error}</div>}
         {busy && <div className="notice" role="status">Ładowanie raportów…</div>}
         {catalog.value && !entries.length && <div className="notice">Brak raportów. Umieść raport w katalogu <code>reports/</code> i kliknij „Odśwież”.</div>}

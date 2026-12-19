@@ -4,7 +4,7 @@ import type { Run } from '../src/simulation/types.ts'
 
 export type Triple = Pick<Run['scenario'], 'map' | 'combat' | 'bot'>
 export const seedKey = ({ map, combat, bot }: Triple) => [map, combat, bot].join('/')
-export type Trial = { seed: Triple; outcome: Run['outcome']; values: Record<string, number>; fightTurns: number[] }
+export type Trial = { seed: Triple; outcome: Run['outcome']; values: Record<string, number>; fightTurns: number[]; diagnostics?: string[] }
 export type HistoryEntry = ExperimentJob & {
   adventure: { id: string; version: number; title?: string }; input: ExperimentInput; note?: string
   completedVariant?: number; winRate?: number; changed?: { key: string; label: string; base: number; value: number }[]

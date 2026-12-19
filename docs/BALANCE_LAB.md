@@ -35,6 +35,18 @@ Porównanie zgodności obejmuje wyprawę, wersję, zapisane reguły silnika, str
 
 Raporty 4B pozostają dostępne do porównania zbiorczego. Nowe próby zapisują w `experimentTrials` kompaktowy wynik wyprawy z seedami i metrykami, potrzebny do parowania i wspólnych histogramów. Pełny JSON można pobrać z historii. CSV zawiera miary, liczebności i różnice. Krótki Markdown zawiera parametry, najważniejsze wyniki, zgodność seedów i ograniczenia. Panel generuje go lokalnie i pozwala także skopiować go do schowka.
 
+## Rozgrywki i odtwarzanie
+
+Wybierz raport na górnym pasku i przejdź do **Rozgrywek**. Lista obsługuje filtrowanie po seedzie, strategii i wyniku oraz sortowanie m.in. po końcowym zdrowiu, turach, rozmiarze talii i najkrótszej walce. Raporty 3C z `runs.jsonl` pokazują wyniki według grup. Zapisany świadek 3C otwiera oryginalny fragment, jeżeli wskazany plik jest dostępny. Wyniki 3C bez pliku komend pozostają do wglądu. Konfiguracje tych eksperymentów mogły zawierać dodatkowe interwencje w decyzje bota, dlatego panel rekonstruuje wyprawy z zapisanych konfiguracji Balance Lab.
+
+Kliknij **Zrekonstruuj**, aby uruchomić jedną wyprawę z zapisaną konfiguracją, politykami i trójką seedów. Rekonstrukcja porównuje wynik, metryki jednostkowe i długości poszczególnych walk. Zgodność miar nie potwierdza historycznej kolejności komend. Gdy raport zachował tylko zestaw seedów, panel oznacza rekonstrukcję jako niezweryfikowaną względem raportu.
+
+We właściwej grze wybierz **Menu gry → Rejestruj przebieg do odświeżenia**, rozegraj wybrany fragment i kliknij **Pobierz przebieg**. W Balance Lab wybierz plik w zakładce **Rozgrywki**. Import działa lokalnie i obsługuje pełny JSON zapisu komend do 5 MiB oraz 3000 kroków. Odtwarzanie weryfikuje wersje, stan początkowy i sumę po każdym kroku. W przypadku rozbieżności wskazuje pierwszy krok. Skrócone ślady JSONL służą do raportowania zdarzeń i nie zawierają sum pełnych stanów.
+
+Pozycja suwaka oznacza liczbę wykonanych komend. Możesz przewijać do następnej walki lub wydarzenia oraz wybierać kroki na osi czasu i wykresie PŻ. **Analizuj decyzję** dotyczy następnej zapisanej komendy z bieżącego stanu. Panel prezentuje ponownie obliczoną rekomendację, dostępne plany i składniki oceny, rezultat zapisanej komendy oraz wynik niezależnego audytu. Przy decyzjach gracza używa kompetentnego profilu jako punktu odniesienia. Polityki zachłanne i losowe mają ograniczone uzasadnienia. Audyt może zatrzymać się na zakrytym dobraniu, zmianie fazy, przywołaniu lub limicie stanów.
+
+Worker przeglądarkowy weryfikuje komendy raz i przechowuje migawki oraz obserwacje w pamięci. Przewijanie odczytuje gotową klatkę. Uruchomienie analizy i rekonstrukcji jest osobną czynnością. Pełne przebiegi nie są zapisywane automatycznie, a analiza nie zmienia zapisu gry. Zarchiwizowane pliki diagnostyczne mogą zaczynać się od migawki, więc nie obejmują całej wyprawy ani wcześniejszej pamięci bota.
+
 ## Źródła
 
 | Plik | Zakres |
@@ -72,4 +84,4 @@ npm run test:e2e
 BALANCE_LAB_VISUAL_CHECK=1 npm run test:e2e -- tests/balance-lab.spec.ts --output=test-results/balance-lab-visual
 ```
 
-Ostatnie polecenie sprawdza istniejące raporty `quality-3c/main` i `quality-3c/prepare-default` oraz zapisuje zrzuty 1280, 1440 i 1920 px. Testy `lab-experiment.spec.ts` uruchamiają krótkie rzeczywiste próby, sprawdzają anulowanie i ponowny odczyt. Interaktywne odtwarzanie, import prób ludzkich i optymalizacja pozostają w planie dalszego rozwoju.
+Ostatnie polecenie sprawdza istniejące raporty `quality-3c/main` i `quality-3c/prepare-default` oraz zapisuje zrzuty 1280, 1440 i 1920 px. Testy `lab-experiment.spec.ts` uruchamiają krótkie rzeczywiste próby, sprawdzają anulowanie i ponowny odczyt. Zbiorcza analiza prób ludzkich i automatyczna optymalizacja pozostają w planie dalszego rozwoju.

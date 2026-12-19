@@ -8,13 +8,13 @@ import styles from './game.module.css'
 type Battle = NonNullable<GameView['combat']>
 type Foe = Battle['foes'][number]
 
-function attackPreview(card: Battle['hand'][number]) {
+export function attackPreview(card: Battle['hand'][number]) {
   if (card.damage === undefined) return
   if (card.target === 'all') return `Wrogowie tracą łącznie ${card.damage} PŻ`
   return `Teraz: −${card.damage} PŻ`
 }
 
-function EnemyIntent({ foe }: { foe: Foe }) {
+export function EnemyIntent({ foe }: { foe: Foe }) {
   const { intent } = foe
   switch (intent.kind) {
     case 'attack': return <><Sword size={14} /> Atak <b>{intent.amount}</b></>

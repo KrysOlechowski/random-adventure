@@ -18,7 +18,7 @@ function sideOf(from: MapRoom, to: MapRoom): Side {
   return to.y < from.y ? 'north' : 'south'
 }
 
-export function DungeonMap({ view, move }: { view: GameView; move: (room: string) => void }) {
+export function DungeonMap({ view, move }: { view: GameView; move?: (room: string) => void }) {
   const surface = useRef<HTMLDivElement>(null)
   const drag = useRef<{ id: number; x: number; y: number; offsetX: number; offsetY: number } | null>(null)
   const dragged = useRef(false)
@@ -26,7 +26,7 @@ export function DungeonMap({ view, move }: { view: GameView; move: (room: string
   const [storedCamera, setCamera] = useState(() => localCamera(current.id))
   const [viewport, setViewport] = useState({ width: 0, height: 0 })
   const camera = storedCamera.room === current.id ? storedCamera : localCamera(current.id)
-  const overview = camera.mode === 'overview'
+  const overview = camera.mode === 'overview' || !move
   const scope = overview ? view.map : view.map.filter(room => room.current || room.adjacent)
 
   const center = {
@@ -104,7 +104,7 @@ export function DungeonMap({ view, move }: { view: GameView; move: (room: string
   function follow(room: string, keyboard: boolean) {
     if (!keyboard && dragged.current) return
     setCamera(localCamera(room))
-    move(room)
+    move?.(room)
   }
 
   return <div className={styles.map}>
@@ -140,22 +140,22 @@ export function DungeonMap({ view, move }: { view: GameView; move: (room: string
         {view.map.map(room => {
           const { x, y } = position(room)
           return <div key={room.id} className={styles.tile} style={{ left: x, top: y }}>
-            <RoomTile room={room} sides={room.links.map(link => sideOf(room, byId.get(link)!))} move={keyboard => follow(room.id, keyboard)} />
+            <RoomTile room={room} sides={room.links.map(link => sideOf(room, byId.get(link)!))} move={move && (keyboard => follow(room.id, keyboard))} />
           </div>
         })}
       </div>
     </div>
     <div className={styles.mapFooter}>
-      <div className={styles.legend}><span><i /> Twoja pozycja</span><span><i /> Nieodkryta komnata</span></div>
+      <div className={styles.legend}><span><i /> Twoja pozycja</span><span><i /> Nieodkryta komnata</span>{!move && <span className={styles.replayReachable}><i /> Dostępna</span>}</div>
       <div className={styles.zoom}>
         <button aria-label="Pomniejsz" disabled={scale <= minScale} onClick={() => adjustZoom(1 / 1.15)}><Minus size={16} /></button>
         <span aria-live="polite">{Math.round(scale * 100)}%</span>
         <button aria-label="Przybliż" disabled={scale >= 1.7} onClick={() => adjustZoom(1.15)}><Plus size={16} /></button>
-        <button aria-label="Pokaż odkrytą mapę" title="Pokaż odkrytą mapę" aria-pressed={overview} onClick={() => setCamera({ ...localCamera(current.id), mode: 'overview' })}><Maximize size={15} /></button>
-        <button aria-label="Wyśrodkuj na bohaterze" title="Wyśrodkuj na bohaterze" onClick={() => setCamera(localCamera(current.id))}><Crosshair size={16} /></button>
+        {move && <><button aria-label="Pokaż odkrytą mapę" title="Pokaż odkrytą mapę" aria-pressed={overview} onClick={() => setCamera({ ...localCamera(current.id), mode: 'overview' })}><Maximize size={15} /></button>
+        <button aria-label="Wyśrodkuj na bohaterze" title="Wyśrodkuj na bohaterze" onClick={() => setCamera(localCamera(current.id))}><Crosshair size={16} /></button></>}
       </div>
     </div>
-    {view.phase === 'map' && view.story
+    {!move ? <div className={styles.mapHint}>Zapisana pozycja bohatera · mapa tylko do odczytu</div> : view.phase === 'map' && view.story
       ? <div className={`${styles.mapHint} ${styles.chapterHint}`} aria-live="polite">
         <ScrollText size={17} />
         <div><strong>{view.story.next ? `${view.story.completed.length + 1}/${view.story.total} · ${view.story.next.title}` : 'Finał wyprawy'}</strong>

@@ -1,5 +1,13 @@
 # Status projektu
 
+## Etap 4D zakończony · odtwarzanie i diagnostyka
+
+Zakładka **Rozgrywki** odczytuje wyniki jednostkowe eksperymentów i zapisane przykłady 3C. Pełny JSON z gry lub CLI można odtworzyć z weryfikacją stanu po każdej komendzie. Panel pokazuje mapę, walkę, oś zdarzeń i klikalny wykres PŻ. Rekonstrukcja pojedynczej wyprawy korzysta z jej konfiguracji i seedów oraz porównuje dostępne metryki z raportem. Przewijanie korzysta z obserwacji zapisanych po jednorazowej weryfikacji. Analiza uruchamiana osobno korzysta z planera, oceny decyzji poza walką i niezależnego audytu. [Instrukcja, formaty i ograniczenia](BALANCE_LAB.md)
+
+**Weryfikacja.** Przeszły buildy gry i panelu, 98 testów Vitest i 22 Playwright. Sprawdzono rzeczywisty eksport gracza, złą wersję i rozbieżność stanu, kontrprzykład 3C oraz rekonstrukcję z raportu eksperymentu. Kontrolny replay stacji pomp v2 na seedach mapy, walki i bota `1280785754/2784433632/17` z `greedy/legacy` zakończył się po 87 komendach zwycięstwem z 7/49 PŻ i 27 złota. Stan panelu odpowiadał odczytowi CLI. Zrzuty przy 1440 px zapisano lokalnie w `test-results/balance-lab-4d-screenshots/`.
+
+**Gotowość.** Infrastruktura umożliwia kontrolowanie nowych efektów przez testy silnika, próby na wspólnych seedach i analizę odtworzonych decyzji. Zmiany rozstrzygania komend, generatora lub RNG wymagają kontroli kompatybilności zapisów i świadomej decyzji o wersji reguł. Audyt nadal może kończyć się na granicach widocznej informacji.
+
 ## Etap 4C zakończony · historia i porównania
 
 Zakładka **Historia** udostępnia wyszukiwanie, filtry, sortowanie, edycję nazwy i notatki oraz otwieranie zapisanych wyników. Konfigurację można wczytać do formularza lub ponowić zadanie na zapisanych seedach pod nowym identyfikatorem. Porównanie obejmuje od dwóch do pięciu serii eksperymentalnych, z wyborem punktu odniesienia, tabelą różnic, zgodnością konfiguracji i histogramami o wspólnych przedziałach. Eksport obejmuje pełny JSON, CSV i zwięzły Markdown do pobrania lub skopiowania. [Instrukcja i zasady porównywania](BALANCE_LAB.md)

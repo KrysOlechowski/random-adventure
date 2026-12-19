@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { adventures, experimentApi, publicJob } from './experiment-api.mjs'
+import { playbackData } from './playback-api.mjs'
 import { analyzeRuns, fields, readReport, readRun, ReportFormatError } from './report.ts'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
@@ -131,6 +132,11 @@ function reportApi() {
           if (!filenames.has(basename(path)) || path.split('/').some(part => !part || part === '..' || part === '.')
               || path.includes('\\')) return send(400, { problem: 'Nieprawidłowa ścieżka do raportu.' })
           const { file, ...report } = await load(path)
+          const operation = query.get('playback')
+          if (operation === 'index' || operation === 'witness') {
+            const result = await playbackData(path, report.data, operation, query.get('file'), safeFile)
+            return send(result.status, result.payload)
+          }
           const { experimentAnalysis, experimentTrials, experiment, ...data } = report.data
           const key = query.get('group')
           if (!key) {
@@ -172,7 +178,7 @@ function reportApi() {
 
 export default defineConfig({
   root,
-  publicDir: false,
+  publicDir: join(workspace, 'public'),
   cacheDir: join(workspace, 'node_modules/.vite-balance-lab'),
   plugins: [react(), reportApi(), experiments],
   server: { host: '127.0.0.1', port: 4174, strictPort: true, fs: { allow: [workspace] } },

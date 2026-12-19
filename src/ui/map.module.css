@@ -77,7 +77,8 @@
 .room[data-kind=unknown] .tileIcon { color: #bba888; }
 .room[data-kind=unknown] .tileStone path:first-child { stroke-dasharray: 3 3; }
 .room[data-kind=unknown] .stoneJoints, .room[data-kind=unknown] .tileStone path:nth-child(3) { opacity: .15; }
-.room[data-near=true][aria-disabled=false] .tileStone path:first-child, .room[data-current=true] .tileStone path:first-child { stroke: var(--accent-light); }
+.room[data-near=true][aria-disabled=false] .tileStone path:first-child,
+.room[data-replay-reachable=true] .tileStone path:first-child, .room[data-current=true] .tileStone path:first-child { stroke: var(--accent-light); }
 .room[data-current=true] { filter: drop-shadow(0 0 10px #d0a35455); }
 .room[data-current=true] .tileFloor, .room[aria-disabled=false]:hover .tileFloor { background: radial-gradient(ellipse, #765a37, #443120); }
 .room[aria-disabled=false]:hover .tileStone path:first-child { stroke-width: 2.5; }
@@ -134,3 +135,5 @@
 .room[data-kind=npc] .tileIcon, .room[data-kind=event] .tileIcon { color: #e8c197; }
 .room[data-kind=trap] .tileIcon { color: #cf9273; }
 .questMarker { position: absolute; left: 7px; bottom: 5px; background: #273025; color: #d3dd9c; border: 1px solid #879161; border-radius: 50%; width: 20px; height: 20px; display: grid; place-items: center; }
+
+.legend .replayReachable i { background: transparent; border: 1px solid var(--accent-light); }
