@@ -92,7 +92,11 @@ export function nameAction(action: Action, view: Visible, config: Pick<Adventure
     case 'acceptQuest': return 'Przyjmij misję' + (view.expedition?.npc?.quest ? ': ' + view.expedition.npc.quest.name : '')
     case 'npcHeal': return 'Przyjmij pomoc NPC'
     case 'trap': return 'Pułapka: ' + (view.expedition?.trap.find(option => option.id === action.choice)?.label ?? action.choice)
-    case 'event': return 'Wydarzenie: ' + (view.expedition?.event.find(option => option.id === action.choice)?.label ?? action.choice)
+    case 'event': {
+      const option = view.expedition?.event.find(option => option.id === action.choice)
+      const card = option?.uses.find(copy => copy.key === action.card)
+      return 'Wydarzenie: ' + (option?.label ?? action.choice) + (card ? ` · ${card.name}` : '')
+    }
     case 'visitShop': return 'Handlarz: ' + (view.expedition?.merchant?.offers.find(offer => offer.id === action.offer)?.name ?? action.offer)
   }
 }

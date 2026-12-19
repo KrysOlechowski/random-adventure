@@ -7,11 +7,12 @@ type MapRoom = GameView['map'][number]
 export type Side = 'north' | 'south' | 'west' | 'east'
 
 export function RoomTile({ room, sides, move }: { room: MapRoom; sides: Side[]; move?: (keyboard: boolean) => void }) {
-  const Icon = room.finale ? roomIcons.boss : room.kind ? roomIcons[room.kind] : MysteryIcon
+  const kind = room.kind ?? room.preview?.kind
+  const Icon = room.finale ? roomIcons.boss : kind ? roomIcons[kind] : MysteryIcon
   return <>
     <button type="button" className={styles.room} data-room={room.id} data-kind={room.finale ? 'boss' : room.kind ?? 'unknown'}
       data-current={room.current} data-near={room.adjacent} data-resolved={room.resolved} data-replay-reachable={!move && room.reachable}
-      aria-current={room.current ? 'location' : undefined} aria-disabled={!room.reachable || !move} title={room.locked ?? undefined}
+      aria-current={room.current ? 'location' : undefined} aria-disabled={!room.reachable || !move} title={room.locked ?? room.preview?.detail}
       tabIndex={room.reachable || room.current ? 0 : -1}
       aria-label={[room.finale ? 'Finał wyprawy' : room.name, room.locked, room.hint ? 'Ślad misji' : null, !move && room.reachable ? 'Dostępna w tym kroku' : null].filter(Boolean).join('. ')}
       onClick={event => { if (room.reachable) move?.(event.detail === 0) }}>
@@ -28,6 +29,6 @@ export function RoomTile({ room, sides, move }: { room: MapRoom; sides: Side[]; 
       {room.locked && <span className={styles.lockMarker} aria-label={room.locked}><LockKeyhole size={11} /></span>}
       {room.current && <span className={styles.positionMarker}><i /></span>}
     </button>
-    {(room.kind || room.finale) && <span className={styles.tileLabel}>{room.finale ? 'Finał' : room.name}</span>}
+    {(kind || room.finale) && <span className={styles.tileLabel}>{room.finale ? 'Finał' : room.name}</span>}
   </>
 }

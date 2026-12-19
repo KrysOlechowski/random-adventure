@@ -471,3 +471,19 @@ button.card:disabled { opacity: .53; }
 .finaleBriefing span { color: var(--muted); font-size: 12px; }
 .finaleActions { justify-content: flex-end; flex-wrap: wrap; margin-top: 12px; }
 .epilogue { max-width: 40ch; line-height: 1.5; }
+
+.shopDialog { width: min(760px, calc(100vw - 24px)); }
+.shopDialog::backdrop { background: #110e0b48; }
+.shopOffers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 182px), 1fr)); gap: 10px; align-items: start; }
+.shopOffer { display: grid; gap: 8px; padding: 8px; border: 1px solid var(--line); }
+.shopOffer > button { width: 100%; }
+.shopComparison, .fieldChoice { display: grid; gap: 6px; padding: 8px; font-size: 13px; }
+.shopComparison span, .fieldChoice small { color: var(--muted); }
+.fieldChoice { border: 1px solid var(--line); }
+.shopDeck { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 8px; max-height: 360px; overflow: auto; }
+.shopBalance > button { margin-left: auto; }
+.quest > p { font-size: 12px; line-height: 1.4; color: var(--muted); margin: 6px 0; }
+
+@media (min-width: 760px) {
+  .shopDialog { margin-inline: auto 18px; width: min(760px, calc(100vw - clamp(176px, 17.1vw, 242px) - 48px)); }
+}

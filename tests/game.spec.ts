@@ -1,5 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import sluiceDefinition from '../adventures/sluice-below.json' with { type: 'json' }
+import sluice5DDefinition from '../adventures/legacy/sluice-below-v6.json' with { type: 'json' }
 import sluice5CDefinition from '../adventures/legacy/sluice-below-v5.json' with { type: 'json' }
 import sluice5BDefinition from '../adventures/legacy/sluice-below-v4.json' with { type: 'json' }
 import oldSluiceDefinition from '../adventures/legacy/sluice-below-v1.json' with { type: 'json' }
@@ -13,6 +14,7 @@ import type { Scenario, TraceEntry } from '../src/simulation/types'
 
 const seeds = { map: 45, combat: 17 }
 const sluiceAdventure = sluiceDefinition as unknown as Adventure
+const sluice5D = sluice5DDefinition as unknown as Adventure
 const sluice5C = sluice5CDefinition as unknown as Adventure
 const sluice5B = sluice5BDefinition as unknown as Adventure
 
@@ -186,7 +188,7 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
         const offer = view.expedition!.merchant!.offers.find(offer => offer.id === action.offer)!
         await page.getByRole('button', { name: 'Handlarz', exact: true }).click()
         const shop = page.getByRole('dialog', { name: 'Handlarz' })
-        await shop.getByText(offer.name, { exact: true }).click()
+        await shop.getByRole('button', { name: new RegExp(`^${offer.name}`) }).click()
         if (offer.kind === 'heal') await page.keyboard.press('Escape')
         else if (offer.kind === 'remove') {
           await shop.locator('button[data-card]').nth(action.remove!).click()
@@ -198,7 +200,12 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
       case 'trap': {
         const option = view.expedition!.trap.find(option => option.id === action.choice)!
         await page.getByRole('button', { name: 'Rozwiąż pułapkę', exact: true }).click()
-        await page.getByRole('dialog').getByText(option.label, { exact: true }).click()
+        const dialog = page.getByRole('dialog')
+        await dialog.getByText(option.label, { exact: true }).click()
+        if (view.room.preview) {
+          await expect(dialog.getByRole('status')).not.toBeEmpty()
+          await dialog.getByRole('button', { name: 'Wróć na mapę' }).click()
+        }
         break
       }
       case 'event': {
@@ -210,7 +217,12 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
             .toContainText('Działa w kolejnych 3 nieodwiedzonych komnatach')
         }
         if (option.energy) await expect(event.getByText(option.label, { exact: true }).locator('..')).toContainText('energii na turę')
-        await event.getByText(option.label, { exact: true }).click()
+        if (action.card === undefined) await event.getByText(option.label, { exact: true }).click()
+        else await event.getByRole('button', { name: `${option.uses.find(copy => copy.key === action.card)!.name} · kopia ${action.card + 1}` }).click()
+        if (view.room.preview) {
+          await expect(event.getByRole('status')).not.toBeEmpty()
+          await event.getByRole('button', { name: 'Wróć na mapę' }).click()
+        }
         if (option.energy) {
           await page.reload()
           await expect(page.getByText('Energia na turę', { exact: true }).locator('..')).toContainText(
@@ -250,7 +262,7 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
     expect(firstUpgrade).toBe(false)
     expect(highestUpgradePlayed).toBe(3)
   }
-  if (adventure.rules.maxEnergy) {
+  if (adventure.rules.maxEnergy && adventure !== sluiceAdventure) {
     expect(result.progression?.baseEnergy).toBe(4)
     expect(firstSacrifice).toBe(false)
     expect(firstUpgrade).toBe(false)
@@ -286,10 +298,21 @@ test('rozgrywa 5C od dwóch energii do finału z nagrodami i poświęceniem', as
 
 test('rozgrywa 5D i pokazuje zamiary, szanse zakłóceń oraz wyniki celu', async ({ page }, info) => {
   const scenario = { map: 835002, combat: 2377820651, bot: 2116652875, strategy: 'balanced' } as const
+  await saveInBrowser(page, createGame(sluice5D, scenario))
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto('/')
+  await replay(page, sluice5D, scenario, info)
+})
+
+test('rozgrywa 5E od mapy po epilog', async ({ page }, info) => {
+  test.setTimeout(240_000)
+  const scenario = { map: 845000, combat: 2377838745, bot: 2685914231, strategy: 'explore', combatPolicy: 'planner' } as const
   await fixedSeeds(page, scenario)
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto('/')
+  await expect(page.getByText('Zalanie · 0')).toBeVisible()
   await replay(page, sluiceAdventure, scenario, info)
+  await expect(page.getByText(/Regulator milknie/)).toBeVisible()
 })
 
 test('pokazuje poziom, niszczenie osłony i przewidywane obrażenia podczas rzeczywistej walki', async ({ page }, info) => {
@@ -420,7 +443,7 @@ test.describe('opisy na ekranie dotykowym', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
 
   test('dotknięcie etykiety pokazuje progi zagrożenia', async ({ page }) => {
-    await fixedSeeds(page)
+    await saveInBrowser(page, createGame(sluice5D, seeds))
     await page.goto('/')
     await page.getByRole('button', { name: 'Zagrożenie', exact: true }).tap()
     const tip = page.getByRole('tooltip')
@@ -444,12 +467,19 @@ test('u handlarza potwierdza jedno usunięcie z podglądem własnej talii', asyn
   await expect(page.getByRole('heading', { name: room.name })).toBeVisible()
   await page.getByRole('button', { name: 'Handlarz', exact: true }).click()
   const shop = page.getByRole('dialog', { name: 'Handlarz' })
+  const equipment = await page.locator('aside[aria-label="Bohater"]').boundingBox()
+  expect((await shop.boundingBox())!.x).toBeGreaterThan(equipment!.x + equipment!.width)
+  await shop.getByRole('button', { name: /^Twoja talia/ }).click()
+  await expect(shop.getByLabel('Twoja talia')).toContainText('Ścianka grodzi')
+  await shop.getByRole('button', { name: /^Twoja talia/ }).click()
+  await expect(shop.getByText('Założone · Pusty slot').first()).toBeVisible()
+  await expect(shop.getByText('Zakotwicz hak', { exact: true }).first()).toBeVisible()
   await shop.getByRole('button', { name: /^Usuń kartę/ }).click()
   await expect(shop.locator('button[data-card]')).toHaveCount(started.deck.length)
   await expect(shop.locator('button[data-card="brass"]')).toContainText('4 kontry')
   await shop.locator('button[data-card="brass"]').click()
-  await shop.getByRole('button', { name: 'Usuń kartę za 9 złota' }).click()
-  await expect(shop.getByText('21 złota')).toBeVisible()
+  await shop.getByRole('button', { name: 'Usuń kartę za 13 złota' }).click()
+  await expect(shop.getByText('17 złota')).toBeVisible()
   await expect(shop.getByRole('button', { name: /^Usuń kartę/ })).toHaveCount(0)
 })
 

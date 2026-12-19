@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { applyOverrides, effectivePolicies, parameters, validateExperiment } from '../balance-lab/experiment'
 import { act, createGame, observe } from '../src/engine/game'
 import { startCombat } from '../src/engine/combat'
+import { intentSteps } from '../src/engine/effects'
 import type { Adventure, Game, Room } from '../src/engine/types'
 import { makeBot } from '../src/simulation/bot'
 import { run, scenarios } from '../src/simulation/run'
@@ -121,13 +122,15 @@ describe('lokalne eksperymenty', () => {
       expect(damage(variant, modified)).toBe(kind === 'boss' ? damage(base, start) * 2 :
         start.combat.foes.reduce((sum, foe) => {
           const intent = foe.enemy.intents[0]
-          return sum + (intent.kind === 'attack' ? Math.round(intent.amount / 2) : 0)
+          return sum + intentSteps(intent).reduce((total, step) => total + (step.kind === 'attack' && step.target === 'hero'
+            ? Math.round(step.amount / 2) * (step.hits ?? 1) : 0), 0)
         }, 0))
     }
     const definition = base.enemies.find(enemy => enemy.phase)!
     const boss = variant.enemies.find(enemy => enemy.id === definition.id)!
     expect(boss.phase?.atHp).toBe(definition.phase!.atHp * 2)
-    expect(boss.phase?.intents.flatMap(intent => intent.kind === 'attack' ? [intent.amount] : []))
-      .toEqual(definition.phase!.intents.flatMap(intent => intent.kind === 'attack' ? [intent.amount * 2] : []))
+    const attacks = (enemy: typeof boss) => enemy.phase!.intents.flatMap(intent => intentSteps(intent))
+      .flatMap(step => step.kind === 'attack' ? [step.amount] : [])
+    expect(attacks(boss)).toEqual(attacks(definition).map(amount => amount * 2))
   })
 })

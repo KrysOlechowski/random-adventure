@@ -17,7 +17,8 @@ export function assertExpedition(adventure: Adventure) {
       || story.chapters.some(({ id, slot, title, objective, recap, room }, index) => !id || !title || !objective || !recap
         || !Number.isSafeInteger(slot) || room.kind !== required[slot] || !allowed.has(room.kind)
         || (index > 0 && slot <= story.chapters[index - 1].slot)
-        || (room.kind === 'event' && !room.event?.some(choice => (choice.gold ?? 0) >= 0 && (choice.hp ?? 0) >= 0)))) {
+        || (room.kind === 'event' && !room.event?.some(choice => !choice.use && !choice.risk
+          && (choice.gold ?? 0) >= 0 && (choice.hp ?? 0) >= 0)))) {
       throw new Error('Nieprawidłowa kolejność lub niewykonalny rozdział wyprawy.')
     }
   }
@@ -29,7 +30,10 @@ export function assertExpedition(adventure: Adventure) {
   for (const quest of definition.quests) {
     if (!quest.id || !quest.name || !quest.description || !positive(quest.gold)
         || (quest.goal.kind === 'wins' ? !positive(quest.goal.amount) || quest.limit !== undefined : !quest.goal.site)
-        || (quest.limit !== undefined && !positive(quest.limit))) {
+        || (quest.limit !== undefined && !positive(quest.limit))
+        || (quest.clock !== undefined && (quest.clock !== 'moves' || quest.limit === undefined))
+        || (quest.relief !== undefined && (!definition.pressure || !positive(quest.relief)))
+        || (quest.finale && (!quest.finale.epilogue || !positive(quest.finale.startBlock)))) {
       throw new Error(`Nieprawidłowa misja: ${quest.id}`)
     }
   }
@@ -49,6 +53,13 @@ export function assertExpedition(adventure: Adventure) {
     throw new Error('Nieprawidłowy modyfikator świata.')
   }
   const shop = definition.merchant
+  const pressure = definition.pressure
+  if (pressure && (!pressure.name || !pressure.reason || !positive(pressure.discovery) || !pressure.tiers.length
+      || pressure.tiers.some((tier, i) => !positive(tier.at) || !tier.detail
+        || (i > 0 && tier.at <= pressure.tiers[i - 1].at)
+        || (tier.restPenalty !== undefined && !positive(tier.restPenalty))))) {
+    throw new Error('Nieprawidłowe progi zagrożenia wyprawy.')
+  }
   if (!shop) return
   if (!adventure.rules.deck || !shop.stock.length || new Set(shop.stock.map(offer => offer.id)).size !== shop.stock.length
       || !shop.afterWins.every(positive) || !(0 <= (shop.extraChance ?? 0) && (shop.extraChance ?? 0) <= 1)) {
@@ -60,6 +71,11 @@ export function assertExpedition(adventure: Adventure) {
         || (offer.kind === 'item' && !adventure.items?.some(item => item.id === offer.item))) {
       throw new Error(`Nieprawidłowa oferta handlarza: ${offer.id}`)
     }
+  }
+  if (shop.selection !== undefined && (!Number.isSafeInteger(shop.selection) || shop.selection < 2
+      || shop.selection >= shop.stock.filter(offer => offer.kind === 'item' || offer.kind === 'card').length
+      || !shop.stock.some(offer => offer.kind === 'item') || !shop.stock.some(offer => offer.kind === 'card'))) {
+    throw new Error('Asortyment losowany wymaga ofert kart i wyposażenia oraz rezerwy towarów.')
   }
 }
 
@@ -95,6 +111,11 @@ export function validateExpedition(adventure: Adventure, rooms: readonly Room[],
         || (choice.energy !== undefined && (!positive(choice.energy) || adventure.rules.maxEnergy === undefined))
         || (choice.card !== undefined && (!adventure.rules.deck || !adventure.cards.some(card => card.id === choice.card)))
         || !Number.isSafeInteger(choice.hp ?? 0) || (choice.modifier && !modifiers.has(choice.modifier))
+        || (choice.use && (!['breakBlock', 'block', 'cleanse', 'heal', 'interrupt', 'stun'].includes(choice.use.effect)
+          || (choice.use.minimum !== undefined && !positive(choice.use.minimum))))
+        || (choice.pressure !== undefined && (!definition.pressure || !Number.isSafeInteger(choice.pressure)))
+        || (choice.risk && (room.chapter || !positive(choice.risk.hp) || !choice.risk.text
+          || !positive(choice.risk.chance) || choice.risk.chance >= 100 || (choice.risk.gold !== undefined && !positive(choice.risk.gold))))
         || (choice.finale && (!room.chapter || !choice.finale.epilogue || (!choice.finale.bossHp && !choice.finale.startBlock)
           || (choice.finale.bossHp !== undefined && !positive(choice.finale.bossHp))
           || (choice.finale.startBlock !== undefined && !positive(choice.finale.startBlock))))) : event) {
@@ -102,6 +123,17 @@ export function validateExpedition(adventure: Adventure, rooms: readonly Room[],
     }
     if (room.site && !markers.has(room.site)) errors.push(`Nieznany znacznik celu: ${room.site}`)
     if (room.chapter && !chapterIds.has(room.chapter)) errors.push(`Nieznany rozdział wyprawy: ${room.chapter}`)
+    if (room.floodedAt !== undefined && (!definition.pressure?.tiers.some(tier => tier.at === room.floodedAt)
+        || room.links.length !== 1 || room.chapter || room.site || room.npc?.quest || room.kind === 'boss')) {
+      errors.push(`Woda może zamknąć tylko opcjonalne przejście końcowe: ${room.id}`)
+    }
+    const goal = room.objective
+    if (goal?.failurePressure !== undefined && (!definition.pressure || !positive(goal.failurePressure))
+        || goal?.finale && (!goal.finale.success || !goal.finale.failure
+          || (goal.finale.startBlock !== undefined && !positive(goal.finale.startBlock))
+          || (goal.finale.enemy && !adventure.enemies.some(enemy => enemy.id === goal.finale?.enemy)))) {
+      errors.push(`Nieprawidłowa konsekwencja celu walki: ${room.id}`)
+    }
   }
 
   const blocked = new Set([boss.id])
@@ -129,9 +161,11 @@ export function validateExpedition(adventure: Adventure, rooms: readonly Room[],
     const site = quest.goal.site
     const goals = rooms.filter(room => room.site === site)
     const costs = discoveryCosts(rooms, entry, sources[0], blocked)
-    const cost = goals.length === 1 ? costs.get(goals[0].id) : undefined
+    const cost = goals.length !== 1 ? undefined : quest.clock === 'moves'
+      ? (routesFrom(rooms, sources[0].id, blocked).get(goals[0].id)?.length ?? Infinity) - 1
+      : costs.get(goals[0].id)
     if (cost === undefined) errors.push(`Nieosiągalny cel misji przed finałem: ${quest.id}`)
-    else if (quest.limit !== undefined && cost > quest.limit) errors.push(`Za krótki termin misji: ${quest.id} (potrzeba ${cost} odkryć)`)
+    else if (quest.limit !== undefined && cost > quest.limit) errors.push(`Za krótki termin misji: ${quest.id} (potrzeba ${cost} ${quest.clock === 'moves' ? 'ruchów' : 'odkryć'})`)
   }
   return errors
 }

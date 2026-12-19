@@ -198,7 +198,7 @@ function startFight(game: Game, view: GameView): Fight {
     .map(modifier => modifier.id)
   const foes = game.combat!.foes
   return { won: false, boss, turns: game.combat!.turn, hpLost: 0, hpHealed: 0, modifiers,
-    deckSize: game.deck.length, threat: game.visited.length - 1, enemies: foes.map(foe => foe.enemy.id),
+    deckSize: game.deck.length, threat: view.threat, enemies: foes.map(foe => foe.enemy.id),
     levels: foes.map(foe => enemyLevel(foe.enemy)), equipment: view.equipment.map(item => item.id) }
 }
 

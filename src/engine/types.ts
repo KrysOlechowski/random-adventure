@@ -132,7 +132,11 @@ export interface Quest {
   description: string
   goal: QuestGoal
   limit?: number
+  clock?: 'moves'
   gold: number
+  relief?: number
+  finale?: { startBlock?: number; epilogue: string }
+  missed?: string
 }
 
 export interface Npc {
@@ -165,6 +169,10 @@ export interface EventChoice {
   modifier?: string
   energy?: number
   card?: string
+  use?: { effect: 'breakBlock' | 'block' | 'cleanse' | 'heal' | 'interrupt' | 'stun'; minimum?: number }
+  pressure?: number
+  outcome?: string
+  risk?: { chance: number; hp: number; gold?: number; text: string }
   finale?: { bossHp?: number; startBlock?: number; epilogue: string }
 }
 
@@ -179,7 +187,8 @@ export interface Expedition {
   quests: Quest[]
   gate?: { requires: string[]; weakenedBy?: { quest: string; hp: number } }
   modifiers?: WorldModifier[]
-  merchant?: { afterWins: number[]; extraChance?: number; stock: MerchantOffer[] }
+  merchant?: { afterWins: number[]; extraChance?: number; stock: MerchantOffer[]; selection?: number }
+  pressure?: { name: string; discovery: number; reason: string; tiers: { at: number; detail: string; restPenalty?: number }[] }
   story?: {
     intro: string
     briefing: string
@@ -191,11 +200,19 @@ export interface Expedition {
 export interface WorldState {
   quests: Partial<Record<string, { started: number; status: 'active' | 'complete' | 'expired'; completedAs?: Quest }>>
   modifiers: { id: string; until: number }[]
-  merchant: { roomId: string; bought: string[] } | null
+  merchant: MerchantVisit | null
   storyChoices?: Partial<Record<string, string>>
+  shops?: Record<string, MerchantVisit>
+  moves?: number
+  pressure?: number
+  fieldRng?: number
+  committedCard?: number
 }
 
-export type BattleObjective = { name: string; turns: number; gold: number; success: string; failure: string } & (
+export interface MerchantVisit { roomId: string; bought: string[]; stock?: string[] }
+
+export type BattleObjective = { name: string; turns: number; gold: number; success: string; failure: string
+  failurePressure?: number; finale?: { enemy?: string; startBlock?: number; success: string; failure: string } } & (
   | { kind: 'protect'; subject: 'npc' | 'object'; hp: number }
   | { kind: 'defeat'; enemy: string }
   | { kind: 'prevent'; enemy: string; special: string }
@@ -220,6 +237,8 @@ export interface RoomContent {
   trap?: Trap
   event?: EventChoice[]
   site?: string
+  preview?: string
+  floodedAt?: number
 }
 
 export interface Room extends RoomContent {
@@ -228,6 +247,8 @@ export interface Room extends RoomContent {
   y: number
   links: string[]
   chapter?: string
+  bypass?: true
+  shortcut?: string
 }
 
 export type RoomRange = readonly [min: number, max: number]
@@ -239,6 +260,11 @@ export interface Generation {
   counts: Record<'battle' | 'rest', RoomRange> & Partial<Record<BudgetKind, RoomRange>>
   required: BudgetKind[]
   templates: Record<'entrance' | 'boss' | 'battle' | 'rest' | 'empty', RoomContent[]> & Partial<Record<BudgetKind, RoomContent[]>>
+  route?: {
+    spine: RoomContent[][]
+    branches: { from: number; to?: number; side: -1 | 1; rooms: RoomContent[][] }[]
+    shortcuts?: { from: number; side: -1 | 1 }[]
+  }
 }
 
 export interface ThreatRules {
@@ -359,5 +385,5 @@ export type Action =
   | { type: 'acceptQuest' }
   | { type: 'npcHeal' }
   | { type: 'trap'; choice: TrapChoice }
-  | { type: 'event'; choice: string }
+  | { type: 'event'; choice: string; card?: number }
   | { type: 'visitShop'; offer: string; remove?: number }

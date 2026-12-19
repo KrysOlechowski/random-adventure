@@ -16,6 +16,21 @@ export function assertGeneration(config: Generation) {
   range(config.size, 'size')
   range(config.mainPath, 'mainPath')
   for (const kind of budgetKinds) range(config.counts[kind] ?? [0, 0], kind)
+  if (config.route) {
+    const { spine, branches, shortcuts = [] } = config.route
+    const poolOf = (pool: readonly { kind: RoomKind }[], kind: RoomKind) =>
+      pool.length > 0 && pool.every(room => room.kind === kind)
+    if (spine.length !== config.required.length + 2
+        || !spine.every((pool, index) => poolOf(pool, index === 0 ? 'entrance' : index === spine.length - 1 ? 'boss' : config.required[index - 1]))
+        || branches.some(({ from, to, side, rooms }) => !Number.isSafeInteger(from) || from < 0 || from >= spine.length - 1
+          || ![-1, 1].includes(side) || !rooms.length || rooms.some(pool => !pool.length || !budgetKinds.some(kind => kind === pool[0].kind) || !poolOf(pool, pool[0].kind))
+          || (to !== undefined && (!Number.isSafeInteger(to) || to <= from || to >= spine.length - 1 || rooms.length !== to - from + 1)))
+        || shortcuts.some(({ from, side }, index) => !Number.isSafeInteger(from) || from < 0 || from + 3 >= spine.length - 1
+          || ![-1, 1].includes(side) || (index > 0 && from < shortcuts[index - 1].from + 3))) {
+      throw new Error('Nieprawidłowa trasa lub odnoga wyprawy.')
+    }
+    return
+  }
   if (config.size[0] < 18 || config.size[1] > 22 || config.mainPath[0] < 2 || config.mainPath[1] > config.size[0]) {
     throw new Error('Rozmiar musi mieścić się w 18–22 komnatach, a trasa główna w najmniejszej mapie.')
   }
@@ -136,7 +151,9 @@ export function validateLayout(adventure: Adventure, rooms: readonly Room[]): st
   }
   if (parents.size !== rooms.length) errors.push('Mapa zawiera odizolowane komnaty.')
   if (!parents.has(boss.id) || boss.links.length !== 1) errors.push('Finał wymaga osiągalnej komnaty końcowej.')
-  if (rooms.reduce((count, room) => count + room.links.length, 0) !== 2 * (rooms.length - 1)) {
+  const design = adventure.generation?.route
+  const loops = (design?.branches.filter(branch => branch.to !== undefined).length ?? 0) + (design?.shortcuts?.length ?? 0)
+  if (rooms.reduce((count, room) => count + room.links.length, 0) !== 2 * (rooms.length - 1 + loops)) {
     errors.push('Mapa wymaga rozgałęzień bez pętli.')
   }
 
@@ -155,7 +172,8 @@ export function validateLayout(adventure: Adventure, rooms: readonly Room[]): st
   if (!inside(budget.traps, config.counts.trap ?? [0, 0])) errors.push('Liczba pułapek poza budżetem.')
   if (!inside(budget.events, config.counts.event ?? [0, 0])) errors.push('Liczba wydarzeń poza budżetem.')
   if (!inside(route.length, config.mainPath)) errors.push('Długość drogi do finału poza budżetem.')
-  const placed = route.filter(room => budgetKinds.some(kind => room.kind === kind)).map(room => room.kind)
+  const placed = (config.route ? rooms.slice(0, config.route.spine.length) : route)
+    .filter(room => budgetKinds.some(kind => room.kind === kind)).map(room => room.kind)
   if (placed.join(',') !== config.required.join(',')) errors.push('Brak wymaganych komnat na drodze do finału.')
   return errors
 }

@@ -34,6 +34,13 @@ export function observeStory(adventure: Adventure, game: Game) {
   const boss = game.rooms.find(room => room.kind === 'boss')!
   const origin = next?.roomId ?? boss.id
   const trail = routesFrom(game.rooms, game.roomId).get(origin)?.[1]?.id
+  const consequences = game.phase === 'victory' ? [
+    ...(adventure.expedition?.quests ?? []).map(quest => game.world?.quests[quest.id]?.status === 'complete' ? quest.finale?.epilogue : quest.missed),
+    ...game.rooms.flatMap(room => {
+      const effect = room.objective?.finale
+      return effect ? [game.objectives?.[room.id] === 'success' ? effect.success : effect.failure] : []
+    }),
+  ] : []
   return {
     intro: story.intro, briefing: story.briefing,
     next: next && { id: next.id, title: next.title, objective: next.objective,
@@ -43,6 +50,6 @@ export function observeStory(adventure: Adventure, game: Game) {
       ({ id, title, recap, roomId, choice: choice && { label: choice.label } })),
     total: chapters.length,
     ending: game.phase === 'victory'
-      ? [story.epilogue, ...chapters.map(chapter => chapter.choice?.finale?.epilogue)].filter(Boolean).join(' ') : undefined,
+      ? [story.epilogue, ...chapters.map(chapter => chapter.choice?.finale?.epilogue), ...consequences].filter(Boolean).join(' ') : undefined,
   }
 }

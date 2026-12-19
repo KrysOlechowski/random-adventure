@@ -14,8 +14,9 @@ describe('rozdziały wyprawy', () => {
       const rooms = buildLayout(pumps, seed)
       const boss = rooms.find(room => room.kind === 'boss')!
       const route = routesFrom(rooms, 'entry').get(boss.id)!
-      expect(route.length).toBeGreaterThanOrEqual(12)
-      expect(route.length).toBeLessThanOrEqual(14)
+      expect(route).toHaveLength(27)
+      expect(rooms).toHaveLength(47)
+      expect(rooms.filter(room => room.shortcut)).toHaveLength(2)
       expect(route.flatMap(room => room.chapter ? [room.chapter] : [])).toEqual(story.chapters.map(chapter => chapter.id))
     }
   })
@@ -29,10 +30,10 @@ describe('rozdziały wyprawy', () => {
     expect(observe(pumps, nearBoss).map.find(room => room.id === boss.id)).toMatchObject({ finale: true, reachable: false })
     expect(act(pumps, nearBoss, { type: 'move', room: boss.id })).toBe(nearBoss)
 
-    const remaining = { ...game, roomId: decision.id, resolved: [...game.resolved,
+    const remaining = { ...game, gold: 30, roomId: decision.id, resolved: [...game.resolved,
       ...game.rooms.filter(room => room.chapter && room.id !== decision.id).map(room => room.id)] }
     const baseHp = pumps.enemies.find(enemy => enemy.id === boss.enemy)!.hp
-    for (const choice of decision.event!) {
+    for (const choice of decision.event!.filter(choice => !choice.use)) {
       const selected = act(pumps, remaining, { type: 'event', choice: choice.id })
       expect(act(pumps, selected, { type: 'event', choice: choice.id })).toBe(selected)
       expect(observe(pumps, selected).story?.completed).toHaveLength(story.chapters.length)

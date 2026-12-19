@@ -12,7 +12,7 @@ Choose a starter deck, follow rumors into uncharted rooms, and make room for the
 
 ## When the Pumps Stopped · Gdy stanęły pompy
 
-Descend into a flooded district's pumping station. Across four chapters, trace the order that shut the district's gates, then choose where to send the water. Your decision changes the fight with the Flow Regulator and the epilogue.
+Descend into a flooded district's pumping station. Six chapters and several routes take you from the night shift's first report to the Flow Regulator. Rescue jobs count moves, and your choices about the water, the crew and your equipment change the finale.
 
 ## Play locally
 

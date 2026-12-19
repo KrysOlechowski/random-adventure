@@ -23,10 +23,10 @@ function Objective({ adventure, view }: { adventure: Adventure; view: GameView }
   </div>
 }
 
-function Overlay({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
+function Overlay({ title, children, close, shop = false }: { title: string; children: ReactNode; close: () => void; shop?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { ref.current?.showModal() }, [])
-  return <dialog className={styles.dialog} ref={ref} aria-labelledby="modal-title"
+  return <dialog className={`${styles.dialog} ${shop ? styles.shopDialog : ''}`} ref={ref} aria-labelledby="modal-title"
     onCancel={close} onClick={event => { if (event.target === event.currentTarget) close() }}>
     <div className={styles.dialogInner}>
       <div className={styles.dialogHeading}><h2 id="modal-title">{title}</h2><button className={styles.iconButton} aria-label="Zamknij" onClick={close}><X size={20} /></button></div>
@@ -200,6 +200,18 @@ export default function App() {
             Zagrożenie <span aria-hidden="true">· {view.threat}</span>
           </Hint></h3>
         </section>}
+        {view.pressure && <section className={styles.quest}>
+          <h3>{view.pressure.name} · {view.pressure.value}</h3>
+          <p>+{view.pressure.discovery} przy odkryciu komnaty. {view.pressure.reason}</p>
+          {view.pressure.current && <p>{view.pressure.current.detail}</p>}
+          {view.pressure.next && <p>Próg {view.pressure.next.at} · {view.pressure.next.detail}</p>}
+        </section>}
+        {expedition?.fieldCard && <div className={styles.roomLog}>{expedition.fieldCard} odpoczywa przez następną walkę.</div>}
+        {view.phase === 'map' && view.map.some(tile => tile.adjacent && !tile.kind && tile.preview && !tile.finale) &&
+          <section className={styles.quest}><h3>Sąsiednie przejścia</h3>
+            {view.map.filter(tile => tile.adjacent && !tile.kind && tile.preview && !tile.finale).map(tile =>
+              <p key={tile.id}><strong>{tile.name}</strong> · {tile.shortcut && 'Skrót przez drabinę · '}{tile.locked ?? tile.preview!.detail}</p>)}
+          </section>}
         {expedition && <WorldEffects expedition={expedition} />}
         <section className={styles.quest}><h3>Misje</h3><Objective adventure={adventure} view={view} />
           {expedition && <QuestList expedition={expedition} />}
@@ -262,9 +274,9 @@ export default function App() {
       </div>
     </Overlay>}
     {modal === 'encounter' && expedition && <Overlay title={expedition.npc?.name ?? view.room.name} close={() => setModal(null)}>
-      <InteractionOptions expedition={expedition} room={view.room} fullHealth={view.hp === view.maxHp} send={send} close={() => setModal(null)} />
+      <InteractionOptions expedition={expedition} room={view.room} fullHealth={view.hp === view.maxHp} send={send} result={view.log.at(-1)} close={() => setModal(null)} />
     </Overlay>}
-    {modal === 'shop' && <Overlay title="Handlarz" close={() => setModal(null)}>
+    {modal === 'shop' && <Overlay shop title="Handlarz" close={() => setModal(null)}>
       <Shop adventure={adventure} view={view} send={send} close={() => setModal(null)} />
     </Overlay>}
     {modal === 'help' && <Overlay title="Ściągawka" close={() => setModal(null)}>

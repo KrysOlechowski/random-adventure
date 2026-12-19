@@ -77,6 +77,11 @@ export function tuneAdventure(base: Adventure, tuning: Tuning): Adventure {
   if (!config) return { ...tuned, generation: undefined, rooms: base.rooms.map(room => ({
     ...content(room), ...(room.variants && { variants: room.variants.map(content) }),
   })) }
+  if (config.route) return { ...tuned, rooms: undefined, generation: { ...config, route: {
+    ...config.route,
+    spine: config.route.spine.map(pool => pool.map(content)),
+    branches: config.route.branches.map(branch => ({ ...branch, rooms: branch.rooms.map(pool => pool.map(content)) })),
+  } } }
   const counts = { ...config.counts }
   if (counts.event && tuning.events) {
     const [min, max] = counts.event

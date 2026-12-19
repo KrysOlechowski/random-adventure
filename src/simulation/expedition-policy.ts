@@ -196,14 +196,19 @@ export function makeExpeditionPolicy(onDecision?: (decision: ExpeditionDecision)
         const travel = -1.05 * (path.length - 1)
         const first = tiles.get(path[0])!
         const story = first.storyHint ? 10 : 0
-        const quest = first.requiredHint ? 10 : first.questHint ? questUrgency : seekBattle ? requiredWins ? 2 : .6 : 0
+        const quest = first.requiredHint ? 10 : first.questHint ? questUrgency + (view.pressure ? 13 : 0) : seekBattle ? requiredWins ? 2 : .6 : 0
         if (tile.finale || finales.has(tile.id)) {
           if (!world?.gate && !view.story?.next) add(move, { finale: 10, readiness: hp / maxHp * 2 + base.total * .13,
             risk: -exposure(Math.max(5, 11 * Math.max(.72, 1.34 - base.total / 46) - startBlock * .3)), travel }, destination)
           continue
         }
         if (!tile.kind) {
-          add(move, { discovery: .8 + prep, danger: -combatRisk * .29 - exposure(combatRisk),
+          const knownBattle = tile.preview?.kind === 'battle'
+          const detour = first.preview?.bypass && !first.kind ? (knownBattle ? 4 : 7) + prep : 0
+          const knownValue = tile.preview?.kind === 'rest' ? health(8) * .55 : tile.preview?.kind === 'chest' ? 3.2
+            : tile.preview?.kind === 'npc' ? 2 : 0
+          add(move, { discovery: .8 + prep + knownValue, detour,
+            danger: tile.preview && !knownBattle ? 0 : -combatRisk * (knownBattle ? .52 : .29) - exposure(combatRisk),
             threat: -threat * .20, story, quest, travel }, destination)
         } else if (!tile.resolved && aid.has(tile.id) && missing > 0) {
           const healing = health(aid.get(tile.id)!)
@@ -225,6 +230,7 @@ export function makeExpeditionPolicy(onDecision?: (decision: ExpeditionDecision)
       if (world?.npc?.quest && !world.npc.status) add({ type: 'acceptQuest' }, { quest: 21 })
       const trap = world?.trap ?? []
       const failureHp = trap.find(option => option.id === 'risk')?.hp ?? 0
+      const trapLeadsToQuest = !!view.pressure && view.map.some(tile => tile.adjacent && tile.questHint && tile.locked)
       for (const option of trap) {
         if (!option.allowed) continue
         const uncertain = option.id === 'part-0' || option.id === 'part-1'
@@ -232,7 +238,7 @@ export function makeExpeditionPolicy(onDecision?: (decision: ExpeditionDecision)
         // does not expose the solution, so weigh both possible outcomes equally.
         const change = uncertain ? failureHp : option.hp
         const closingRisk = exposure(combatRisk) - exposure(combatRisk, hp + change)
-        add({ type: 'trap', choice: option.id }, { progress: 5.5, health: health(change) * (uncertain ? .5 : 1),
+        add({ type: 'trap', choice: option.id }, { progress: trapLeadsToQuest ? 18 : 5.5, health: health(change) * (uncertain ? .5 : 1),
           risk: closingRisk * (uncertain ? .60 : 1), gold: gold(option.gold) })
       }
       for (const option of world?.event ?? []) {
@@ -240,18 +246,30 @@ export function makeExpeditionPolicy(onDecision?: (decision: ExpeditionDecision)
         const duration = Math.min(4, option.effect?.discoveries ?? 0) * .29
         const alreadyActive = world?.modifiers.find(effect => effect.id === option.effect?.id)?.remaining ?? 0
         const addedDuration = Math.max(0, duration - Math.min(4, alreadyActive) * .29)
+        const success = (option.risk?.chance ?? 100) / 100
+        const cardKey = option.uses.slice().sort((a, b) => {
+          const loss = (key: number) => Object.values(assess({ deck: without(deck, view.copies.findIndex(copy => copy.key === key)) }))
+            .reduce((sum, value) => sum + value, 0)
+          return loss(b.key) - loss(a.key)
+        })[0]?.key
         const consequence = {
           health: health(option.hp), gold: gold(option.gold),
           energy: option.energy * 13,
           card: option.card ? Object.values(assess({ deck: [...deck, option.card] })).reduce((sum, part) => sum + part, 0) : 0,
           modifier: addedDuration * ((option.effect?.startBlock ?? 0) * .63 - (option.effect?.enemyAttack ?? 0) * 2.8),
           finale: (option.finale?.bossHp ?? 0) * .60 + (option.finale?.startBlock ?? 0) * .55,
+          pressure: -(option.pressure ?? 0) * (view.pressure?.current ? .45 : .25),
+          readiness: cardKey === undefined ? 0 : -1.5,
+          risk: option.risk ? (1 - success) * (health(-option.risk.hp) + gold(-(option.risk.gold ?? 0))) : 0,
         }
+        consequence.gold *= success
+        consequence.health *= success
+        consequence.card *= success
         // Keep declined options in the diagnostic output without preferring a
         // net-loss optional event just because every route has some risk.
         const useful = Object.values(consequence).reduce((sum, part) => sum + part, 0) > 0
         const forced = !!room.chapter
-        const result = add({ type: 'event', choice: option.id }, { ...consequence, progress: forced ? 8 : 0,
+        const result = add({ type: 'event', choice: option.id, ...(cardKey !== undefined && { card: cardKey }) }, { ...consequence, progress: forced ? 8 : 0,
           opportunity: useful ? departure : 0 })
         result.declined = !useful && !forced
       }

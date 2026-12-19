@@ -1,11 +1,11 @@
 import { buildLayout } from '../generator/layout.ts'
 import { announcedIntent, cardForInstance, controlChance, endCombatTurn, focus, focusCost, hasUses, noDraw, playCard, resolveCard, sacrificeCard, startCombat, supportedAlly, weakThreat, type CombatEvent } from './combat.ts'
 import { cardSteps, attackValue, enemyLevel, hasStep, scaleIntentAttack } from './effects.ts'
-import { afterPurchase, battleModifiers, interact, moveBlock, observeExpedition, onDiscovery, openMerchant, questTrails, updateQuests } from './expedition.ts'
+import { afterPurchase, battleModifiers, interact, moveBlock, observeExpedition, onMove, openMerchant, questTrails, updateQuests } from './expedition.ts'
 import { note } from './log.ts'
 import { shuffle } from './random.ts'
 import { acceptsDeck, battleRemovalPrice, cardChoices, deckWithReward, deckWithoutCard, equipmentStats, removableCards } from './rewards.ts'
-import { threatAt } from './threat.ts'
+import { availableRest, changePressure, pressureView, threatAt } from './threat.ts'
 import { observeStory } from './story.ts'
 import { afterBattleReward, changeDeck, newDeckState, ownedCards, upgradeOptions } from './upgrades.ts'
 import type { Action, Adventure, Game, Room, Seeds } from './types.ts'
@@ -25,10 +25,11 @@ export function createGame(adventure: Adventure, seeds: Seeds): Game {
 function enter(adventure: Adventure, game: Game, room: Room): Game {
   const known = game.visited.includes(room.id)
   const moved = { ...game, roomId: room.id, visited: known ? game.visited : [...game.visited, room.id] }
-  if (moved.world?.merchant) moved.world = { ...moved.world, merchant: null }
-  const arrived = known ? moved : onDiscovery(adventure, moved)
+  if (moved.world && (moved.world.merchant || moved.world.shops)) moved.world = { ...moved.world, merchant: moved.world.shops?.[room.id] ?? null }
+  const arrived = onMove(adventure, moved, !known)
   if ((!room.enemy && !room.enemies?.length) || game.resolved.includes(room.id)) return arrived
-  const started = startCombat(adventure, arrived, room, battleModifiers(adventure, game, room))
+  const modifiers = battleModifiers(adventure, room.kind === 'boss' && adventure.expedition?.pressure ? arrived : game, room)
+  const started = startCombat(adventure, arrived, room, modifiers)
   const { foes } = started.combat
   return note({ ...arrived, phase: 'combat', ...started }, foes.length === 1 ? foes[0].enemy.name : room.name)
 }
@@ -38,17 +39,24 @@ function settle(adventure: Adventure, game: Game, room: Room, result: ReturnType
   const wonFight = result.hp > 0 && result.combat.foes.every(foe => !foe.hp)
   const resolvedObjective = objective && objective.status !== 'active' ? objective.status : undefined
   const gold = result.combat.gold + (resolvedObjective === 'success' ? objective!.goal.gold : 0)
-  const changed: Game = { ...game, hp: result.hp, combat: result.combat, rng: result.rng,
+  let changed: Game = { ...game, hp: result.hp, combat: result.combat, rng: result.rng,
     ...((wonFight || result.hp === 0) && resolvedObjective && { objectives: { ...game.objectives, [room.id]: resolvedObjective } }),
   }
   const outcome = resolvedObjective && game.combat?.objective?.status === 'active'
     ? (resolvedObjective === 'success' ? objective!.goal.success : objective!.goal.failure) : undefined
+  if (outcome && resolvedObjective === 'failure') {
+    changed = changePressure(adventure, changed, objective?.goal.failurePressure ?? 0, outcome)
+  }
   if (result.hp === 0) return note({ ...changed, phase: 'defeat', combat: null }, [result.message, outcome].filter(Boolean).join(' · '))
   if (!wonFight) return note(changed, [result.message, outcome].filter(Boolean).join(' · '))
 
   const won: Game = {
     ...changed, combat: null, phase: room.kind === 'boss' ? 'victory' : 'map',
     resolved: [...game.resolved, room.id], gold: game.gold + gold, wins: game.wins + 1,
+  }
+  if (won.world?.committedCard !== undefined) {
+    const { committedCard: _, ...world } = won.world
+    won.world = world
   }
   if (won.phase === 'map' && adventure.rules.deck) {
     const { items, seed } = shuffle([...new Set(adventure.rules.deck.rewards)], result.rng)
@@ -79,8 +87,9 @@ export function act(adventure: Adventure, game: Game, action: Action, report?: (
       return moveBlock(adventure, game, room, target) ? game : enter(adventure, game, target)
     }
     case 'rest': {
-      if (game.phase !== 'map' || !room.heal || game.resolved.includes(room.id) || game.hp === game.maxHp) return game
-      const hp = Math.min(game.maxHp, game.hp + room.heal)
+      const heal = availableRest(adventure, game, room)
+      if (game.phase !== 'map' || !heal || game.resolved.includes(room.id) || game.hp === game.maxHp) return game
+      const hp = Math.min(game.maxHp, game.hp + heal)
       return note({ ...game, hp, resolved: [...game.resolved, room.id] }, `Odpoczynek · +${hp - game.hp} PŻ`)
     }
     case 'target': {
@@ -194,8 +203,10 @@ export function observe(adventure: Adventure, game: Game, previews = true) {
     return {
       id: room.id, x: room.x, y: room.y,
       links: seen.has(room.id) ? room.links : room.links.filter(link => seen.has(link)),
-      name: seen.has(room.id) ? room.name : 'Nieodkryta komnata',
+      name: seen.has(room.id) || room.preview ? room.name : 'Nieodkryta komnata',
       kind: seen.has(room.id) ? room.kind : null,
+      preview: room.preview ? { kind: room.kind, detail: room.preview, bypass: !!room.bypass } : undefined,
+      shortcut: here.shortcut === room.id,
       current: room.id === game.roomId, adjacent, locked, finaleLock: !!locked && room.kind === 'boss',
       finale: room.kind === 'boss' && (adjacent || seen.has(room.id)),
       hint: hints.has(room.id) || story?.trail === room.id && room.kind !== 'boss',
@@ -237,16 +248,17 @@ export function observe(adventure: Adventure, game: Game, previews = true) {
     deckLimit: adventure.rules.deck ? adventure.rules.deck.max : 5,
     battleRules: { energy: game.baseEnergy ?? adventure.rules.energy, draw: adventure.rules.draw,
       openingDraw: adventure.rules.openingDraw ?? adventure.rules.draw },
-    threatRules: adventure.rules.threat,
+    threatRules: adventure.rules.threat, pressure: pressureView(adventure, game),
     intro: story?.intro ?? adventure.intro,
-    explored: game.visited.length, total: game.rooms.length, objective: objectiveView, threat: game.visited.length - 1, story,
+    explored: game.visited.length, total: game.rooms.length, objective: objectiveView, threat: game.world?.pressure ?? game.visited.length - 1, story,
     finale: finale && {
       id: finale.id, name: finale.name,
-      enemies: (finale.enemies ?? (finale.enemy ? [finale.enemy] : [])).map(id => adventure.enemies.find(enemy => enemy.id === id)!.name),
+      enemies: [...(finale.enemies ?? (finale.enemy ? [finale.enemy] : [])),
+        ...[battleModifiers(adventure, game, finale).helper].filter(Boolean)].map(id => adventure.enemies.find(enemy => enemy.id === id)!.name),
       description: adventure.expedition?.story?.briefing ?? finale.description,
     },
     threatBonus: threatAt(adventure, game.visited.length - 1), map, log: game.log, equipment, stats, reward, expedition: observeExpedition(adventure, game, here),
-    room: { id: here.id, kind: here.kind, name: here.name, description: here.description, heal: here.heal,
+    room: { id: here.id, kind: here.kind, name: here.name, description: here.description, heal: availableRest(adventure, game, here), preview: here.preview,
       chapter: here.chapter, resolved: game.resolved.includes(here.id),
       canOpenChest: here.kind === 'chest' && !!here.loot && !game.resolved.includes(here.id) },
     combat: combat && {

@@ -168,8 +168,10 @@ export function applyOverrides(base: Adventure, overrides: Overrides): Adventure
   const ordinaryAttack = overrides.enemyAttack ?? 1
   const bossHp = overrides.bossHp ?? 1
   const bossAttack = overrides.bossAttack ?? 1
-  const mapRooms = tuned.generation ? Object.values(tuned.generation.templates).flatMap(rooms => rooms ?? []) :
-    tuned.rooms.flatMap(room => [room, ...(room.variants ?? []).map(variant => ({ ...room, ...variant }))])
+  const design = tuned.generation?.route
+  const mapRooms = design ? [...design.spine.flat(), ...design.branches.flatMap(branch => branch.rooms.flat())]
+    : tuned.generation ? Object.values(tuned.generation.templates).flatMap(rooms => rooms ?? [])
+      : tuned.rooms.flatMap(room => [room, ...(room.variants ?? []).map(variant => ({ ...room, ...variant }))])
   const bossIds = new Set(mapRooms.filter(room => room.kind === 'boss').flatMap(enemyIds))
   const ordinaryIds = new Set([...mapRooms, ...(expedition?.story?.chapters.map(chapter => chapter.room) ?? [])]
     .filter(room => room.kind !== 'boss').flatMap(enemyIds))

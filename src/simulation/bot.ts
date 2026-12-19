@@ -232,7 +232,8 @@ function makeLegacyExpedition(strategy: Strategy, roll: () => number, pick: <T>(
       if (rest) choices.push({ type: 'rest' })
       if (healNpc) choices.push({ type: 'npcHeal' })
       for (const option of trap ?? []) choices.push({ type: 'trap', choice: option.id })
-      for (const option of event ?? []) choices.push({ type: 'event', choice: option.id })
+      for (const option of event ?? []) choices.push({ type: 'event', choice: option.id,
+        ...(option.requiresCard && { card: option.uses[0].key }) })
       const offer = pick(shop)
       if (offer) {
         const trade = shopAction(offer)
@@ -252,11 +253,15 @@ function makeLegacyExpedition(strategy: Strategy, roll: () => number, pick: <T>(
     const option = ordered(event ?? [], option => {
       const effect = option.effect
       const hp = Math.min(missing, option.hp)
-      return hp * power.heal + option.gold * .37 + (effect?.startBlock ?? 0) * .76 - (effect?.enemyAttack ?? 0) * 3.3
-        + option.energy * 13 + (option.card ? cardValue(option.card, power) * .35 : 0)
+      const success = (option.risk?.chance ?? 100) / 100
+      return success * (hp * power.heal + option.gold * .37 + (option.card ? cardValue(option.card, power) * .35 : 0))
+        - (1 - success) * ((option.risk?.hp ?? 0) * power.heal + (option.risk?.gold ?? 0) * .37)
+        - (option.requiresCard ? 1 : 0) - (option.pressure ?? 0) * .4 + (effect?.startBlock ?? 0) * .76 - (effect?.enemyAttack ?? 0) * 3.3
+        + option.energy * 13
         + (option.finale?.bossHp ?? 0) * power.attack * .55 + (option.finale?.startBlock ?? 0) * power.defense * .45
     })[0]
-    if (option && (option.score >= 0 || view.story?.next?.roomId === location.id)) return { type: 'event', choice: option.item.id }
+    if (option && (option.score >= 0 || view.story?.next?.roomId === location.id)) return { type: 'event', choice: option.item.id,
+      ...(option.item.requiresCard && { card: option.item.uses[0].key }) }
     const healing = shop.find(offer => offer.kind === 'heal' && missing >= power.shop)
     if (healing) return shopAction(healing)
     const offer = shop.find(offer => offer.kind === 'item') ?? shop.find(offer => offer.kind === 'card')
@@ -264,6 +269,11 @@ function makeLegacyExpedition(strategy: Strategy, roll: () => number, pick: <T>(
     if (offer) {
       const offerAction = shopAction(offer)
       if (offerAction) return offerAction
+    }
+
+    if (view.pressure && (strategy === 'explore' || strategy === 'cautious' && view.hp / view.maxHp > power.life)) {
+      const trail = moves.find(tile => tile.questHint)
+      if (trail) return { type: 'move', room: trail.id }
     }
 
     const chapter = view.story?.next

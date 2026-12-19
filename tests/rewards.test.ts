@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { rewardAdventure as adventure } from './fixtures/adventure'
-import pumpDefinition from '../adventures/sluice-below.json'
+import pumpDefinition from '../adventures/legacy/sluice-below-v6.json'
 import { act, createGame, observe } from '../src/engine/game'
 import { layoutBudget } from '../src/validation/layout'
 import { buildLayout } from '../src/generator/layout'

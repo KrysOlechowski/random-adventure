@@ -24,6 +24,51 @@ function proceduralLayout(config: Generation, seed: number, expedition?: Expedit
     return min + Math.floor(roll() * (max - min + 1))
   }
 
+  if (config.route) {
+    const rooms: Room[] = []
+    const append = (pool: RoomContent[], x: number, y: number, parent?: Room) => {
+      const room: Room = { ...pick(pool), x, y, id: rooms.length ? `room-${rooms.length + 1}` : 'entry', links: [] }
+      if (parent) {
+        parent.links.push(room.id)
+        room.links.push(parent.id)
+      }
+      rooms.push(room)
+      return room
+    }
+    const { spine, branches, shortcuts = [] } = config.route
+    const mirror = roll() < .5 ? 1 : -1
+    const main = spine.map((pool, index) => {
+      const chapter = expedition?.story?.chapters.find(chapter => chapter.slot === index - 1)
+      const bend = shortcuts.find(({ from }) => index === from + 1 || index === from + 2)
+      const passed = shortcuts.filter(({ from }) => index >= from + 3).length
+      const room = append(chapter ? [chapter.room] : pool, bend ? bend.side * mirror : 0,
+        2 * passed - index + (bend ? 1 : 0), rooms.at(-1))
+      if (chapter) room.chapter = chapter.id
+      return room
+    })
+    for (const { from, to, side, rooms: branch } of branches) {
+      let previous = main[from]
+      for (const [index, pool] of branch.entries()) {
+        previous = append(pool, main[from].x + mirror * side * (to === undefined ? index + 1 : 1),
+          main[from].y - (to === undefined ? 0 : index), previous)
+        if (to !== undefined) previous.bypass = true
+      }
+      if (to !== undefined) {
+        previous.links.push(main[to].id)
+        main[to].links.push(previous.id)
+      }
+    }
+    for (const { from } of shortcuts) {
+      const start = main[from]
+      const end = main[from + 3]
+      start.links.push(end.id)
+      end.links.push(start.id)
+      start.shortcut = end.id
+      end.shortcut = start.id
+    }
+    return rooms
+  }
+
   const size = integer(config.size)
   const spineLength = integer(config.mainPath)
   const points: Point[] = [{ x: 0, y: 0 }]

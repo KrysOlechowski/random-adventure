@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import definition from '../adventures/sluice-below.json'
+import definition from '../adventures/legacy/sluice-below-v6.json'
 import { act, createGame, observe } from '../src/engine/game'
 import { startCombat } from '../src/engine/combat'
 import { next } from '../src/engine/random'

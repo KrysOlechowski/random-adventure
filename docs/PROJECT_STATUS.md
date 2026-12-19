@@ -1,5 +1,34 @@
 # Status projektu
 
+## Etap 5E zakończony · wyprawa gotowa do playtestu
+
+„Gdy stanęły pompy” v7 ma sześć rozdziałów w pięciu fazach. Trasa ma dwa przelotowe obejścia, drabinę skracającą drogę, ryzykowne odnogi oraz trzy misje liczące ruchy, w tym powroty. Zalanie rośnie przy odkrywaniu podziemi i po niektórych porażkach celów walki. Otwieranie odpływów i wykonane zlecenia obniżają poziom. Progi ograniczają odpoczynek lub dostęp do skrytek. Wydarzenia pokazują koszt, znane szanse i wynik. Można wykorzystać efekty posiadanych kart kosztem wyłączenia wybranej kopii z następnej walki. Kolejni handlarze pamiętają stan wizyt i preferują towary rzadziej pokazywane. W oknie handlu da się porównać wyposażenie, odczytać właściwości kart i przejrzeć własną talię. Finał zachowuje przywołania, a decyzje i cele poboczne wpływają na otwarcie walki oraz losy postaci w epilogu. [Konfiguracja v7](../adventures/sluice-below.json) · [Archiwum v6](../adventures/legacy/sluice-below-v6.json)
+
+### Porównanie 5D i 5E
+
+Próba sparowana na mapach `835000–835031`, strategia `balanced`, poza walką polityka `competent`. Średnie eksploracji, walk, tur i zasobów dotyczą zwycięskich wypraw planera.
+
+| Miara | 5D | 5E |
+| --- | ---: | ---: |
+| Komnaty na mapie | 20–22 | 47 |
+| Najkrótsza trasa do finału | 12–14 | 27 |
+| Odwiedzone komnaty | 13,23 | 33,53 |
+| Walki | 5,00 | 12,25 |
+| Tury walk, łącznie | 19,13 | 42,84 |
+| Karty w talii na końcu | 10,84 | 11,22 |
+| Zakupy | 1,81 | 5,19 |
+| Odzyskane PŻ | 17,32 | 55,72 |
+| Zwycięstwa planera | 31/32 | 32/32 |
+| Zwycięstwa zachłannego | 29/32 | 30/32 |
+
+W 5E planer ukończył wszystkie trzy zlecenia w każdej z 32 wypraw. Na mapach `845000–845015` profile `cautious` i `explore` wygrały po 16/16, a `rush` 5/16. W tych profilach zwycięstwa obejmowały 27–36 odkrytych komnat. Profil eksplorujący użył poświęcenia 59 razy. Na mapach `846000–846015` przy wymuszonych taliach Mechanik, Goniec i Grodziowy wygrali odpowiednio 16/16, 15/16 i 16/16. Seria 160 wypraw 5E miała 17 obserwowanych zestawów przeciwników w głównym porównaniu i zero anomalii technicznych. Końcowe zalanie wyniosło od 2 do 21 w badanych profilach, zależnie od odwiedzin, wykonanych zleceń i otwierania odpływów.
+
+**Różnica botów w 5D.** Zachłanny bot tracił średnio 8,84 PŻ na walkę wobec 13,00 w 5C. Każda porażka obu botów w 5C i 5D nastąpiła w finale, przy identycznej definicji bossa. Na wspólnych seedach zamiana samych talii startowych zwiększyła wynik zachłannego w 5C z 12 do 18 zwycięstw i obniżyła go w 5D z 29 do 22. Startowa karta ogłuszenia i zmieniony przebieg przed finałem oba przyczyniły się do zmniejszenia różnicy.
+
+**Weryfikacja.** Przeszło 133 testów Vitest, 24 testy Playwright w Chromium, oba buildy, kontrolny scenariusz bota i 10 000 seedów walidacji mapy. Dwa testy historycznych raportów 3C pozostały pominięte. Przebieg 244 komend odtworzył się do zwycięstwa. Pełne przejście Playwright na seedach `845000/2377838745/2685914231` obejmowało ruch po mapie, zlecenia, karty eksploracyjne, handel, cele walki, wznowienie zapisu oraz epilog. Osobny test sprawdził podgląd talii i położenie okna sklepu względem wyposażenia.
+
+**Otwarte kwestie playtestu.** `prepare` na próbie 120 symulacji (35 treningowych, 35 holdout, 10 na rozmiar talii, jedna iteracja i 64 seedy walidacyjne) dał **FAIL** przy 73,33% wygranych kompetentnych strategii, liczbie zakupów powyżej przedziału 1–3,8 i rozpiętości 50 p.p. na stałych taliach 3–7 przy progu 25 p.p. Polityka `balanced` kończyła zwycięstwa z około 135 złota w zapasie i pomijała poświęcenie w głównej serii. Porównanie mierzy przebieg rozgrywki. Aktywny czas człowieka i odczuwalne tempo pozostają do pomiaru w przedziale docelowym 30–60 minut. [Arkusz playtestu](PLAYTEST.md)
+
 ## Etap 5D zakończony · taktyka i cele poboczne
 
 „Gdy stanęły pompy” v6 zachowuje talie po 10 kart i ekonomię 5C. Każda talia otrzymała kartę z ogłuszeniem, bo w pierwszej próbie bot ani razu nie zagrał jej z puli nagród. Brama nocnej zmiany wymaga osłony Igi, Hala przekaźnika daje nagrodę za szybkie pokonanie operatora, a Winda konserwacyjna pozwala przerwać uderzenie tłoka. W Korytarzu zaworów nadzorca osłania, wzmacnia i leczy załogę. Liczba użyć leczenia, regeneracji i przywołań jest ograniczona konfiguracją. [Zasady walki](GAME_RULES.md#współpraca-i-zakłócanie)

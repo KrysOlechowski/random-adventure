@@ -24,6 +24,15 @@ Wybór wydarzenia zapisuje się przy identyfikatorze rozdziału. Jego pole `fina
 
 Do odtworzenia wyprawy użyj wersjonowanego pliku komend z konfiguracją i seedami. Interfejs i boty korzystają z obserwacji silnika. Projektuj najpierw wyróżnik świata oraz bossa, potem dobieraj karty, cele, rozmieszczenie i grafiki. Uruchom `npm run adventure:prepare -- adventures/<świat>.json --output reports/<świat>` i sprawdź `balance-report.json` w katalogu wyjściowym. Przy FAIL odtwórz wskazane seedy i zbadaj przyczynę. [Zasady balansu](BALANCE_RULES.md)
 
-Pole `sacrifice` na rzadkiej karcie zawiera uporządkowaną listę efektów wykonywanych po jej poświęceniu. Bieżące wyprawy używają konfiguracji [Gdy stanęły pompy v6](../adventures/sluice-below.json). Wersja v5 pozostaje dostępna dla zapisów i odtworzeń etapu 5C. [Archiwum v5](../adventures/legacy/sluice-below-v5.json)
+Pole `sacrifice` na rzadkiej karcie zawiera uporządkowaną listę efektów wykonywanych po jej poświęceniu. Bieżąca konfiguracja to [Gdy stanęły pompy v7](../adventures/sluice-below.json). [Archiwum v6](../adventures/legacy/sluice-below-v6.json) zachowuje wyprawy i przebiegi etapu 5D.
 
 Komnata walki może definiować `objective` typu `protect` (postać lub obiekt atakowane przez kroki z celem `objective`), `defeat` albo `prevent`. Zamiar wroga może mieć etykietę `special`, zapowiedź `prepares` i limit `uses` z opcjonalnym `fallbackAttack`. Kroki `block` i `status: might` mogą wskazywać `ally`. Karta może mieć jeden krok zakłócenia z bazową szansą procentową `chance`. Szansa spada o 10 p.p. za każdy poziom wroga powyżej pierwszego.
+
+## Trasy i reakcje wyprawy 5E
+
+- `generation.route.spine` przydziela pulę komnat każdej pozycji od wejścia po finał. Generator wybiera z pul według seedu mapy i losuje stronę odbicia planu. `generation.required` odpowiada rodzajom pozycji wewnętrznych. Rozdział nadpisuje zawartość swojej pozycji.
+- `branches` wychodzą z pozycji `from`. Jeśli podano `to`, odnoga ma `to - from + 1` komnat i wraca na trasę główną. `shortcuts` łączy pozycję `from` z pozycją trzy pola dalej, a dwie pominięte komnaty tworzą obejście. `generation.mainPath` mierzy najkrótszą trasę po połączeniach. Cele misji w tym układzie mają jawny `site`.
+- `preview` daje wskazówkę na sąsiednim kafelku. Misja z `clock: "moves"` liczy każde przejście od przyjęcia zlecenia. `relief` obniża zagrożenie po wykonaniu misji. `finale` i `missed` określają wsparcie i epilog.
+- `expedition.pressure` określa wzrost przy odkryciu, tekst przyczyny i progi. Kolejne progi mogą zmniejszać leczenie z odpoczynku i zamykać nieodkryte odnogi końcowe z `floodedAt`. Wydarzenia modyfikują poziom przez `pressure`, a niepowodzenie celu walki przez `failurePressure`.
+- Wydarzenie z `use` wymaga kopii karty zawierającej pasujący efekt, z uwzględnieniem ulepszeń. Wybrana kopia opuści następną walkę i wróci po zwycięstwie. `risk` opisuje szansę sukcesu i koszt porażki. Ryzyko eksploracji korzysta z osobnego zapisywanego strumienia wyprowadzonego z seedu mapy.
+- `merchant.selection` określa liczbę losowanych towarów obok stałych usług. Pierwszeństwo mają rzadziej pokazywane towary, a seed rozstrzyga remisy. Asortyment i zakupy zapisują się dla konkretnej komnaty.
