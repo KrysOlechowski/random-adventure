@@ -25,6 +25,10 @@ npm run dev
 
 Open the local URL Vite prints. The game interface is in Polish. Start under **Menu → Nowa wyprawa**, select a starter deck, and click a neighboring room to move. Press **M** for the combat reference. Drag to pan the map, use **+** and **−** to zoom, and refresh the page to resume your browser's save.
 
+## Balance Lab
+
+Run `npm run balance-lab` and open [localhost:4174](http://127.0.0.1:4174) to browse local simulation reports. [Report formats and verification](docs/BALANCE_LAB.md)
+
 ## Behind the dungeon
 
 - **One engine for the browser and the bots.** A pure TypeScript engine takes commands and returns the next state. React renders the player-facing view, Zustand stores the local save, and Node runs simulations through the same engine.

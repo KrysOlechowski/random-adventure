@@ -1,5 +1,13 @@
 # Status projektu
 
+## Etap 4A zakończony · Balance Lab
+
+`npm run balance-lab` otwiera lokalny panel pod adresem `http://127.0.0.1:4174`. Panel odczytuje raporty jakości 3C i `prepare`. Pokazuje przegląd z histogramami i kwartylami, walkę, karty i talie, ekonomię, eksplorację oraz jakość botów. Wybór serii rozdziela rzeczywiste wyprawy od diagnostyki syntetycznej. Werdykt kryteriów balansu ma osobny status od anomalii technicznych. [Uruchamianie, źródła i brakujące miary](BALANCE_LAB.md)
+
+**Weryfikacja.** Przeszły build gry i osobnego frontendu Balance Lab, 88 testów Vitest oraz 15 testów Playwright (12 gry i 3 panelu) w lokalnym Chromium. Seria `competent` w raporcie głównym 3C miała 192 ukończone wyprawy od seedu mapy `830500`. Histogram zdrowia końcowego obejmował wszystkie 192 wyniki. Sprawdzono zmianę raportu, wybór scenariusza syntetycznego, odświeżanie i stany błędów. Obejrzano zrzuty 1280, 1440 i 1920 px, zapisane lokalnie w `test-results/balance-lab-screenshots/`. Produkcyjny build gry korzysta z osobnego punktu wejścia.
+
+**Dalszy etap.** 4B obejmuje pogłębienie diagnostyki, powiązanie miar z przebiegami i import prób graczy. Sterowanie symulacjami z interfejsu, historia eksperymentów i interaktywne odtwarzanie pozostają w planie dalszego rozwoju.
+
 ## Etap 3C zakończony · wiarygodność symulacji
 
 Po poprawkach `planner/competent` wygrał 192/192 i 96/96 wypraw stacji pomp v2 na niezależnych zakresach od `830500` i `860500`. Przed finałem miał średnio 99,37% i 99,44% maksymalnych PŻ. W obu seriach diagnostyka sprawdziła 927 z 1007 fragmentów walki na 40 wyprawach i wykryła 0 jednoznacznych błędów. Planer osiągnął limit w 0/13 635 decyzji. Dwie poprawki planera dotyczą PŻ przy pewnych zwycięstwach i rozliczenia trucizny przed zamiarami wroga. Poprawiono też wycenę zestawu zakupów, gdy zmienia się kolejność ofert. Regresje sprawdzono na pierwotnych odtworzeniach i nowych seedach. [Metoda, wyniki i przykłady](SIMULATION_QUALITY.md)
@@ -8,7 +16,7 @@ Małe talie szybciej odnawiają dostęp do tych samych kart. Kontrolowana rodzin
 
 `prepare` dał `FAIL` w po 2352 próbach na profil na neutralnej konfiguracji. Rozpiętość wyników między rozmiarami wyniosła 5,06 pkt proc. z aktualnymi politykami `planner/competent` i 6,55 pkt proc. z domyślną rotacją przy kryterium maksymalnie 25 pkt proc. Powodem obu wyników FAIL była wygrywalność powyżej docelowych 60%, odpowiednio 288/288 i 175/288. Wybór polityki i składu talii wpływa na odczyt. [Raport prepare](SIMULATION_QUALITY.md#ponowny-wynik-prepare)
 
-**Weryfikacja.** Przeszły build, 85 testów Vitest i 12 Playwright z lokalnym Chromium. Próby główna i potwierdzająca objęły 4552 uruchomienia bez anomalii technicznych, z osobnymi grupami dla rzeczywistej wyprawy i konfiguracji diagnostycznych. Następnym etapem po poleceniu użytkownika jest 4A. Balance Lab ma podstawę do przeprowadzania porównań z rozkładami, odtworzeniami i jawnymi mianownikami pokrycia. Analiza trudności dla ludzi nadal wymaga prób z graczami. [Raport maszynowy](../reports/quality-3c/main/quality.json) · [Plan etapów](../ROADMAP.md#fundamenty-boty-i-diagnostyka)
+**Weryfikacja.** Przeszły build, 85 testów Vitest i 12 Playwright z lokalnym Chromium. Próby główna i potwierdzająca objęły 4552 uruchomienia bez anomalii technicznych, z osobnymi grupami dla rzeczywistej wyprawy i konfiguracji diagnostycznych. Te raporty stanowią źródło rozkładów i mianowników pokrycia dla etapu 4A. Analiza trudności dla ludzi nadal wymaga prób z graczami. [Raport maszynowy](../reports/quality-3c/main/quality.json) · [Plan etapów](../ROADMAP.md#fundamenty-boty-i-diagnostyka)
 
 ## Etap 3B zakończony · decyzje poza walką
 

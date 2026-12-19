@@ -15,7 +15,8 @@
     "adventure:replay": "node scripts/adventure.mjs replay",
     "adventure:balance": "node scripts/adventure.mjs balance",
     "adventure:report": "node scripts/adventure.mjs report",
-    "adventure:prepare": "node scripts/adventure.mjs prepare"
+    "adventure:prepare": "node scripts/adventure.mjs prepare",
+    "balance-lab": "vite --config balance-lab/vite.config.mjs"
   },
   "dependencies": {
     "lucide-react": "0.575.0",
@@ -25,6 +26,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.58.2",
+    "@types/node": "22.19.13",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "5.1.4",
