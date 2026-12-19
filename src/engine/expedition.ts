@@ -319,7 +319,7 @@ function observeQuest({ id, name, description, gold, limit, goal, clock, missed 
 }
 
 export function questTrails(adventure: Adventure, game: Game) {
-  const hints = new Map<string, boolean>()
+  const hints = new Map<string, Quest[]>()
   const quests = (adventure.expedition?.quests ?? []).filter(quest => quest.goal.kind === 'visit'
     && game.world?.quests[quest.id]?.status === 'active')
   if (!quests.length) return hints
@@ -330,11 +330,12 @@ export function questTrails(adventure: Adventure, game: Game) {
         && pressure.value + pressure.discovery >= room.floodedAt) blocked.add(room.id)
   }
   const paths = routesFrom(game.rooms, game.roomId, blocked)
-  for (const { id, goal } of quests) {
+  for (const quest of quests) {
+    const { goal } = quest
     if (goal.kind !== 'visit') continue
     const site = game.rooms.find(room => room.site === goal.site)
     const next = site && paths.get(site.id)?.[1]
-    if (next) hints.set(next.id, !!hints.get(next.id) || !!adventure.expedition?.gate?.requires.includes(id))
+    if (next) hints.set(next.id, [...(hints.get(next.id) ?? []), quest])
   }
   return hints
 }

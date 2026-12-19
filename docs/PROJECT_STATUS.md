@@ -1,8 +1,17 @@
 # Status projektu
 
+## Poprawki po playteście · „Gdy stanęły pompy” v8
+
+- Mapa pokazuje misję główną złotym rombem z flagą, a poboczną błękitnym kołem ze zwojem. Przy misjach czasowych widać zegar. Legenda objaśnia symbole, a podpowiedź na znaczniku pokazuje nazwę, rodzaj i stan misji.
+- Bazowa energia rośnie z 2 do maksymalnie 3 za pomocą istniejącego limitu `rules.maxEnergy`. Płatne wybory w rozdzielni leczą odpowiednio do 12 i 8 PŻ oraz zapewniają przewagę na początku finału. Nadal mogą zwiększyć energię gracza, który wcześniej pominął kondensator.
+- Potwierdzenie poświęcenia wymienia skutki i informuje, że zastępują zwykłe działanie karty. Zwykłe zagranie „Rozładuj akumulator” daje +1 energii w bieżącej turze.
+- Pokonanie Regulatora od razu otwiera epilog i podsumowanie, bez nagrody. Nowe wyprawy używają v8, a zapisane wyprawy v7 wczytują zarchiwizowaną konfigurację. [Konfiguracja v8](../adventures/sluice-below.json) · [Archiwum v7](../adventures/legacy/sluice-below-v7.json)
+
+**Weryfikacja.** Przeszło 30 powiązanych testów Vitest, trzy testy Playwright w Chromium i build produkcyjny. Na seedach mapy i walki `45/17` sprawdzono znaczniki i kartę. Pełne przejście w przeglądarce użyło seedów mapy, walki i decyzji `845000/2377838745/2685914231`. Zwycięstwo otworzyło epilog z kwotą złota sprzed rozstrzygnięcia walki. Wpływ limitu energii na odczucie siły postaci pozostaje do sprawdzenia w następnym playteście.
+
 ## Etap 5E zakończony · wyprawa gotowa do playtestu
 
-„Gdy stanęły pompy” v7 ma sześć rozdziałów w pięciu fazach. Trasa ma dwa przelotowe obejścia, drabinę skracającą drogę, ryzykowne odnogi oraz trzy misje liczące ruchy, w tym powroty. Zalanie rośnie przy odkrywaniu podziemi i po niektórych porażkach celów walki. Otwieranie odpływów i wykonane zlecenia obniżają poziom. Progi ograniczają odpoczynek lub dostęp do skrytek. Wydarzenia pokazują koszt, znane szanse i wynik. Można wykorzystać efekty posiadanych kart kosztem wyłączenia wybranej kopii z następnej walki. Kolejni handlarze pamiętają stan wizyt i preferują towary rzadziej pokazywane. W oknie handlu da się porównać wyposażenie, odczytać właściwości kart i przejrzeć własną talię. Finał zachowuje przywołania, a decyzje i cele poboczne wpływają na otwarcie walki oraz losy postaci w epilogu. [Konfiguracja v7](../adventures/sluice-below.json) · [Archiwum v6](../adventures/legacy/sluice-below-v6.json)
+„Gdy stanęły pompy” v7 ma sześć rozdziałów w pięciu fazach. Trasa ma dwa przelotowe obejścia, drabinę skracającą drogę, ryzykowne odnogi oraz trzy misje liczące ruchy, w tym powroty. Zalanie rośnie przy odkrywaniu podziemi i po niektórych porażkach celów walki. Otwieranie odpływów i wykonane zlecenia obniżają poziom. Progi ograniczają odpoczynek lub dostęp do skrytek. Wydarzenia pokazują koszt, znane szanse i wynik. Można wykorzystać efekty posiadanych kart kosztem wyłączenia wybranej kopii z następnej walki. Kolejni handlarze pamiętają stan wizyt i preferują towary rzadziej pokazywane. W oknie handlu da się porównać wyposażenie, odczytać właściwości kart i przejrzeć własną talię. Finał zachowuje przywołania, a decyzje i cele poboczne wpływają na otwarcie walki oraz losy postaci w epilogu. [Konfiguracja v7](../adventures/legacy/sluice-below-v7.json) · [Archiwum v6](../adventures/legacy/sluice-below-v6.json)
 
 ### Porównanie 5D i 5E
 

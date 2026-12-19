@@ -12,6 +12,31 @@ const move = (game: Game, room: string) => act(pumps, game, { type: 'move', room
 const reload = (game: Game): Game => JSON.parse(JSON.stringify(game))
 
 describe('Gdy stanęły pompy 5E', () => {
+  it('ogranicza bazową energię do trzech i zachowuje wartość wyboru w rozdzielni', () => {
+    const initial = { ...start(), hp: 20, gold: 40 }
+    const logbook = find(initial, room => room.chapter === 'logbook')
+    const routing = find(initial, room => room.chapter === 'routing')
+    const charged = act(pumps, at(initial, logbook), { type: 'event', choice: 'sketch' })
+    expect(observe(pumps, initial).battleRules.energy).toBe(2)
+    expect(charged.baseEnergy).toBe(3)
+
+    const atRouting = at(charged, routing)
+    const cistern = { type: 'event', choice: 'cistern' } as const
+    expect(observe(pumps, atRouting).expedition?.event.find(option => option.id === 'cistern')).toMatchObject({
+      energy: 0, hp: 12, finale: { startBlock: 10 },
+    })
+    const healed = act(pumps, atRouting, cistern)
+    expect(healed).toMatchObject({ baseEnergy: 3, hp: charged.hp + 12 })
+    expect(act(pumps, at(initial, routing), cistern).baseEnergy).toBe(3)
+
+    const battery = find(initial, room => room.name === 'Szafa akumulatorów')
+    expect(act(pumps, at(healed, battery), { type: 'event', choice: 'charge' }).baseEnergy).toBe(3)
+    const battle = find(initial, room => room.kind === 'battle' && !room.chapter)
+    const fighting = move({ ...healed, roomId: battle.links[0] }, battle.id)
+    expect(fighting.combat?.energy).toBe(3)
+    expect(act(pumps, fighting, { type: 'endTurn' }).combat?.energy).toBe(3)
+  })
+
   it('liczy powroty w terminie i przyznaje pomoc tylko po dotarciu na czas', () => {
     const initial = start()
     const source = find(initial, room => room.npc?.quest === 'beacon')

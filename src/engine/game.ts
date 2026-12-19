@@ -10,6 +10,14 @@ import { observeStory } from './story.ts'
 import { afterBattleReward, changeDeck, newDeckState, ownedCards, upgradeOptions } from './upgrades.ts'
 import type { Action, Adventure, Game, Room, Seeds } from './types.ts'
 
+export type MissionMarker = {
+  id: string
+  name: string
+  kind: 'main' | 'side'
+  status: 'available' | 'active' | 'complete' | 'expired'
+  timed: boolean
+}
+
 export function createGame(adventure: Adventure, seeds: Seeds): Game {
   const rooms = buildLayout(adventure, seeds.map)
   const entrance = rooms.find(room => room.kind === 'entrance')!
@@ -38,7 +46,9 @@ function settle(adventure: Adventure, game: Game, room: Room, result: ReturnType
   const objective = result.combat.objective
   const wonFight = result.hp > 0 && result.combat.foes.every(foe => !foe.hp)
   const resolvedObjective = objective && objective.status !== 'active' ? objective.status : undefined
-  const gold = result.combat.gold + (resolvedObjective === 'success' ? objective!.goal.gold : 0)
+  const finale = room.kind === 'boss'
+  const earnsGold = !finale || adventure.rules.finaleRewards !== false
+  const gold = earnsGold ? result.combat.gold + (resolvedObjective === 'success' ? objective!.goal.gold : 0) : 0
   let changed: Game = { ...game, hp: result.hp, combat: result.combat, rng: result.rng,
     ...((wonFight || result.hp === 0) && resolvedObjective && { objectives: { ...game.objectives, [room.id]: resolvedObjective } }),
   }
@@ -51,7 +61,7 @@ function settle(adventure: Adventure, game: Game, room: Room, result: ReturnType
   if (!wonFight) return note(changed, [result.message, outcome].filter(Boolean).join(' · '))
 
   const won: Game = {
-    ...changed, combat: null, phase: room.kind === 'boss' ? 'victory' : 'map',
+    ...changed, combat: null, phase: finale ? 'victory' : 'map',
     resolved: [...game.resolved, room.id], gold: game.gold + gold, wins: game.wins + 1,
   }
   if (won.world?.committedCard !== undefined) {
@@ -64,9 +74,9 @@ function settle(adventure: Adventure, game: Game, room: Room, result: ReturnType
     won.rng = seed
     won.reward = { kind: 'cards', offers: items.slice(0, 3), battleGold: gold }
   }
-  const resultWithGold = note(won, [`Zwycięstwo · +${gold} złota`, outcome].filter(Boolean).join(' · '))
-  if (room.kind === 'boss') return resultWithGold
-  const finished = openMerchant(adventure, updateQuests(adventure, resultWithGold))
+  const resultWithLog = note(won, ['Zwycięstwo', earnsGold && `+${gold} złota`, outcome].filter(Boolean).join(' · '))
+  if (finale) return resultWithLog
+  const finished = openMerchant(adventure, updateQuests(adventure, resultWithLog))
   return won.reward ? finished : afterBattleReward(adventure, finished)
 }
 
@@ -200,6 +210,22 @@ export function observe(adventure: Adventure, game: Game, previews = true) {
   const map = game.rooms.filter(room => visible.has(room.id)).map(room => {
     const adjacent = here.links.includes(room.id)
     const locked = adjacent ? moveBlock(adventure, game, here, room) : null
+    const trails = hints.get(room.id) ?? []
+    const giver = seen.has(room.id) && adventure.expedition?.quests.find(quest => quest.id === room.npc?.quest)
+    const quests = giver && !trails.some(quest => quest.id === giver.id) ? [...trails, giver] : trails
+    const missions: MissionMarker[] = quests.map(quest => ({
+      id: quest.id, name: quest.name,
+      kind: adventure.expedition?.gate?.requires.includes(quest.id) ? 'main' : 'side',
+      status: game.world?.quests[quest.id]?.status ?? 'available',
+      timed: quest.limit !== undefined,
+    }))
+    const mainTrail = story?.trail ?? story?.next?.roomId
+    if (mainTrail === room.id || (room.kind === 'boss' && !story?.next && (adjacent || seen.has(room.id)))) {
+      missions.unshift({
+        id: 'story', name: story?.next?.title ?? adventure.objective, kind: 'main',
+        status: game.phase === 'victory' ? 'complete' : 'active', timed: false,
+      })
+    }
     return {
       id: room.id, x: room.x, y: room.y,
       links: seen.has(room.id) ? room.links : room.links.filter(link => seen.has(link)),
@@ -210,7 +236,8 @@ export function observe(adventure: Adventure, game: Game, previews = true) {
       current: room.id === game.roomId, adjacent, locked, finaleLock: !!locked && room.kind === 'boss',
       finale: room.kind === 'boss' && (adjacent || seen.has(room.id)),
       hint: hints.has(room.id) || story?.trail === room.id && room.kind !== 'boss',
-      questHint: hints.has(room.id), requiredHint: hints.get(room.id) === true, storyHint: story?.trail === room.id,
+      questHint: hints.has(room.id), requiredHint: trails.some(quest => adventure.expedition?.gate?.requires.includes(quest.id)),
+      storyHint: story?.trail === room.id, missions,
       reachable: game.phase === 'map' && adjacent && !locked,
       resolved: game.resolved.includes(room.id),
       blocksDiscovery: seen.has(room.id) && (room.kind === 'trap' || !!room.chapter) && !game.resolved.includes(room.id),
@@ -239,7 +266,8 @@ export function observe(adventure: Adventure, game: Game, previews = true) {
   const completed = game.objectives?.[here.id]
   const goal = objective?.goal ?? here.objective
   const objectiveView = goal && (objective || completed) ? {
-    goal, status: objective?.status ?? completed!, hp: objective?.hp,
+    goal: here.kind === 'boss' && adventure.rules.finaleRewards === false ? { ...goal, gold: 0 } : goal,
+    status: objective?.status ?? completed!, hp: objective?.hp,
     remaining: combat && objective?.status === 'active' ? Math.max(0, goal.turns - combat.turn + 1) : 0,
     enemyName: goal.kind === 'protect' ? undefined : adventure.enemies.find(enemy => enemy.id === goal.enemy)?.name,
   } : null

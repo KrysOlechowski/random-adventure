@@ -1,6 +1,6 @@
 {
   "id": "sluice-below",
-  "version": 7,
+  "version": 8,
   "title": "Gdy stanęły pompy",
   "subtitle": "Awaria w Dolnej Dzielnicy",
   "objective": "Przywróć odpływ Dolnej Dzielnicy",
@@ -14,7 +14,8 @@
   "rules": {
     "hp": 40,
     "energy": 2,
-    "maxEnergy": 4,
+    "maxEnergy": 3,
+    "finaleRewards": false,
     "draw": 5,
     "openingDraw": 5,
     "gold": 10,
@@ -1452,7 +1453,7 @@
             "kind": "event",
             "name": "Rozdzielnia pod ulicą Mostową",
             "description": "Jeden odpływ zalewa targ. Drugi wymaga otwarcia zbiornika pod zatłoczoną ulicą.",
-            "preview": "Sterowanie obiegiem · energia i przewaga w finale",
+            "preview": "Sterowanie obiegiem · zasilanie, leczenie i przewaga w finale",
             "event": [
               {
                 "id": "market",
@@ -1468,6 +1469,7 @@
                 "label": "Otwórz pusty zbiornik pod ulicą",
                 "gold": -24,
                 "energy": 1,
+                "hp": 12,
                 "pressure": -4,
                 "finale": {
                   "startBlock": 10,
@@ -1482,6 +1484,7 @@
                 },
                 "gold": -15,
                 "energy": 1,
+                "hp": 8,
                 "pressure": -4,
                 "finale": {
                   "startBlock": 7,

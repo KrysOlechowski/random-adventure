@@ -1,17 +1,19 @@
 import { describe, expect, it } from 'vitest'
+import pumpsV7 from '../adventures/legacy/sluice-below-v7.json'
 import { act } from '../src/engine/game'
 import { recordReplay, replayCommands, type Replay } from '../src/engine/replay'
 import { upgradeSave } from '../src/engine/save'
-import type { Game } from '../src/engine/types'
+import type { Adventure, Game } from '../src/engine/types'
 import { run } from '../src/simulation/run'
 import { adventure, avoidableDefeat, winningActions } from './fixtures/avoidable-defeat'
 
 const scenario = { map: 1280785754, combat: 2784433632, bot: 17, strategy: 'balanced' } as const
+const archivedAdventure = pumpsV7 as unknown as Adventure
 
 async function recorded(deckSize?: 4) {
   let recording!: ReturnType<typeof recordReplay>
   const states: Game[] = []
-  const result = run(adventure, { ...scenario, deckSize }, undefined, (configuration, initial) => {
+  const result = run(archivedAdventure, { ...scenario, deckSize }, undefined, (configuration, initial) => {
     recording = recordReplay(configuration, initial, { kind: 'bot', seed: scenario.bot, strategy: scenario.strategy, deckSize }, 'seeds')
     states.push(initial)
     return (action, after) => {
@@ -32,7 +34,7 @@ describe('zapis i odtwarzanie komend', () => {
       const prefix = await replayCommands(replay, step)
       expect(prefix.game).toEqual(states[step])
       const resumed: Game = JSON.parse(JSON.stringify(prefix.game))
-      const remainder = replay.steps.slice(step).reduce((game, { action }) => act(adventure, game, action), resumed)
+      const remainder = replay.steps.slice(step).reduce((game, { action }) => act(archivedAdventure, game, action), resumed)
       expect(remainder).toEqual(states.at(-1))
     }
   })

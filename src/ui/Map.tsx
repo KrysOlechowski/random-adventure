@@ -1,7 +1,8 @@
-import { Compass, Crosshair, Hand, Maximize, Minus, Plus, ScrollText } from 'lucide-react'
+import { Clock3, Compass, Crosshair, Hand, Maximize, Minus, Plus, ScrollText } from 'lucide-react'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import type { GameView } from '../engine/game'
 import { RoomTile, type Side } from './RoomTile'
+import { MissionSymbol, missionKinds } from './MissionMarker'
 import styles from './map.module.css'
 
 type MapRoom = GameView['map'][number]
@@ -146,7 +147,13 @@ export function DungeonMap({ view, move }: { view: GameView; move?: (room: strin
       </div>
     </div>
     <div className={styles.mapFooter}>
-      <div className={styles.legend}><span><i /> Twoja pozycja</span><span><i /> Nieodkryta komnata</span>{!move && <span className={styles.replayReachable}><i /> Dostępna</span>}</div>
+      <div className={styles.legend}>
+        <span><i /> Twoja pozycja</span><span><i /> Nieodkryta komnata</span>
+        {!move && <span className={styles.replayReachable}><i /> Dostępna</span>}
+        <span><MissionSymbol kind="main" /> {missionKinds.main}</span>
+        <span><MissionSymbol kind="side" /> {missionKinds.side}</span>
+        <span><Clock3 size={13} aria-hidden="true" /> Misja czasowa</span>
+      </div>
       <div className={styles.zoom}>
         <button aria-label="Pomniejsz" disabled={scale <= minScale} onClick={() => adjustZoom(1 / 1.15)}><Minus size={16} /></button>
         <span aria-live="polite">{Math.round(scale * 100)}%</span>

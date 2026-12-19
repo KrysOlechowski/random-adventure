@@ -1,0 +1,2582 @@
+{
+  "id": "sluice-below",
+  "version": 7,
+  "title": "Gdy stanęły pompy",
+  "subtitle": "Awaria w Dolnej Dzielnicy",
+  "objective": "Przywróć odpływ Dolnej Dzielnicy",
+  "theme": {
+    "accent": "#63b6ae",
+    "accentLight": "#a7e0d1",
+    "floor": "#263d40",
+    "portrait": "/assets/sluice-below/worker.png",
+    "texture": "/assets/sluice-below/chart.jpg"
+  },
+  "rules": {
+    "hp": 40,
+    "energy": 2,
+    "maxEnergy": 4,
+    "draw": 5,
+    "openingDraw": 5,
+    "gold": 10,
+    "deck": {
+      "min": 3,
+      "removeAfterBattle": 14,
+      "rewards": [
+        "gauge",
+        "vent",
+        "drench",
+        "double",
+        "patch",
+        "meter",
+        "safe",
+        "rinse",
+        "feed",
+        "joint",
+        "arc",
+        "return"
+      ]
+    }
+  },
+  "cards": [
+    {
+      "id": "shear",
+      "name": "Cięcie kluczem",
+      "cost": 1,
+      "effect": "attack",
+      "amount": 6
+    },
+    {
+      "id": "brace",
+      "name": "Płyta osłonowa",
+      "cost": 1,
+      "effect": "block",
+      "amount": 6
+    },
+    {
+      "id": "lever",
+      "name": "Długa dźwignia",
+      "cost": 2,
+      "effect": "attack",
+      "amount": 13
+    },
+    {
+      "id": "joint",
+      "name": "Cios w przegub",
+      "cost": 1,
+      "effect": "sequence",
+      "rarity": "uncommon",
+      "effects": [
+        {
+          "kind": "breakBlock",
+          "target": "target",
+          "amount": 4
+        },
+        {
+          "kind": "attack",
+          "target": "target",
+          "amount": 5,
+          "piercing": true
+        }
+      ]
+    },
+    {
+      "id": "arc",
+      "name": "Obrót klucza",
+      "cost": 2,
+      "effect": "attack",
+      "amount": 6,
+      "target": "all",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "hook",
+      "name": "Zakotwicz hak",
+      "cost": 1,
+      "effect": "sequence",
+      "rarity": "common",
+      "effects": [
+        {
+          "kind": "attack",
+          "target": "target",
+          "amount": 4
+        },
+        {
+          "kind": "block",
+          "target": "self",
+          "amount": 3
+        },
+        {
+          "kind": "interrupt",
+          "target": "target",
+          "chance": 100
+        }
+      ]
+    },
+    {
+      "id": "gauge",
+      "name": "Pęknięty manometr",
+      "cost": 1,
+      "effect": "status",
+      "amount": 3,
+      "status": "exposed",
+      "duration": 2,
+      "rarity": "uncommon"
+    },
+    {
+      "id": "return",
+      "name": "Sprężyna powrotna",
+      "cost": 1,
+      "effect": "block",
+      "amount": 4,
+      "riposte": 3,
+      "rarity": "uncommon"
+    },
+    {
+      "id": "brass",
+      "name": "Ścianka grodzi",
+      "cost": 2,
+      "effect": "block",
+      "amount": 11,
+      "riposte": 4
+    },
+    {
+      "id": "vent",
+      "name": "Spuść ciśnienie",
+      "cost": 1,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "status",
+          "target": "target",
+          "status": "weak",
+          "amount": 2,
+          "duration": 2
+        },
+        {
+          "kind": "stun",
+          "target": "target",
+          "chance": 85
+        }
+      ],
+      "uses": 1
+    },
+    {
+      "id": "flush",
+      "name": "Ług z beczki",
+      "cost": 1,
+      "effect": "status",
+      "amount": 3,
+      "status": "poison",
+      "duration": 2
+    },
+    {
+      "id": "drench",
+      "name": "Deszcz ługu",
+      "cost": 1,
+      "effect": "status",
+      "amount": 2,
+      "status": "poison",
+      "duration": 3,
+      "target": "all",
+      "rarity": "rare",
+      "uses": 1,
+      "sacrifice": [
+        {
+          "kind": "attack",
+          "target": "all",
+          "amount": 12,
+          "piercing": true
+        },
+        {
+          "kind": "status",
+          "target": "all",
+          "status": "poison",
+          "amount": 3,
+          "duration": 2
+        }
+      ]
+    },
+    {
+      "id": "surge",
+      "name": "Rozładuj akumulator",
+      "cost": 0,
+      "effect": "energy",
+      "amount": 1,
+      "uses": 1,
+      "rarity": "rare",
+      "sacrifice": [
+        {
+          "kind": "cleanse",
+          "target": "self"
+        },
+        {
+          "kind": "heal",
+          "target": "self",
+          "amount": 9
+        },
+        {
+          "kind": "block",
+          "target": "self",
+          "amount": 12
+        }
+      ]
+    },
+    {
+      "id": "double",
+      "name": "Uderzenie przekładni",
+      "cost": 1,
+      "effect": "sequence",
+      "rarity": "rare",
+      "effects": [
+        {
+          "kind": "attack",
+          "target": "target",
+          "amount": 3,
+          "hits": 2
+        }
+      ]
+    },
+    {
+      "id": "patch",
+      "name": "Opatrunek z torby",
+      "cost": 1,
+      "effect": "sequence",
+      "uses": 1,
+      "effects": [
+        {
+          "kind": "heal",
+          "target": "self",
+          "amount": 2
+        },
+        {
+          "kind": "status",
+          "target": "self",
+          "status": "regeneration",
+          "amount": 2,
+          "duration": 2
+        }
+      ]
+    },
+    {
+      "id": "feed",
+      "name": "Obieg awaryjny",
+      "cost": 2,
+      "effect": "attack",
+      "amount": 9,
+      "guard": 6,
+      "rarity": "uncommon"
+    },
+    {
+      "id": "meter",
+      "name": "Odczytaj wskazania",
+      "cost": 0,
+      "effect": "draw",
+      "amount": 2,
+      "uses": 1,
+      "rarity": "uncommon"
+    },
+    {
+      "id": "safe",
+      "name": "Niska garda",
+      "cost": 1,
+      "effect": "block",
+      "amount": 8,
+      "rarity": "uncommon"
+    },
+    {
+      "id": "rinse",
+      "name": "Płukanie awaryjne",
+      "cost": 1,
+      "effect": "sequence",
+      "rarity": "uncommon",
+      "effects": [
+        {
+          "kind": "cleanse",
+          "target": "self"
+        },
+        {
+          "kind": "block",
+          "target": "self",
+          "amount": 5
+        },
+        {
+          "kind": "redirect",
+          "target": "target",
+          "chance": 80
+        }
+      ]
+    }
+  ],
+  "starters": [
+    {
+      "id": "mechanic",
+      "name": "Mechanik",
+      "description": "Przebijanie osłon, oczyszczanie i atak na kilka celów",
+      "cards": [
+        "hook",
+        "rinse",
+        "lever",
+        "joint",
+        "arc",
+        "brace",
+        "vent",
+        "return",
+        "meter",
+        "feed"
+      ]
+    },
+    {
+      "id": "runner",
+      "name": "Goniec",
+      "description": "Ług, regeneracja i dobieranie kart",
+      "cards": [
+        "hook",
+        "brace",
+        "flush",
+        "meter",
+        "patch",
+        "shear",
+        "feed",
+        "return",
+        "vent",
+        "lever"
+      ]
+    },
+    {
+      "id": "keeper",
+      "name": "Grodziowy",
+      "description": "Obrona z kontrą i podwójne uderzenie",
+      "cards": [
+        "lever",
+        "brace",
+        "brass",
+        "return",
+        "double",
+        "shear",
+        "arc",
+        "rinse",
+        "vent",
+        "hook"
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "id": "clamp",
+      "name": "Chwytak serwisowy",
+      "hp": 16,
+      "art": "/assets/sluice-below/clamp.png",
+      "gold": 5,
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 5,
+              "hits": 2
+            }
+          ]
+        },
+        {
+          "kind": "block",
+          "amount": 3
+        },
+        {
+          "kind": "attack",
+          "amount": 13
+        }
+      ],
+      "level": 1
+    },
+    {
+      "id": "meter",
+      "name": "Mierniczy ciśnienia",
+      "hp": 20,
+      "art": "/assets/sluice-below/inspector.png",
+      "gold": 6,
+      "intents": [
+        {
+          "kind": "status",
+          "status": "poison",
+          "amount": 2,
+          "duration": 2,
+          "target": "hero"
+        },
+        {
+          "kind": "attack",
+          "amount": 11
+        },
+        {
+          "kind": "block",
+          "amount": 4
+        }
+      ],
+      "level": 2
+    },
+    {
+      "id": "patrol",
+      "name": "Automat rewizyjny",
+      "hp": 30,
+      "art": "/assets/sluice-below/inspector.png",
+      "gold": 8,
+      "intents": [
+        {
+          "kind": "attack",
+          "amount": 14
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "block",
+              "target": "self",
+              "amount": 5
+            },
+            {
+              "kind": "status",
+              "target": "self",
+              "status": "regeneration",
+              "amount": 2,
+              "duration": 2
+            }
+          ],
+          "uses": 2,
+          "fallbackAttack": 10
+        },
+        {
+          "kind": "attack",
+          "amount": 16
+        }
+      ],
+      "level": 3
+    },
+    {
+      "id": "seal",
+      "name": "Zamykacz grodzi",
+      "hp": 35,
+      "art": "/assets/sluice-below/clamp.png",
+      "gold": 9,
+      "intents": [
+        {
+          "kind": "block",
+          "amount": 12
+        },
+        {
+          "kind": "attack",
+          "amount": 15
+        },
+        {
+          "kind": "status",
+          "status": "weak",
+          "amount": 2,
+          "duration": 1,
+          "target": "hero"
+        },
+        {
+          "kind": "attack",
+          "amount": 14
+        }
+      ],
+      "level": 4
+    },
+    {
+      "id": "governor",
+      "name": "Regulator Nurtu",
+      "hp": 98,
+      "art": "/assets/sluice-below/governor.png",
+      "gold": 23,
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "objective",
+              "amount": 7
+            },
+            {
+              "kind": "status",
+              "target": "hero",
+              "status": "exposed",
+              "amount": 3,
+              "duration": 2
+            }
+          ],
+          "prepares": "Udar wodny"
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "breakBlock",
+              "target": "hero",
+              "amount": 5
+            },
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 27
+            }
+          ],
+          "special": "Udar wodny"
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 10,
+              "hits": 2
+            },
+            {
+              "kind": "block",
+              "target": "self",
+              "amount": 7
+            }
+          ]
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 23
+            },
+            {
+              "kind": "attack",
+              "target": "objective",
+              "amount": 7
+            }
+          ]
+        }
+      ],
+      "phase": {
+        "atHp": 38,
+        "intents": [
+          {
+            "kind": "sequence",
+            "effects": [
+              {
+                "kind": "summon",
+                "target": "self",
+                "enemy": "clamp"
+              },
+              {
+                "kind": "block",
+                "target": "ally",
+                "amount": 7
+              }
+            ],
+            "special": "Rozruch serwomechanizmu"
+          },
+          {
+            "kind": "sequence",
+            "effects": [
+              {
+                "kind": "attack",
+                "target": "hero",
+                "amount": 29
+              },
+              {
+                "kind": "status",
+                "target": "hero",
+                "status": "weak",
+                "amount": 2,
+                "duration": 1
+              }
+            ]
+          },
+          {
+            "kind": "sequence",
+            "effects": [
+              {
+                "kind": "attack",
+                "target": "hero",
+                "amount": 9,
+                "hits": 2
+              },
+              {
+                "kind": "attack",
+                "target": "objective",
+                "amount": 7
+              }
+            ]
+          },
+          {
+            "kind": "sequence",
+            "effects": [
+              {
+                "kind": "breakBlock",
+                "target": "hero",
+                "amount": 6
+              },
+              {
+                "kind": "attack",
+                "target": "hero",
+                "amount": 24
+              }
+            ],
+            "special": "Pełne otwarcie"
+          }
+        ]
+      },
+      "level": 5
+    },
+    {
+      "id": "escort",
+      "name": "Rewizor bramy",
+      "hp": 20,
+      "art": "/assets/sluice-below/inspector.png",
+      "gold": 5,
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "objective",
+              "amount": 7
+            },
+            {
+              "kind": "block",
+              "target": "ally",
+              "amount": 4
+            }
+          ],
+          "uses": 1,
+          "fallbackAttack": 8
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "objective",
+              "amount": 7
+            },
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 5
+            },
+            {
+              "kind": "heal",
+              "target": "injured",
+              "amount": 4
+            }
+          ],
+          "uses": 1,
+          "fallbackAttack": 8
+        },
+        {
+          "kind": "attack",
+          "amount": 11
+        }
+      ],
+      "level": 2
+    },
+    {
+      "id": "relay",
+      "name": "Operator przekaźnika",
+      "hp": 16,
+      "art": "/assets/sluice-below/inspector.png",
+      "gold": 6,
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "status",
+              "target": "ally",
+              "status": "might",
+              "amount": 2,
+              "duration": 2
+            },
+            {
+              "kind": "block",
+              "target": "ally",
+              "amount": 3
+            }
+          ],
+          "uses": 1,
+          "fallbackAttack": 7
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "summon",
+              "target": "self",
+              "enemy": "clamp"
+            },
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 5
+            }
+          ],
+          "uses": 1,
+          "fallbackAttack": 7,
+          "special": "Rozkaz wezwania posiłków"
+        },
+        {
+          "kind": "attack",
+          "amount": 10
+        }
+      ],
+      "level": 3
+    },
+    {
+      "id": "winder",
+      "name": "Automat windy",
+      "hp": 35,
+      "art": "/assets/sluice-below/clamp.png",
+      "gold": 9,
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "status",
+              "target": "self",
+              "status": "might",
+              "amount": 1,
+              "duration": 2
+            },
+            {
+              "kind": "block",
+              "target": "self",
+              "amount": 5
+            }
+          ],
+          "prepares": "Uderzenie tłoka"
+        },
+        {
+          "kind": "attack",
+          "amount": 19,
+          "special": "Uderzenie tłoka"
+        },
+        {
+          "kind": "attack",
+          "amount": 12
+        },
+        {
+          "kind": "block",
+          "amount": 5
+        }
+      ],
+      "level": 4
+    },
+    {
+      "id": "foreman",
+      "name": "Nadzorca obiegu",
+      "hp": 17,
+      "art": "/assets/sluice-below/inspector.png",
+      "gold": 5,
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "status",
+              "target": "ally",
+              "status": "might",
+              "amount": 2,
+              "duration": 2
+            },
+            {
+              "kind": "block",
+              "target": "ally",
+              "amount": 5
+            }
+          ],
+          "uses": 1,
+          "fallbackAttack": 7
+        },
+        {
+          "kind": "heal",
+          "amount": 6,
+          "uses": 1,
+          "fallbackAttack": 7
+        },
+        {
+          "kind": "attack",
+          "amount": 9
+        }
+      ],
+      "level": 2
+    },
+    {
+      "id": "rivet",
+      "name": "Nitownik",
+      "hp": 17,
+      "level": 1,
+      "gold": 6,
+      "art": "/assets/sluice-below/clamp.png",
+      "intents": [
+        {
+          "kind": "attack",
+          "amount": 8
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 5,
+              "hits": 2
+            }
+          ]
+        },
+        {
+          "kind": "block",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "siphon",
+      "name": "Syfon czyszczący",
+      "hp": 23,
+      "level": 2,
+      "gold": 6,
+      "art": "/assets/sluice-below/inspector.png",
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "status",
+              "target": "hero",
+              "status": "poison",
+              "amount": 2,
+              "duration": 2
+            },
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "kind": "attack",
+          "amount": 11
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "heal",
+              "target": "injured",
+              "amount": 5
+            }
+          ],
+          "uses": 1,
+          "fallbackAttack": 8
+        }
+      ]
+    },
+    {
+      "id": "warden",
+      "name": "Wartownik zwrotny",
+      "hp": 26,
+      "level": 3,
+      "gold": 6,
+      "art": "/assets/sluice-below/clamp.png",
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 9
+            },
+            {
+              "kind": "block",
+              "target": "ally",
+              "amount": 6
+            }
+          ]
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "breakBlock",
+              "target": "hero",
+              "amount": 5
+            },
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 10
+            }
+          ],
+          "special": "Klin zwrotny"
+        },
+        {
+          "kind": "attack",
+          "amount": 13
+        }
+      ]
+    },
+    {
+      "id": "pump",
+      "name": "Rozrusznik turbiny",
+      "hp": 28,
+      "level": 4,
+      "gold": 8,
+      "art": "/assets/sluice-below/inspector.png",
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "status",
+              "target": "ally",
+              "status": "might",
+              "amount": 2,
+              "duration": 3
+            },
+            {
+              "kind": "block",
+              "target": "ally",
+              "amount": 7
+            }
+          ],
+          "uses": 1,
+          "fallbackAttack": 10
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 7,
+              "hits": 2
+            },
+            {
+              "kind": "status",
+              "target": "hero",
+              "status": "weak",
+              "amount": 2,
+              "duration": 1
+            }
+          ]
+        },
+        {
+          "kind": "attack",
+          "amount": 16
+        }
+      ]
+    },
+    {
+      "id": "needle",
+      "name": "Iglica alarmowa",
+      "hp": 15,
+      "level": 3,
+      "gold": 4,
+      "art": "/assets/sluice-below/inspector.png",
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 8
+            },
+            {
+              "kind": "status",
+              "target": "hero",
+              "status": "exposed",
+              "amount": 2,
+              "duration": 1
+            }
+          ]
+        },
+        {
+          "kind": "attack",
+          "amount": 11
+        },
+        {
+          "kind": "block",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "boiler",
+      "name": "Dozorca ciśnienia",
+      "hp": 31,
+      "level": 4,
+      "gold": 8,
+      "art": "/assets/sluice-below/inspector.png",
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 9
+            },
+            {
+              "kind": "status",
+              "target": "hero",
+              "status": "weak",
+              "amount": 2,
+              "duration": 2
+            }
+          ]
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 7,
+              "hits": 2
+            },
+            {
+              "kind": "block",
+              "target": "ally",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 18
+            }
+          ],
+          "special": "Upust bojowy"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "key",
+      "name": "Klucz mosiężny",
+      "slot": "weapon",
+      "rarity": "uncommon",
+      "attack": 1
+    },
+    {
+      "id": "copper",
+      "name": "Miedziana płytka",
+      "slot": "shield",
+      "rarity": "common",
+      "defense": 2
+    },
+    {
+      "id": "coat",
+      "name": "Płaszcz technika",
+      "slot": "armor",
+      "rarity": "uncommon",
+      "hp": 6
+    },
+    {
+      "id": "coil",
+      "name": "Cewka zapasowa",
+      "slot": "amulet",
+      "rarity": "uncommon",
+      "hp": 3,
+      "defense": 1
+    },
+    {
+      "id": "visor",
+      "name": "Hełm inspektora",
+      "slot": "armor",
+      "rarity": "rare",
+      "hp": 9,
+      "defense": 1
+    },
+    {
+      "id": "greaves",
+      "name": "Pancerz nurka",
+      "slot": "armor",
+      "rarity": "rare",
+      "hp": 12
+    },
+    {
+      "id": "wedge",
+      "name": "Klin warsztatowy",
+      "slot": "weapon",
+      "rarity": "rare",
+      "attack": 2
+    },
+    {
+      "id": "plate",
+      "name": "Tarcza obsługi",
+      "slot": "shield",
+      "rarity": "rare",
+      "defense": 3
+    },
+    {
+      "id": "gasket",
+      "name": "Uszczelka turbiny",
+      "slot": "amulet",
+      "rarity": "rare",
+      "hp": 8
+    }
+  ],
+  "expedition": {
+    "quests": [
+      {
+        "id": "beacon",
+        "name": "Lampa w oknie",
+        "description": "Daj łodzi znak z okna za pomostem. Tabor odłączy zbiornik Regulatora, gdy załoga będzie na łodzi.",
+        "goal": {
+          "kind": "visit",
+          "site": "signal-window"
+        },
+        "limit": 3,
+        "clock": "moves",
+        "gold": 10,
+        "relief": 3,
+        "finale": {
+          "startBlock": 3,
+          "epilogue": "Łódź Tabora wywiozła nocną zmianę i wróciła po mieszkańców."
+        },
+        "missed": "Łódź odpłynęła bez sygnału. Tabor przeprowadził załogę górnym pomostem, a zbiornik pozostał podłączony."
+      },
+      {
+        "id": "fuses",
+        "name": "Skrzynka Leona",
+        "description": "Dotrzyj do szafki, zanim obwód się rozładuje. Leon przekaże załodze zapasowe bezpieczniki.",
+        "goal": {
+          "kind": "visit",
+          "site": "fuse-box"
+        },
+        "limit": 2,
+        "clock": "moves",
+        "gold": 7,
+        "finale": {
+          "startBlock": 4,
+          "epilogue": "Leon uruchomił oświetlenie na schodach i sprowadził ekipę remontową."
+        },
+        "missed": "Leon zaprowadził ekipę po ciemku, używając swojej lampy."
+      },
+      {
+        "id": "hoses",
+        "name": "Dłuższy wąż Ady",
+        "description": "Przejdź do ciśnieniomierza. Ada przejmie wąż i spuści wodę z dolnego poziomu.",
+        "goal": {
+          "kind": "visit",
+          "site": "hose-coupler"
+        },
+        "limit": 4,
+        "clock": "moves",
+        "gold": 9,
+        "relief": 4,
+        "finale": {
+          "startBlock": 4,
+          "epilogue": "Ada użyła odzyskanego węża do osuszenia piwnic przy bramie."
+        },
+        "missed": "Ada rozdała zapasowe opatrunki i czekała na wąż od porannej zmiany."
+      }
+    ],
+    "modifiers": [
+      {
+        "id": "frame",
+        "name": "Obejście zaworu",
+        "discoveries": 3,
+        "startBlock": 5
+      }
+    ],
+    "merchant": {
+      "afterWins": [
+        2,
+        5,
+        8,
+        11
+      ],
+      "selection": 4,
+      "stock": [
+        {
+          "id": "heal",
+          "kind": "heal",
+          "price": 9,
+          "amount": 11
+        },
+        {
+          "id": "remove",
+          "kind": "remove",
+          "price": 13
+        },
+        {
+          "id": "hook",
+          "kind": "card",
+          "card": "hook",
+          "price": 11
+        },
+        {
+          "id": "feed",
+          "kind": "card",
+          "card": "feed",
+          "price": 20
+        },
+        {
+          "id": "drench",
+          "kind": "card",
+          "card": "drench",
+          "price": 18
+        },
+        {
+          "id": "rinse",
+          "kind": "card",
+          "card": "rinse",
+          "price": 10
+        },
+        {
+          "id": "vent",
+          "kind": "card",
+          "card": "vent",
+          "price": 14
+        },
+        {
+          "id": "double",
+          "kind": "card",
+          "card": "double",
+          "price": 13
+        },
+        {
+          "id": "return",
+          "kind": "card",
+          "card": "return",
+          "price": 12
+        },
+        {
+          "id": "surge",
+          "kind": "card",
+          "card": "surge",
+          "price": 14
+        },
+        {
+          "id": "copper",
+          "kind": "item",
+          "item": "copper",
+          "price": 15
+        },
+        {
+          "id": "coat",
+          "kind": "item",
+          "item": "coat",
+          "price": 16
+        },
+        {
+          "id": "coil",
+          "kind": "item",
+          "item": "coil",
+          "price": 21
+        },
+        {
+          "id": "wedge",
+          "kind": "item",
+          "item": "wedge",
+          "price": 29
+        },
+        {
+          "id": "plate",
+          "kind": "item",
+          "item": "plate",
+          "price": 28
+        },
+        {
+          "id": "gasket",
+          "kind": "item",
+          "item": "gasket",
+          "price": 23
+        }
+      ]
+    },
+    "story": {
+      "intro": "Rzeka opada, a Dolna Dzielnica tonie. Technik Tabor słyszał w rurach ten sam sygnał tuż przed świtem. Zejdź do pomp, znajdź Igę i odzyskaj sterowanie odpływem.",
+      "briefing": "Regulator broni turbiny i dźwigni odpływu. Gdy ciśnienie spadnie, przejdzie na zasilanie awaryjne.",
+      "epilogue": "Regulator milknie. Z otwartego okna sterowni po raz pierwszy tej nocy słychać wodę płynącą do rzeki.",
+      "chapters": [
+        {
+          "id": "logbook",
+          "slot": 1,
+          "title": "Nocny meldunek",
+          "objective": "Otwórz dyżurkę i sprawdź, kto zmienił obieg.",
+          "recap": "Pod rozkazem awaryjnym widnieje podpis Igi. Data jest starsza niż domy w zalewanej niecce.",
+          "room": {
+            "kind": "event",
+            "name": "Dyżurka nocnej zmiany",
+            "description": "Podpis Igi jest na obu kartkach. Tylko jedna zdążyła przejść przez czytnik.",
+            "preview": "Meldunek · pierwsza okazja do zwiększenia energii",
+            "event": [
+              {
+                "id": "supply",
+                "label": "Zabierz apteczkę i bezpiecznik",
+                "hp": 5,
+                "card": "surge",
+                "outcome": "Bezpiecznik ocalał. Z tyłu rozkazu dopisano adres rozdzielni."
+              },
+              {
+                "id": "sketch",
+                "label": "Zamontuj zapasowy kondensator",
+                "energy": 1,
+                "outcome": "Gorący kondensator parzy dłonie, ale odtąd zasila twoje narzędzia.",
+                "hp": -4
+              }
+            ]
+          }
+        },
+        {
+          "id": "patrol",
+          "slot": 6,
+          "title": "Przeprawa Igi",
+          "objective": "Osłoń przeprawę. Iga ma klucz do ręcznego sterowania.",
+          "recap": "Iga odnalazła drugi meldunek po drugiej stronie bramy. Czytnik odrzucił ręczne cofnięcie rozkazu.",
+          "room": {
+            "kind": "battle",
+            "name": "Brama nocnej zmiany",
+            "description": "Iga podnosi klucz serwisowy. Rewizor odcina jej drogę do skrzynki.",
+            "preview": "Dwóch strażników · ochrona Igi",
+            "enemies": [
+              "escort",
+              "clamp"
+            ],
+            "objective": {
+              "kind": "protect",
+              "name": "Techniczka Iga",
+              "turns": 2,
+              "gold": 7,
+              "success": "Iga odłącza osłonę turbiny i przechodzi do dyżurki.",
+              "failure": "Iga wycofuje się do dyżurki. Osłona turbiny pozostaje pod napięciem.",
+              "subject": "npc",
+              "hp": 12,
+              "failurePressure": 2,
+              "finale": {
+                "startBlock": 9,
+                "success": "Iga przejęła ręczne sterowanie i z ekipą odpompowała wodę z ulic.",
+                "failure": "Iga z dyżurki wyprowadziła ostatnich mieszkańców. Do sterowni wróciła z ekipą po zatrzymaniu pomp."
+              }
+            }
+          }
+        },
+        {
+          "id": "relay",
+          "slot": 10,
+          "title": "Przerwany meldunek",
+          "objective": "Przejmij przekaźnik, zanim operator wezwie obstawę.",
+          "recap": "Rozkaz 17 miał wygasnąć o świcie. Przekaźnik odnawiał go za każdym razem, gdy urastało ciśnienie.",
+          "room": {
+            "kind": "battle",
+            "name": "Hala przekaźnika",
+            "description": "Operator podaje numer rozkazu do rury głosowej. Obok drży Iglica.",
+            "preview": "Wezwanie posiłków · dwie tury na operatora",
+            "enemies": [
+              "relay",
+              "needle"
+            ],
+            "objective": {
+              "kind": "defeat",
+              "name": "Przerwij nadawanie alarmu",
+              "turns": 2,
+              "gold": 8,
+              "success": "Iglica gubi sygnał. Do sterowni nie dotrą posiłki.",
+              "failure": "Regulator odebrał meldunek. Będzie czekał z Wartownikiem.",
+              "enemy": "relay",
+              "failurePressure": 2,
+              "finale": {
+                "enemy": "warden",
+                "success": "Do sterowni nie dotarła wezwana przez przekaźnik obstawa.",
+                "failure": "Ostatni wartownik Regulatora został wyłączony w sterowni."
+              }
+            }
+          }
+        },
+        {
+          "id": "register",
+          "slot": 13,
+          "title": "Kto podpisał rozkaz",
+          "objective": "Sprawdź kartę przeglądu w archiwum technicznym.",
+          "recap": "Iga podpisała rozkaz próbny. Gdy czujnik zgłosił awarię, Regulator przywrócił ostatnią podpisaną próbę.",
+          "room": {
+            "kind": "event",
+            "name": "Archiwum zalewowe",
+            "description": "Pod licznikiem prób jest trzeci odpis. Iga skreśliła w nim zgodę na obieg przez domy.",
+            "preview": "Odkrycie · zapasy albo obniżenie wody",
+            "event": [
+              {
+                "id": "strip",
+                "label": "Wyjmij filtr z czytnika",
+                "card": "rinse",
+                "outcome": "Pod filtrem widać datę skreślenia rozkazu. Czytnik nadal pokazuje wersję próbną."
+              },
+              {
+                "id": "purge",
+                "label": "Wypłucz czytnik",
+                "pressure": -4,
+                "hp": 3,
+                "outcome": "Z czytnika wypada zalany pasek z poprawkami Igi. Zawór otwiera odcinek odpływu."
+              },
+              {
+                "id": "clear",
+                "label": "Oczyść membranę odczytu",
+                "use": {
+                  "effect": "cleanse"
+                },
+                "pressure": -7,
+                "gold": 5,
+                "outcome": "Czytnik przepuszcza poprawkę. Odpływ przechodzi na sterowanie ręczne."
+              }
+            ]
+          }
+        },
+        {
+          "id": "routing",
+          "slot": 19,
+          "title": "Którędy puścić wodę?",
+          "objective": "Ustaw odpływ i zdecyduj, co ochroni załoga.",
+          "recap": "Ręczne sterowanie otworzyło jeden odpływ. Ciśnienie w turbinie spadło.",
+          "room": {
+            "kind": "event",
+            "name": "Rozdzielnia pod ulicą Mostową",
+            "description": "Jeden odpływ zalewa targ. Drugi wymaga otwarcia zbiornika pod zatłoczoną ulicą.",
+            "preview": "Sterowanie obiegiem · energia i przewaga w finale",
+            "event": [
+              {
+                "id": "market",
+                "label": "Opróżnij obieg przez targowisko",
+                "pressure": -7,
+                "finale": {
+                  "bossHp": 12,
+                  "epilogue": "Piwnice osuszono szybko. Kupcy przenieśli stragany z zalanego targu na most."
+                }
+              },
+              {
+                "id": "cistern",
+                "label": "Otwórz pusty zbiornik pod ulicą",
+                "gold": -24,
+                "energy": 1,
+                "pressure": -4,
+                "finale": {
+                  "startBlock": 10,
+                  "epilogue": "Targ ocalał, a domy nad zbiornikiem otwarto po kontroli fundamentów."
+                }
+              },
+              {
+                "id": "isolate",
+                "label": "Rozłącz przekaźnik zbiornika",
+                "use": {
+                  "effect": "interrupt"
+                },
+                "gold": -15,
+                "energy": 1,
+                "pressure": -4,
+                "finale": {
+                  "startBlock": 7,
+                  "epilogue": "Targ ocalał. Załoga zostawiła rozłączony obieg do porannego przeglądu."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "drive",
+          "slot": 22,
+          "title": "Ostatnia blokada",
+          "objective": "Zabezpiecz mechanizm windy i dotrzyj do sterowni.",
+          "recap": "Po zatrzymaniu windy zostały dwa dojścia do szafy Regulatora. Za szybą słychać rozruch.",
+          "room": {
+            "kind": "battle",
+            "name": "Winda konserwacyjna",
+            "description": "Automat podciąga windę prosto pod tłok.",
+            "preview": "Ciężki atak przygotowywany przez jedną turę",
+            "enemies": [
+              "winder"
+            ],
+            "objective": {
+              "kind": "prevent",
+              "name": "Zabezpiecz mechanizm windy",
+              "turns": 2,
+              "gold": 8,
+              "success": "Winda stoi otwarta. Ekipa dowiezie narzędzia.",
+              "failure": "Winda zacięła się. Ekipa przejdzie po schodach.",
+              "enemy": "winder",
+              "special": "Uderzenie tłoka",
+              "failurePressure": 2,
+              "finale": {
+                "startBlock": 5,
+                "success": "Załoga zwiozła windą sprzęt do naprawy pomp.",
+                "failure": "Załoga przeniosła sprzęt schodami i rano odblokowała windę."
+              }
+            }
+          }
+        }
+      ]
+    },
+    "gate": {
+      "requires": [],
+      "weakenedBy": {
+        "quest": "beacon",
+        "hp": 7
+      }
+    },
+    "pressure": {
+      "name": "Zalanie",
+      "discovery": 1,
+      "reason": "Pracujące pompy nadal tłoczą wodę pod posadzkę.",
+      "tiers": [
+        {
+          "at": 13,
+          "detail": "Niski podest jest pod wodą. Odpoczynek daje o 2 PŻ mniej.",
+          "restPenalty": 2
+        },
+        {
+          "at": 21,
+          "detail": "Dolne skrytki są pod wodą. Odpoczynek daje o 4 PŻ mniej.",
+          "restPenalty": 4
+        },
+        {
+          "at": 30,
+          "detail": "Suche wnęki kurczą się. Odpoczynek daje o 6 PŻ mniej.",
+          "restPenalty": 6
+        }
+      ]
+    }
+  },
+  "generation": {
+    "size": [
+      47,
+      47
+    ],
+    "mainPath": [
+      27,
+      27
+    ],
+    "required": [
+      "battle",
+      "event",
+      "event",
+      "battle",
+      "npc",
+      "chest",
+      "battle",
+      "rest",
+      "battle",
+      "event",
+      "battle",
+      "npc",
+      "battle",
+      "event",
+      "npc",
+      "battle",
+      "rest",
+      "battle",
+      "trap",
+      "event",
+      "battle",
+      "rest",
+      "battle",
+      "rest",
+      "event",
+      "battle",
+      "rest"
+    ],
+    "counts": {
+      "battle": [
+        14,
+        14
+      ],
+      "event": [
+        12,
+        12
+      ],
+      "npc": [
+        3,
+        3
+      ],
+      "chest": [
+        7,
+        7
+      ],
+      "rest": [
+        6,
+        6
+      ],
+      "trap": [
+        3,
+        3
+      ]
+    },
+    "templates": {},
+    "route": {
+      "spine": [
+        [
+          {
+            "kind": "entrance",
+            "name": "Właz pod latarnią",
+            "description": "Rzeka opada. Na schodach do piwnic woda wciąż przybiera.",
+            "preview": "Wejście"
+          }
+        ],
+        [
+          {
+            "kind": "battle",
+            "name": "Schody serwisowe",
+            "description": "Chwytak podnosi łapy. Na pancerzu ma mokry rozkaz z numerem 17.",
+            "preview": "Pojedynczy strażnik · złoto i karty",
+            "enemies": [
+              "clamp"
+            ]
+          },
+          {
+            "kind": "battle",
+            "name": "Korytarz nawoławczy",
+            "description": "Z radia dochodzą trzy uderzenia. Nitownik odpowiada tym samym rytmem.",
+            "preview": "Pojedynczy strażnik · złoto i karty",
+            "enemies": [
+              "rivet"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "event"
+          }
+        ],
+        [
+          {
+            "kind": "event",
+            "name": "Stolik kontroli",
+            "description": "W kasetce techników coś stuka pod blachą.",
+            "preview": "Zapas złota · ryzyko skaleczenia",
+            "event": [
+              {
+                "id": "loose",
+                "label": "Zbierz monety ze stołu",
+                "gold": 4
+              },
+              {
+                "id": "pry",
+                "label": "Podważ nadwyrężoną kasetę",
+                "gold": 15,
+                "risk": {
+                  "chance": 65,
+                  "hp": 6,
+                  "text": "Blacha pęka pod ręką. Kaseta wpada do odpływu."
+                }
+              },
+              {
+                "id": "shatter",
+                "label": "Wykrusz zamek",
+                "use": {
+                  "effect": "breakBlock",
+                  "minimum": 3
+                },
+                "gold": 13,
+                "outcome": "Blacha odchodzi w jednym kawałku."
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "battle",
+            "name": "Stół rewizyjny",
+            "description": "Mierniczy wsunął plany odpływów pod szkło.",
+            "preview": "Trujący strażnik · możliwy handel po walce",
+            "enemies": [
+              "meter"
+            ]
+          },
+          {
+            "kind": "battle",
+            "name": "Rynna popłuczyn",
+            "description": "Syfon pobiera mętną wodę z koryta.",
+            "preview": "Trucizna i samoleczenie · możliwy handel po walce",
+            "enemies": [
+              "siphon"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "npc",
+            "name": "Podparta wartownia",
+            "description": "Tabor ustawia lampę na skrzyni. Łódź odpowiada z ciemności.",
+            "preview": "Tabor · zlecenie na ruchy",
+            "npc": {
+              "name": "Technik Tabor",
+              "quest": "beacon"
+            }
+          }
+        ],
+        [
+          {
+            "kind": "chest",
+            "name": "Szafka narzędziowa",
+            "description": "Pod maską przeciwpyłową leżał klucz.",
+            "preview": "Wyposażenie i złoto",
+            "loot": {
+              "item": "key",
+              "gold": 4
+            }
+          },
+          {
+            "kind": "chest",
+            "name": "Skrzynia załogi",
+            "description": "Gumowe osłony wciąż trzymają wilgoć z dala od narzędzi.",
+            "preview": "Wyposażenie i opatrunek",
+            "loot": {
+              "item": "copper",
+              "heal": 3
+            }
+          }
+        ],
+        [
+          {
+            "kind": "battle"
+          }
+        ],
+        [
+          {
+            "kind": "rest",
+            "name": "Kantyna pod rurami",
+            "description": "Ktoś zostawił dzban zamknięty w spiżarni.",
+            "preview": "Odpoczynek · do +10 PŻ",
+            "heal": 10
+          }
+        ],
+        [
+          {
+            "kind": "battle",
+            "name": "Pomost rewizyjny",
+            "description": "Automat ciągnie za sobą listę odciętych odpływów.",
+            "preview": "Jeden ciężki automat · krótsza droga w ruchach",
+            "enemies": [
+              "patrol"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "event",
+            "name": "Zbiornik wyrównawczy",
+            "description": "Zapasowy spust steruje wodą pod dolną galerią.",
+            "preview": "Spuść wodę albo zdobądź zapasy",
+            "event": [
+              {
+                "id": "cool",
+                "label": "Odprowadź wodę do rynny",
+                "pressure": -5,
+                "outcome": "Woda cofa się spod najniższych pomostów."
+              },
+              {
+                "id": "stow",
+                "label": "Weź suchy pakunek",
+                "gold": 10,
+                "hp": 4
+              },
+              {
+                "id": "seal",
+                "label": "Odciągnij grodź zza osłony",
+                "use": {
+                  "effect": "block",
+                  "minimum": 5
+                },
+                "pressure": -7,
+                "gold": 4,
+                "outcome": "Osłona przyjęła uderzenie zaworu. Uwolniony kanał obniża poziom wody."
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "battle"
+          }
+        ],
+        [
+          {
+            "kind": "npc",
+            "name": "Stanowisko montera",
+            "description": "Monter Leon zdjął kask spod syreny i szuka kluczyka do szafki.",
+            "preview": "Leon · zapasy i zlecenie",
+            "npc": {
+              "name": "Monter Leon",
+              "quest": "fuses",
+              "heal": 8
+            }
+          }
+        ],
+        [
+          {
+            "kind": "battle",
+            "name": "Korytarz zaworów",
+            "description": "Nadzorca osłania automat w chwili, gdy ten wbija klin w grodź.",
+            "preview": "Wsparcie i niszczenie obrony",
+            "enemies": [
+              "foreman",
+              "warden"
+            ]
+          },
+          {
+            "kind": "battle",
+            "name": "Galeria wymiany",
+            "description": "Nadzorca ustawia Zamykacza między sobą a śluzą.",
+            "preview": "Osłona sojusznika i ciężka obrona",
+            "enemies": [
+              "foreman",
+              "seal"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "event"
+          }
+        ],
+        [
+          {
+            "kind": "npc",
+            "name": "Budka ślusarki",
+            "description": "Ada wkłada zbyt krótki wąż do kosza. Drugi został przy ciśnieniomierzu.",
+            "preview": "Ada · opatrunek i zlecenie",
+            "npc": {
+              "name": "Ada z nocnej zmiany",
+              "quest": "hoses",
+              "heal": 9
+            }
+          }
+        ],
+        [
+          {
+            "kind": "battle",
+            "name": "Komora kolan",
+            "description": "Dozorca daje sygnał, a Syfon zaciąga płyn z dolnej rynny.",
+            "preview": "Podwójne trafienia, Osłabienie i trucizna",
+            "enemies": [
+              "boiler",
+              "siphon"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "rest",
+            "name": "Belka nad kolektorem",
+            "description": "Na wysokości wciąż da się rozpalić piecyk.",
+            "preview": "Odpoczynek · do +12 PŻ",
+            "heal": 12
+          }
+        ],
+        [
+          {
+            "kind": "battle",
+            "name": "Rozdzielacz zwrotny",
+            "description": "Zamykacz wbija stopy w płytę, a Iglica mierzy odstępy.",
+            "preview": "Pancerz i Podatność · krótsza trasa w ruchach",
+            "enemies": [
+              "seal",
+              "needle"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "trap",
+            "name": "Pęknięte kolano rury",
+            "description": "Na łączeniu zbiera się para.",
+            "preview": "Pułapka mechaniczna · możliwa strata PŻ",
+            "trap": {
+              "damage": 7,
+              "mechanism": {
+                "clue": "Grube koło otwiera dopływ. Mały kurek wypuszcza parę do pustego kanału.",
+                "parts": [
+                  "Otwórz dopływ",
+                  "Odkręć dolny kurek"
+                ],
+                "safe": 1
+              }
+            }
+          }
+        ],
+        [
+          {
+            "kind": "event"
+          }
+        ],
+        [
+          {
+            "kind": "battle",
+            "name": "Studnia rozruchowa",
+            "description": "Rozrusznik podaje prąd Rewizorowi turbiny.",
+            "preview": "Wzmacnianie i osłona sojusznika",
+            "enemies": [
+              "pump",
+              "warden"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "rest",
+            "name": "Górna podpora windy",
+            "description": "W szafce jest opatrunek polowy i kubek.",
+            "preview": "Odpoczynek · do +12 PŻ",
+            "heal": 12
+          }
+        ],
+        [
+          {
+            "kind": "battle"
+          }
+        ],
+        [
+          {
+            "kind": "rest",
+            "name": "Ławka przed sterownią",
+            "description": "Za betonową przegrodą jest ostatni kran.",
+            "preview": "Odpoczynek · dłuższa droga do finału",
+            "heal": 12
+          }
+        ],
+        [
+          {
+            "kind": "event",
+            "name": "Szafa akumulatorów",
+            "description": "Na liczniku miga zapasowy obwód. Przewody nadają się do użycia tylko raz.",
+            "preview": "Ostatnie przygotowania · karta do poświęcenia lub energia",
+            "event": [
+              {
+                "id": "pack",
+                "label": "Zabierz zapieczętowany ładunek",
+                "card": "drench",
+                "outcome": "Ładunek możesz zużyć w walce albo poświęcić, by wywołać silniejszy efekt."
+              },
+              {
+                "id": "charge",
+                "label": "Zamień akumulator na stałe zasilanie",
+                "gold": -16,
+                "energy": 1,
+                "hp": 4
+              },
+              {
+                "id": "drain",
+                "label": "Przełóż zasilanie na odpływ",
+                "pressure": -6
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "battle",
+            "name": "Szafa nadmiarowa",
+            "description": "Dozorca uruchamia osłonę, a Rozrusznik podaje mu prąd z turbiny.",
+            "preview": "Dwóch współpracujących strażników · dojście także przez drabinę",
+            "enemies": [
+              "boiler",
+              "pump"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "rest",
+            "name": "Przedsionek Regulatora",
+            "description": "Rura bezpieczeństwa wydaje równy, cichy syk.",
+            "preview": "Odpoczynek · do +10 PŻ",
+            "heal": 10
+          }
+        ],
+        [
+          {
+            "kind": "boss",
+            "name": "Sterownia Regulatora",
+            "description": "Turbina odczytuje rozkaz 17. Ręczna dźwignia nadal odpowiada.",
+            "preview": "Finał · ciosy w obronę i przywołania",
+            "enemy": "governor",
+            "objective": {
+              "kind": "protect",
+              "name": "Dźwignia ręcznego odpływu",
+              "turns": 4,
+              "gold": 10,
+              "success": "Dźwignia przetrwała. Ręczny odpływ jest gotowy.",
+              "failure": "Dźwignia pękła. Odpływ otworzy załoga po walce.",
+              "subject": "object",
+              "hp": 18
+            }
+          }
+        ]
+      ],
+      "branches": [
+        {
+          "side": -1,
+          "rooms": [
+            [
+              {
+                "kind": "trap",
+                "name": "Pomost na przeciwwadze",
+                "description": "Łańcuch trzyma ciężar pod podestem.",
+                "preview": "Obejście do lampy · zagrożenie na pomoście",
+                "trap": {
+                  "damage": 6,
+                  "mechanism": {
+                    "clue": "Rygiel unieruchamia zawias. Zwolnienie łańcucha zrzuci podest.",
+                    "parts": [
+                      "Wsuń rygiel przy zawiasie",
+                      "Poluzuj łańcuch"
+                    ],
+                    "safe": 0
+                  },
+                  "toll": 5,
+                  "check": {
+                    "stat": "defense",
+                    "minimum": 2
+                  }
+                }
+              }
+            ],
+            [
+              {
+                "kind": "chest",
+                "name": "Okno sygnałowe",
+                "description": "Lampa w oknie daje znak łodzi ratunkowej.",
+                "preview": "Cel Tabora · zapas i pieniądze",
+                "loot": {
+                  "gold": 6,
+                  "heal": 6
+                },
+                "site": "signal-window"
+              }
+            ]
+          ],
+          "from": 5
+        },
+        {
+          "side": 1,
+          "rooms": [
+            [
+              {
+                "kind": "event",
+                "name": "Wejście do dolnej galerii",
+                "description": "Na ścianie widać strzałkę do hali przekaźnika.",
+                "preview": "Obejście do przekaźnika · pułapka i zaopatrzenie",
+                "event": [
+                  {
+                    "id": "cord",
+                    "label": "Zabierz uszczelkę z poręczy",
+                    "card": "safe"
+                  },
+                  {
+                    "id": "spill",
+                    "label": "Otwórz suchy spust",
+                    "pressure": -3
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "kind": "trap",
+                "name": "Próg z blachy",
+                "description": "Blacha podniosła się pod naporem ścieków.",
+                "preview": "Pułapka · za nią sprzęt",
+                "trap": {
+                  "damage": 5,
+                  "mechanism": {
+                    "clue": "Podpórka trzyma blachę ponad wodą.",
+                    "parts": [
+                      "Wsuń podporę",
+                      "Zdejmij klin spod blachy"
+                    ],
+                    "safe": 0
+                  }
+                }
+              }
+            ],
+            [
+              {
+                "kind": "chest",
+                "name": "Zapas ratunkowy",
+                "description": "Woda dostała się pod pokrowiec, ale wkład jest suchy.",
+                "preview": "Płaszcz technika i drobne leczenie",
+                "loot": {
+                  "item": "coat",
+                  "heal": 4
+                }
+              }
+            ],
+            [
+              {
+                "kind": "event",
+                "name": "Kurek serwisowy",
+                "description": "Kurek wisi tuż nad wejściem na halę.",
+                "preview": "Leczenie albo złoto",
+                "event": [
+                  {
+                    "id": "rinse",
+                    "label": "Przepłucz skaleczenia",
+                    "hp": 6
+                  },
+                  {
+                    "id": "catch",
+                    "label": "Wysyp monety z sitka",
+                    "gold": 6
+                  }
+                ]
+              }
+            ]
+          ],
+          "to": 11,
+          "from": 8
+        },
+        {
+          "side": 1,
+          "rooms": [
+            [
+              {
+                "kind": "event",
+                "name": "Szafka bezpieczników",
+                "description": "Jeden bezpiecznik jest przyspawany do styku. Drugi leży luzem.",
+                "preview": "Cel Leona · odzysk albo ryzyko poparzenia",
+                "event": [
+                  {
+                    "id": "spare",
+                    "label": "Weź luźny bezpiecznik",
+                    "gold": 3
+                  },
+                  {
+                    "id": "pull",
+                    "label": "Wyrwij pakiet ze styku",
+                    "gold": 12,
+                    "card": "drench",
+                    "risk": {
+                      "chance": 60,
+                      "hp": 7,
+                      "gold": 3,
+                      "text": "Styk strzela. Spalony pakiet i drobne wpadają pod kratę."
+                    }
+                  },
+                  {
+                    "id": "stun",
+                    "label": "Zatrzymaj samotest styku",
+                    "use": {
+                      "effect": "stun"
+                    },
+                    "card": "drench",
+                    "gold": 6,
+                    "outcome": "Samotest zatrzymuje się. Pakiet wysuwa się z gniazda."
+                  }
+                ],
+                "site": "fuse-box"
+              }
+            ]
+          ],
+          "from": 12
+        },
+        {
+          "side": -1,
+          "rooms": [
+            [
+              {
+                "kind": "battle",
+                "name": "Węzeł węży",
+                "description": "Syfon zaplątał się we wąż Ady. Nitownik próbuje go uwolnić.",
+                "preview": "Zlecenie Ady · walka z dwoma strażnikami",
+                "enemies": [
+                  "siphon",
+                  "rivet"
+                ]
+              }
+            ],
+            [
+              {
+                "kind": "chest",
+                "name": "Ciśnieniomierz Ady",
+                "description": "Wąż jest pod spięciem, ale nad nim wisi zwijak.",
+                "preview": "Cel Ady · złoto i okucie",
+                "loot": {
+                  "item": "coil",
+                  "gold": 5
+                },
+                "site": "hose-coupler"
+              }
+            ]
+          ],
+          "from": 15
+        },
+        {
+          "side": 1,
+          "rooms": [
+            [
+              {
+                "kind": "event",
+                "name": "Podejście przez filtr",
+                "description": "Kolektor idzie wprost do rozdzielni. Mokry filtr stawia opór.",
+                "preview": "Obejście do rozdzielni · koszt PŻ albo praca przy filtrze",
+                "event": [
+                  {
+                    "id": "cut",
+                    "label": "Przetnij filtr nożem",
+                    "hp": -4,
+                    "pressure": -3
+                  },
+                  {
+                    "id": "round",
+                    "label": "Przeczekaj odpływ",
+                    "pressure": 2
+                  },
+                  {
+                    "id": "purge",
+                    "label": "Oczyść wkład filtra",
+                    "use": {
+                      "effect": "cleanse"
+                    },
+                    "pressure": -6,
+                    "hp": 4
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "kind": "battle",
+                "name": "Komora osadnika",
+                "description": "Mierniczy i Iglica widzą cię przez mętną wodę.",
+                "preview": "Trucizna i Podatność · złoto",
+                "enemies": [
+                  "meter",
+                  "needle"
+                ]
+              }
+            ],
+            [
+              {
+                "kind": "event",
+                "name": "Kąpiel pod filtrem",
+                "description": "Na pokrywie widać narysowany schemat spuszczania osadu.",
+                "preview": "Obniżenie ciśnienia albo leczenie",
+                "event": [
+                  {
+                    "id": "purge",
+                    "label": "Spuść osad",
+                    "pressure": -4
+                  },
+                  {
+                    "id": "bathe",
+                    "label": "Odkaź rany",
+                    "hp": 8
+                  }
+                ]
+              }
+            ]
+          ],
+          "to": 19,
+          "from": 17
+        },
+        {
+          "side": -1,
+          "rooms": [
+            [
+              {
+                "kind": "battle",
+                "name": "Nieczynny podnośnik",
+                "description": "Wartownik zaciągnął klamrę na ramieniu podnośnika.",
+                "preview": "Ryzykowna odnoga · wartownik i sprzęt inspektora",
+                "enemies": [
+                  "warden"
+                ]
+              }
+            ],
+            [
+              {
+                "kind": "chest",
+                "name": "Kuferek inspektora",
+                "description": "Sprzęt inspektora czekał na wymianę już od miesiąca.",
+                "preview": "Hełm inspektora i zapas złota",
+                "loot": {
+                  "item": "visor",
+                  "gold": 5
+                }
+              }
+            ],
+            [
+              {
+                "kind": "event",
+                "name": "Filtr zapasowy",
+                "description": "W pojemniku zostały dwa czyste wkłady.",
+                "preview": "Leczenie albo przygotowanie następnych walk",
+                "event": [
+                  {
+                    "id": "wash",
+                    "label": "Oczyść rany",
+                    "hp": 9
+                  },
+                  {
+                    "id": "frame",
+                    "label": "Zabezpiecz uprząż",
+                    "modifier": "frame"
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "kind": "rest",
+                "name": "Wnęka przeglądowa",
+                "description": "Na kracie można wysuszyć rękawy.",
+                "preview": "Odpoczynek · do +8 PŻ",
+                "heal": 8
+              }
+            ]
+          ],
+          "from": 24
+        },
+        {
+          "side": -1,
+          "rooms": [
+            [
+              {
+                "kind": "chest",
+                "name": "Dolna skrytka",
+                "description": "Skrzynkę widać przez szczelinę, gdy woda opada.",
+                "preview": "Zalewana skrytka · pancerz i złoto",
+                "loot": {
+                  "item": "greaves",
+                  "gold": 8
+                },
+                "floodedAt": 21
+              }
+            ]
+          ],
+          "from": 20
+        },
+        {
+          "side": -1,
+          "rooms": [
+            [
+              {
+                "kind": "chest",
+                "name": "Zalany podest",
+                "description": "Nad wodą wystaje uchwyt awaryjnego zapasu.",
+                "preview": "Zalewana skrytka · leczniczy zapas",
+                "loot": {
+                  "gold": 7,
+                  "heal": 9
+                },
+                "floodedAt": 13
+              }
+            ]
+          ],
+          "from": 10
+        }
+      ],
+      "shortcuts": [
+        {
+          "side": -1,
+          "from": 23
+        }
+      ]
+    }
+  },
+  "upgrades": {
+    "limit": 2,
+    "everyWins": 3,
+    "price": 11,
+    "pool": [
+      {
+        "id": "honed",
+        "name": "Ostrzenie",
+        "repeats": 2,
+        "group": "power",
+        "operation": {
+          "kind": "amount",
+          "effect": "attack",
+          "amount": 2
+        }
+      },
+      {
+        "id": "reinforced",
+        "name": "Wzmocnienie osłony",
+        "repeats": 2,
+        "operation": {
+          "kind": "amount",
+          "effect": "block",
+          "amount": 2
+        }
+      },
+      {
+        "id": "dressing",
+        "name": "Lepszy opatrunek",
+        "repeats": 2,
+        "operation": {
+          "kind": "amount",
+          "effect": "heal",
+          "amount": 2
+        }
+      },
+      {
+        "id": "concentrated",
+        "name": "Mocniejsza dawka",
+        "repeats": 2,
+        "operation": {
+          "kind": "amount",
+          "effect": "status",
+          "amount": 1
+        }
+      },
+      {
+        "id": "lasting",
+        "name": "Dłuższe działanie",
+        "repeats": 2,
+        "operation": {
+          "kind": "duration",
+          "amount": 1
+        }
+      },
+      {
+        "id": "piercing",
+        "name": "Przebijająca końcówka",
+        "repeats": 1,
+        "group": "attack-style",
+        "operation": {
+          "kind": "piercing"
+        }
+      },
+      {
+        "id": "shatter",
+        "name": "Kruszenie osłony",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "breakBlock",
+            "target": "target",
+            "amount": 3
+          }
+        }
+      },
+      {
+        "id": "third-hit",
+        "name": "Dodatkowe trafienie",
+        "repeats": 1,
+        "group": "attack-style",
+        "operation": {
+          "kind": "hit"
+        }
+      },
+      {
+        "id": "spring",
+        "name": "Sprężyna kontrująca",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "counter",
+            "target": "self",
+            "amount": 2
+          }
+        }
+      },
+      {
+        "id": "regen",
+        "name": "Regenerujący wkład",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "status",
+            "target": "self",
+            "status": "regeneration",
+            "amount": 1,
+            "duration": 2
+          }
+        }
+      },
+      {
+        "id": "filter",
+        "name": "Filtr oczyszczający",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "cleanse",
+            "target": "self"
+          }
+        }
+      },
+      {
+        "id": "dampen",
+        "name": "Tłumienie ataku",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "status",
+            "target": "target",
+            "status": "weak",
+            "amount": 1,
+            "duration": 1
+          }
+        }
+      },
+      {
+        "id": "lye",
+        "name": "Powłoka z ługu",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "status",
+            "target": "target",
+            "status": "poison",
+            "amount": 1,
+            "duration": 2
+          }
+        }
+      },
+      {
+        "id": "efficient",
+        "name": "Lżejszy mechanizm",
+        "repeats": 1,
+        "group": "attack-style",
+        "operation": {
+          "kind": "discount"
+        }
+      },
+      {
+        "id": "readout",
+        "name": "Dodatkowy odczyt",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "draw",
+            "target": "self",
+            "amount": 1
+          }
+        }
+      }
+    ]
+  }
+}

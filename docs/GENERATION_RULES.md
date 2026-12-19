@@ -24,7 +24,7 @@ Wybór wydarzenia zapisuje się przy identyfikatorze rozdziału. Jego pole `fina
 
 Do odtworzenia wyprawy użyj wersjonowanego pliku komend z konfiguracją i seedami. Interfejs i boty korzystają z obserwacji silnika. Projektuj najpierw wyróżnik świata oraz bossa, potem dobieraj karty, cele, rozmieszczenie i grafiki. Uruchom `npm run adventure:prepare -- adventures/<świat>.json --output reports/<świat>` i sprawdź `balance-report.json` w katalogu wyjściowym. Przy FAIL odtwórz wskazane seedy i zbadaj przyczynę. [Zasady balansu](BALANCE_RULES.md)
 
-Pole `sacrifice` na rzadkiej karcie zawiera uporządkowaną listę efektów wykonywanych po jej poświęceniu. Bieżąca konfiguracja to [Gdy stanęły pompy v7](../adventures/sluice-below.json). [Archiwum v6](../adventures/legacy/sluice-below-v6.json) zachowuje wyprawy i przebiegi etapu 5D.
+Pole `sacrifice` na rzadkiej karcie zawiera uporządkowaną listę efektów wykonywanych po jej poświęceniu. Ustawienie `rules.finaleRewards: false` wyłącza wypłatę złota za finał, w tym złota z celu walki. Po zwycięstwie gra od razu pokazuje podsumowanie. Bieżąca konfiguracja to [Gdy stanęły pompy v8](../adventures/sluice-below.json). Zapisy wcześniejszych wypraw obsługują [archiwum v7](../adventures/legacy/sluice-below-v7.json) i [archiwum v6](../adventures/legacy/sluice-below-v6.json).
 
 Komnata walki może definiować `objective` typu `protect` (postać lub obiekt atakowane przez kroki z celem `objective`), `defeat` albo `prevent`. Zamiar wroga może mieć etykietę `special`, zapowiedź `prepares` i limit `uses` z opcjonalnym `fallbackAttack`. Kroki `block` i `status: might` mogą wskazywać `ally`. Karta może mieć jeden krok zakłócenia z bazową szansą procentową `chance`. Szansa spada o 10 p.p. za każdy poziom wroga powyżej pierwszego.
 

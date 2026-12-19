@@ -134,6 +134,13 @@
 .lockMarker { position: absolute; right: 6px; top: 5px; background: #271b15; color: #e8ba86; border: 1px solid #97714c; border-radius: 50%; width: 19px; height: 19px; display: grid; place-items: center; }
 .room[data-kind=npc] .tileIcon, .room[data-kind=event] .tileIcon { color: #e8c197; }
 .room[data-kind=trap] .tileIcon { color: #cf9273; }
-.questMarker { position: absolute; left: 7px; bottom: 5px; background: #273025; color: #d3dd9c; border: 1px solid #879161; border-radius: 50%; width: 20px; height: 20px; display: grid; place-items: center; }
+.missionMarkers { position: absolute; left: 7px; bottom: 5px; display: flex; flex-wrap: wrap; gap: 5px; max-width: 94px; }
+.missionSymbol { position: relative; display: inline-flex; vertical-align: middle; }
+.missionShape { width: 25px; height: 25px; display: grid; place-items: center; color: #15151c; }
+[data-mission-kind=main] > .missionShape { background: #ffca65; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+[data-mission-kind=side] > .missionShape { background: #85d9f6; border-radius: 50%; }
+.missionClock { position: absolute; bottom: -3px; right: -4px; background: #23202b; color: #fff3d4; border-radius: 50%; }
+.legend .missionShape { width: 17px; height: 17px; }
+.legend .missionShape svg { width: 10px; height: 10px; }
 
 .legend .replayReachable i { background: transparent; border: 1px solid var(--accent-light); }

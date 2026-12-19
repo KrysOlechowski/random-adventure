@@ -90,7 +90,7 @@ export function ObjectivePanel({ objective }: { objective: NonNullable<GameView[
     <strong>{goal.name}</strong>
     {status === 'active' ? <>
       <div>{instruction} · Pozostałe tury: <b>{remaining}</b>{goal.kind === 'protect' && ` · Wytrzymałość ${hp}/${goal.hp}`}</div>
-      <small>Sukces · {goal.success} +{goal.gold} złota za wygraną walkę.</small>
+      <small>Sukces · {goal.success}{goal.gold > 0 && ` +${goal.gold} złota za wygraną walkę.`}</small>
       <small>Porażka · {goal.failure}</small>
     </> : <div role="status">{status === 'success' ? `Sukces · ${goal.success}` : `Porażka · ${goal.failure}`}</div>}
   </section>

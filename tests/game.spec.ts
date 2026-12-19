@@ -56,6 +56,10 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
       await expect(goal).toContainText(view.objective.goal.name)
       await expect(goal).toContainText(`Pozostałe tury: ${view.objective.remaining}`)
       await expect(goal).toContainText(view.objective.goal.failure)
+      if (view.room.kind === 'boss' && adventure.rules.finaleRewards === false) {
+        await expect(goal).toHaveText(/Dźwignia ręcznego odpływu/)
+        await expect(goal).not.toContainText('złota')
+      }
     }
     switch (action.type) {
       case 'start': {
@@ -237,6 +241,11 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
         throw new Error(`Brak obsługi akcji w scenariuszu: ${JSON.stringify(action)}`)
     }
     game = act(adventure, game, action)
+    if (game.phase === 'victory' && adventure.rules.finaleRewards === false) {
+      expect(game.gold).toBe(view.gold)
+      expect(game.reward).toBeNull()
+      await expect(page.getByRole('region', { name: 'Plansza wyprawy' })).toContainText(`${view.gold} złota`)
+    }
     if (view.objective?.status === 'active') {
       const objective = observe(adventure, game, false).objective
       if (objective && objective.status !== 'active') {
@@ -313,6 +322,59 @@ test('rozgrywa 5E od mapy po epilog', async ({ page }, info) => {
   await expect(page.getByText('Zalanie · 0')).toBeVisible()
   await replay(page, sluiceAdventure, scenario, info)
   await expect(page.getByText(/Regulator milknie/)).toBeVisible()
+})
+
+test('odróżnia znaczniki misji na mapie i pokazuje ich stan po najechaniu', async ({ page }, info) => {
+  const started = act(sluiceAdventure, createGame(sluiceAdventure, seeds), { type: 'start', starter: 'mechanic' })
+  const npc = started.rooms.find(room => room.npc?.quest === 'beacon')!
+  await saveInBrowser(page, { ...started, roomId: npc.id, visited: [...started.visited, npc.id] })
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto('/')
+
+  const map = page.getByRole('region', { name: 'Plansza wyprawy' })
+  for (const label of ['Misja główna', 'Misja poboczna', 'Misja czasowa']) {
+    await expect(map.getByText(label, { exact: true })).toBeVisible()
+  }
+  const main = map.getByRole('button', { name: 'Nocny meldunek', exact: true })
+  const side = map.getByRole('button', { name: 'Lampa w oknie', exact: true })
+  await expect(main.locator('[data-mission-kind=main]')).toBeVisible()
+  await expect(side.locator('[data-mission-kind=side] .lucide-clock-3')).toBeVisible()
+  await main.hover()
+  await expect(page.getByRole('tooltip')).toHaveText('Nocny meldunek · Misja główna · W toku')
+  await side.hover()
+  await expect(page.getByRole('tooltip')).toHaveText('Lampa w oknie · Misja poboczna czasowa · Do przyjęcia')
+  await page.screenshot({ path: info.outputPath('znaczniki-misji.png') })
+  await page.getByRole('button', { name: 'Porozmawiaj' }).click()
+  await page.getByRole('button', { name: 'Przyjmij misję' }).click()
+  await page.keyboard.press('Escape')
+  await side.first().hover()
+  await expect(page.getByRole('tooltip')).toHaveText('Lampa w oknie · Misja poboczna czasowa · W toku')
+})
+
+test('pokazuje skutek poświęcenia akumulatora, a zwykłe zagranie dodaje energię', async ({ page }) => {
+  const started = act(sluiceAdventure, createGame(sluiceAdventure, seeds), { type: 'start', starter: 'mechanic' })
+  const logbook = started.rooms.find(room => room.chapter === 'logbook')!
+  const supply = act(sluiceAdventure, { ...started, roomId: logbook.id }, { type: 'event', choice: 'supply' })
+  const room = started.rooms.find(room => room.kind === 'battle' && !room.chapter)!
+  const fight = act(sluiceAdventure, { ...supply, roomId: room.links[0] }, { type: 'move', room: room.id })
+  const combat = fight.combat!
+  const drawn = combat.draw.filter(card => card.cardId === 'surge')
+  await saveInBrowser(page, { ...fight, combat: { ...combat,
+    hand: [...combat.hand, ...drawn], draw: combat.draw.filter(card => card.cardId !== 'surge') } })
+  await page.goto('/')
+
+  const stage = page.getByRole('region', { name: 'Plansza walki' })
+  const play = stage.locator('button[data-card=surge]')
+  await expect(play).toContainText('+1 energii')
+  await stage.getByRole('button', { name: 'Poświęć: Rozładuj akumulator' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Poświęcenie karty' })
+  await expect(dialog).toContainText('Poświęcenie zastępuje zwykłe działanie karty (+1 energii)')
+  await expect(dialog.getByRole('listitem')).toHaveText(['Usuń Truciznę, Osłabienie i Podatność', 'Odzyskaj do 9 PŻ', '12 obrony'])
+  await dialog.getByRole('button', { name: 'Anuluj' }).click()
+  await expect(stage.getByRole('button', { name: '2 energii', exact: true })).toBeVisible()
+  await play.click()
+  await expect(stage.getByRole('button', { name: '3 energii', exact: true })).toBeVisible()
+  await expect(play).toHaveCount(0)
 })
 
 test('pokazuje poziom, niszczenie osłony i przewidywane obrażenia podczas rzeczywistej walki', async ({ page }, info) => {

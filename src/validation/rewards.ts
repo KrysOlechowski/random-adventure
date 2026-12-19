@@ -55,6 +55,9 @@ export function assertRewards(adventure: Adventure) {
       && (!positive(adventure.rules.maxEnergy) || adventure.rules.maxEnergy < adventure.rules.energy)) {
     throw new Error('Nieprawidłowa maksymalna energia bazowa.')
   }
+  if (adventure.rules.finaleRewards !== undefined && typeof adventure.rules.finaleRewards !== 'boolean') {
+    throw new Error('Nieprawidłowe ustawienie nagrody za finał.')
+  }
   for (const card of adventure.cards) {
     const invalidLegacy = card.effect !== 'sequence' && (!cardEffects.has(card.effect) || !positive(card.amount)
         || card.effects !== undefined

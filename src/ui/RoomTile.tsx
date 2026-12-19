@@ -1,5 +1,7 @@
-import { LockKeyhole, ScrollText } from 'lucide-react'
+import { LockKeyhole } from 'lucide-react'
 import type { GameView } from '../engine/game'
+import { Hint } from './Hint'
+import { MissionSymbol, missionKinds, missionStates } from './MissionMarker'
 import { MysteryIcon, roomIcons } from './pieces'
 import styles from './map.module.css'
 
@@ -14,7 +16,7 @@ export function RoomTile({ room, sides, move }: { room: MapRoom; sides: Side[]; 
       data-current={room.current} data-near={room.adjacent} data-resolved={room.resolved} data-replay-reachable={!move && room.reachable}
       aria-current={room.current ? 'location' : undefined} aria-disabled={!room.reachable || !move} title={room.locked ?? room.preview?.detail}
       tabIndex={room.reachable || room.current ? 0 : -1}
-      aria-label={[room.finale ? 'Finał wyprawy' : room.name, room.locked, room.hint ? 'Ślad misji' : null, !move && room.reachable ? 'Dostępna w tym kroku' : null].filter(Boolean).join('. ')}
+      aria-label={[room.finale ? 'Finał wyprawy' : room.name, room.locked, !move && room.reachable ? 'Dostępna w tym kroku' : null].filter(Boolean).join('. ')}
       onClick={event => { if (room.reachable) move?.(event.detail === 0) }}>
       <span className={styles.tileFloor} />
       <svg className={styles.tileStone} viewBox="0 0 100 74" aria-hidden="true">
@@ -25,10 +27,15 @@ export function RoomTile({ room, sides, move }: { room: MapRoom; sides: Side[]; 
       </svg>
       {sides.map(side => <span className={styles.doorway} data-side={side} key={side} aria-hidden="true" />)}
       <Icon size={28} strokeWidth={1.5} className={styles.tileIcon} />
-      {room.hint && <span className={styles.questMarker} title="Ślad misji"><ScrollText size={12} /></span>}
       {room.locked && <span className={styles.lockMarker} aria-label={room.locked}><LockKeyhole size={11} /></span>}
       {room.current && <span className={styles.positionMarker}><i /></span>}
     </button>
+    {room.missions.length > 0 && <div className={styles.missionMarkers}>
+      {room.missions.map(mission => <Hint key={mission.id} label={mission.name}
+        description={`${mission.name} · ${missionKinds[mission.kind]}${mission.timed ? ' czasowa' : ''} · ${missionStates[mission.status]}`}>
+        <MissionSymbol kind={mission.kind} timed={mission.timed} />
+      </Hint>)}
+    </div>}
     {(kind || room.finale) && <span className={styles.tileLabel}>{room.finale ? 'Finał' : room.name}</span>}
   </>
 }

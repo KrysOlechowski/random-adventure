@@ -1,6 +1,7 @@
 import { Archive, ArrowRight, BookOpen, Check, ChevronRight, Coins, Crosshair, Droplets, Flame, Heart, Layers3, Map as MapIcon, Menu, RotateCcw, Shield, ShoppingBag, Skull, Sword, Swords, TriangleAlert, Trophy, UserRound, Sparkles, X, Zap, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { observe, type GameView } from '../engine/game'
+import { cardSteps } from '../engine/effects'
 import type { Adventure, Slot } from '../engine/types'
 import { useGame } from '../store'
 import adventures, { getAdventure } from '../worlds'
@@ -246,7 +247,11 @@ export default function App() {
     </Overlay>}
     {modal === 'sacrifice' && sacrifice?.sacrifice && <Overlay title="Poświęcenie karty" close={() => setModal(null)}>
       <p><strong>{sacrifice.name}</strong> zniknie z talii do końca wyprawy wraz z ulepszeniami.</p>
-      <p>{sacrifice.sacrifice.map(step => stepText(step, view.stats)).join(' · ')}</p>
+      <p>Poświęcenie zastępuje zwykłe działanie karty ({cardSteps(sacrifice).map(step => stepText(step, view.stats)).join(' · ')}).</p>
+      <p><strong>Efekt poświęcenia</strong></p>
+      <ul>{sacrifice.sacrifice.map((step, index) => <li key={index}>{step.kind === 'cleanse'
+        ? 'Usuń Truciznę, Osłabienie i Podatność'
+        : step.kind === 'heal' ? `Odzyskaj do ${step.amount} PŻ` : stepText(step, view.stats)}</li>)}</ul>
       {sacrifice.sacrifice.some(step => step.target === 'target') &&
         <p>Cel: {view.combat?.foes.find(foe => foe.key === view.combat?.target)?.name}</p>}
       <p>Koszt: 0 energii. Jedno poświęcenie na walkę.</p>

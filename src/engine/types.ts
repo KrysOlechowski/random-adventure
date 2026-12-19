@@ -283,7 +283,7 @@ interface AdventureContent {
   intro?: string
   objective: string
   theme: { accent: string; accentLight: string; floor: string; portrait: string; texture: string }
-  rules: { hp: number; energy: number; maxEnergy?: number; draw: number; openingDraw?: number; gold: number; threat?: ThreatRules; deck?: { min: number; max?: number; rewards: string[]; removeAfterBattle?: number } }
+  rules: { hp: number; energy: number; maxEnergy?: number; finaleRewards?: boolean; draw: number; openingDraw?: number; gold: number; threat?: ThreatRules; deck?: { min: number; max?: number; rewards: string[]; removeAfterBattle?: number } }
   cards: Card[]
   starters: Starter[]
   enemies: Enemy[]
