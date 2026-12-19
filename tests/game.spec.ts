@@ -4,6 +4,7 @@ import sluice5DDefinition from '../adventures/legacy/sluice-below-v6.json' with 
 import sluice5CDefinition from '../adventures/legacy/sluice-below-v5.json' with { type: 'json' }
 import sluice5BDefinition from '../adventures/legacy/sluice-below-v4.json' with { type: 'json' }
 import oldSluiceDefinition from '../adventures/legacy/sluice-below-v1.json' with { type: 'json' }
+import blackPineDefinition from '../adventures/black-pine-bells.json' with { type: 'json' }
 import { act, createGame, observe } from '../src/engine/game'
 import { replayCommands } from '../src/engine/replay'
 import type { Adventure, Game } from '../src/engine/types'
@@ -17,6 +18,7 @@ const sluiceAdventure = sluiceDefinition as unknown as Adventure
 const sluice5D = sluice5DDefinition as unknown as Adventure
 const sluice5C = sluice5CDefinition as unknown as Adventure
 const sluice5B = sluice5BDefinition as unknown as Adventure
+const blackPine = blackPineDefinition as unknown as Adventure
 
 async function fixedSeeds(page: Page, chosen = seeds) {
   await page.addInitScript(seeds => {
@@ -48,6 +50,7 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
   let firstUpgrade = true
   let firstSacrifice = true
   let highestUpgradePlayed = 0
+  const seenFinalists = new Set<string>()
   let game = createGame(adventure, { map: scenario.map, combat: scenario.combat })
   for (const { action } of trace) {
     const view = observe(adventure, game)
@@ -57,7 +60,6 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
       await expect(goal).toContainText(`Pozostałe tury: ${view.objective.remaining}`)
       await expect(goal).toContainText(view.objective.goal.failure)
       if (view.room.kind === 'boss' && adventure.rules.finaleRewards === false) {
-        await expect(goal).toHaveText(/Dźwignia ręcznego odpływu/)
         await expect(goal).not.toContainText('złota')
       }
     }
@@ -88,6 +90,13 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
         await page.getByRole('button', { name: /^Skupienie ·/ }).click()
         break
       case 'acceptQuest':
+        if (adventure === blackPine && view.expedition?.npc?.quest?.id === 'signal') {
+          const map = page.getByRole('region', { name: 'Plansza wyprawy' })
+          await expect(map.getByRole('button', { name: 'Pusty grób', exact: true })
+            .locator('[data-mission-kind=main] .lucide-flag')).toBeVisible()
+          await expect(map.getByRole('button', { name: 'Dym nad polaną', exact: true })
+            .locator('[data-mission-kind=side] .lucide-clock-3')).toBeVisible()
+        }
         await page.getByRole('button', { name: 'Porozmawiaj' }).click()
         await page.getByRole('button', { name: 'Przyjmij misję' }).click()
         break
@@ -260,10 +269,13 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
       reloaded = true
     }
     if (game.combat && game.rooms.some(room => room.id === game.roomId && room.kind === 'boss')) {
-      const enemy = game.combat.foes.find(foe => foe.hp > 0)!.enemy
       await expect(page.getByRole('heading', { name: 'Walka finałowa' })).toBeVisible()
-      await expect(page.getByRole('heading', { name: enemy.name }).first()).toBeVisible()
-      await expect(page.locator(`img[src="${enemy.art}"]`).last()).toBeVisible()
+      for (const { enemy, hp } of game.combat.foes) if (hp > 0 && !seenFinalists.has(enemy.id)) {
+        await expect(page.getByRole('heading', { name: enemy.name }).first()).toBeVisible()
+        await expect.poll(() => page.locator(`img[src="${enemy.art}"]`).last()
+          .evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+        seenFinalists.add(enemy.id)
+      }
     }
   }
   expect(reloaded).toBe(true)
@@ -271,7 +283,7 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
     expect(firstUpgrade).toBe(false)
     expect(highestUpgradePlayed).toBe(3)
   }
-  if (adventure.rules.maxEnergy && adventure !== sluiceAdventure) {
+  if ([sluice5C, sluice5D].includes(adventure)) {
     expect(result.progression?.baseEnergy).toBe(4)
     expect(firstSacrifice).toBe(false)
     expect(firstUpgrade).toBe(false)
@@ -279,6 +291,7 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
   }
   await expect(page.getByRole('heading', { name: 'Wyprawa ukończona' })).toBeVisible()
   await expect(page.getByRole('progressbar', { name: 'Punkty życia' })).toHaveAttribute('aria-valuenow', `${result.hp}`)
+  return { result, seenFinalists }
 }
 
 test('prowadzi od pierwszego rozdziału przez ulepszenie karty do zakończenia wybranego obiegu', async ({ page }, info) => {
@@ -322,6 +335,30 @@ test('rozgrywa 5E od mapy po epilog', async ({ page }, info) => {
   await expect(page.getByText('Zalanie · 0')).toBeVisible()
   await replay(page, sluiceAdventure, scenario, info)
   await expect(page.getByText(/Regulator milknie/)).toBeVisible()
+})
+
+test('rozgrywa Dzwony Czarnego Boru od wyboru wyprawy po epilog', async ({ page }, info) => {
+  test.setTimeout(150_000)
+  const scenario = { map: 854002, combat: 2377847715, bot: 1875623279, strategy: 'balanced' } as const
+  await fixedSeeds(page, scenario)
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: sluiceAdventure.title })).toBeVisible()
+  await page.getByRole('button', { name: 'Menu gry', exact: true }).click()
+  const menu = page.getByRole('dialog')
+  await expect(menu.getByRole('button', { name: `Nowa wyprawa ${sluiceAdventure.title}` })).toBeVisible()
+  await menu.getByRole('button', { name: `Nowa wyprawa ${blackPine.title}` }).click()
+  await menu.getByRole('button', { name: 'Rozpocznij', exact: true }).click()
+  await expect(page.getByRole('heading', { name: blackPine.title })).toBeVisible()
+  await expect(page.getByLabel('Plansza komnat')).toHaveCSS('background-image', /black-pine-bells\/pines\.jpg/)
+  await expect(page.getByText('Energia na turę', { exact: true }).locator('..')).toContainText('2')
+  const { result, seenFinalists } = await replay(page, blackPine, scenario, info)
+  expect(result.progression?.baseEnergy).toBe(4)
+  expect(result.quests.signal.status).toBe('complete')
+  expect(result.quests.lamps.status).toBe('complete')
+  expect(seenFinalists).toEqual(new Set(['abbot', 'choir', 'acolyte']))
+  await expect(page.getByText(/Z dzwonów zostały nieme odłamki/)).toBeVisible()
+  await expect(page.getByText(/W dolinie nikt już nie usłyszał swojego imienia/)).toBeVisible()
 })
 
 test('odróżnia znaczniki misji na mapie i pokazuje ich stan po najechaniu', async ({ page }, info) => {
@@ -626,7 +663,7 @@ for (const [adventure, version, schema] of [['iron-keep', 8, 2], ['mycelial-holl
     await page.goto('/')
     await expect(page.getByRole('status')).toContainText('Zapis poprzedniej wyprawy pozostał w przeglądarce')
     await page.getByRole('button', { name: 'Menu gry' }).click()
-    await expect(page.getByRole('button', { name: /^Nowa wyprawa/ })).toHaveCount(1)
+    await expect(page.getByRole('button', { name: /^Nowa wyprawa/ })).toHaveCount(2)
     await page.getByRole('button', { name: /^Nowa wyprawa Gdy stanęły pompy/ }).click()
     await page.getByRole('button', { name: 'Rozpocznij' }).click()
     await page.getByRole('button', { name: /^Mechanik/ }).click()

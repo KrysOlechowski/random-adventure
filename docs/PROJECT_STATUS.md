@@ -1,5 +1,30 @@
 # Status projektu
 
+## „Dzwony Czarnego Boru” v1
+
+Druga aktywna wyprawa jest dostępna w menu obok „Gdy stanęły pompy”, które pozostaje domyślną przygodą. Cztery rozdziały prowadzą od pierwszego zawołanego imienia do dzwonnicy. Gracz wybiera krótszy trakt ze sprzętem albo leśne obejście z większą liczbą interakcji. Mapa ma 23 miejsca, a najkrótsza trasa do finału obejmuje 14. Obie drogi mają po cztery zwykłe walki przed finałem. Dwie misje poboczne liczą ruchy i zmieniają warunki finału po wykonaniu.
+
+Trzy talie startowe wykorzystują odpowiednio serie ciosów i Podatność, Truciznę z Oczyszczeniem oraz kontry i przekierowanie. Bazowa energia rośnie z 2 do 4, a koszt i korzyści wyboru widać przed jego zatwierdzeniem. Klątwa dzwonów wzmacnia zwykłych przeciwników i ogranicza odpoczynek. Można ją przytłumić po drodze. Opat Bez Ust zaczyna walkę z Kantorem, a po zmianie fazy przyzywa kolejny głos. Wynik walki i wcześniejsze decyzje składają się na epilog. [Konfiguracja](../adventures/black-pine-bells.json) · [Grafiki](../public/assets/black-pine-bells)
+
+**Balans.** `adventure:prepare` zwrócił **PASS** po 700 próbach. W holdoucie sześć profili świadomych zasad wygrało 128/240, średnią 3,80 zakupów liczono po dotarciu do handlu, a różnica między stałymi taliami 3–7 wyniosła 23,81 p.p. Obowiązywały progi skryptu. Użyto 210 prób treningowych od seedu `856000`, 280 prób holdout od `857000`, po 42 próby na każdy rozmiar talii, jednej iteracji i 256 seedów walidacyjnych na profil. W niezależnej serii od `855000` profil `balanced` z planerem wygrał 30/30, `offense` 0/30, a `rush` 3/30. Wyniki opisują zachowanie botów. Aktywny czas i odczucia graczy pozostają do pomiaru. [Raport](../reports/black-pine-bells/balance-report.json)
+
+**Trasy i finał.** W próbie z ustaloną talią i jedną dostępną drogą sprawdzono 32 te same trójki seedów od `853000` dla każdej kombinacji. Łowczyni wygrała 32/32 na obu drogach, a Zielarz i Strażniczka po 32/32 na trakcie i 31/32 w lesie. Przejście w Chromium na seedach mapy, walki i bota `854002/2377847715/1875623279` objęło wybór świata z menu, znaczniki misji, wzrost energii z 2 do 4, wznowienie, handel, dwa zlecenia czasowe, epilog i przywołanie pomocnika. CLI wykonało i odtworzyło 133 komendy tego przebiegu do zwycięstwa z 40 PŻ. Walidator sprawdził 10 000 seedów mapy.
+
+**Regresje.** Build produkcyjny i 136 testów Vitest zakończyły się powodzeniem. W przebiegach Chromium przeszło 27 przypadków Playwright. Dwa opcjonalne przypadki wymagające lokalnych raportów 3C pozostały pominięte.
+
+<details>
+<summary>Polecenia użyte we wbudowanym ImageGen</summary>
+
+**Portrety**
+
+> Stylized concept game asset. A perfectly regular 4 columns by 3 rows sprite atlas, exactly twelve separate painted gothic dark fantasy VIGNETTE PORTRAITS, each isolated in the center of its own equal cell on genuine transparent alpha, abundant 12% empty padding all around every cell, no frames and no text. Center each figure precisely within its own quadrant of the grid, no overlap. Landscape 4:3 canvas. All are roughly square close-up head and shoulders with readable silhouettes, textured 1990s dark fantasy box-art illustration, naturalistic oil paint, haunted Polish pine forest, amber bronze with hints of blue-grey. Order row 1 left to right: weary female human wanderer in dark wool and a leather cape, skeletal bronze-masked abbot with a tall broken mitre and antlers, black wolf with yellow eyes, small pale wolf snarling. Row 2: thorn-and-branch humanoid revenant, heavy helmeted rusted knight, ragged hooded village wraith, hunched witch with yew twig staff. Row 3: black grave moth with broad wings, bronze-faced choir spectre holding a handbell, animated tangled bone-and-root golem, haunted cloaked torchbearer with tiny warm flame. Only these twelve characters in this exact order. Transparent between and behind figures. No UI, labels, gridlines, typography, logos or decorative borders.
+
+**Tło mapy**
+
+> Stylized concept game asset. Wide aerial overhead forest floor texture for a gothic dark fantasy tactical map. An unbroken canopy of very dark charcoal-green ancient black pines, thin silver mist, hints of cold moss-covered rocks and scattered roots, dense soft edge shadows, subdued deep olive, charcoal and muted sepia. Restrained fine brush texture, dark medieval oil landscape painting, even visual weight, minimal contrast, a dim unobtrusive backdrop behind a bright overlay of tiles. No central object or trail, no borders, no interface, no lettering. Aspect 3:2 landscape.
+
+</details>
+
 ## Poprawki po playteście · „Gdy stanęły pompy” v8
 
 - Mapa pokazuje misję główną złotym rombem z flagą, a poboczną błękitnym kołem ze zwojem. Przy misjach czasowych widać zegar. Legenda objaśnia symbole, a podpowiedź na znaczniku pokazuje nazwę, rodzaj i stan misji.

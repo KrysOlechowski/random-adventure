@@ -14,6 +14,10 @@ Choose a starter deck, follow rumors into uncharted rooms, and make room for the
 
 Descend into a flooded district's pumping station. Six chapters and several routes take you from the night shift's first report to the Flow Regulator. Rescue jobs count moves, and your choices about the water, the crew and your equipment change the finale.
 
+## The Bells of Black Pine Wood · Dzwony Czarnego Boru
+
+Follow the missing villagers into a haunted wood and find out why the bells of an abandoned abbey know their names. Take the old road for equipment or cross the woods to seek help against the curse. Three starting decks and permanent energy upgrades support different approaches to the final fight.
+
 ## Play locally
 
 From the repository root, run the following commands. The project was tested with Node.js 22.22.3.

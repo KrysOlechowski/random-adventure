@@ -103,13 +103,13 @@ function drawCards(cards: readonly Card[], combat: Combat, rng: number, count: n
 export function startCombat(adventure: Adventure, game: Game, room: Room,
   modifiers: { enemyAttack: number; startBlock: number; bossHp: number; helper?: string }) {
   const ids = room.enemies ?? (room.enemy ? [room.enemy] : [])
+  const threat = threatAt(adventure, game.world?.pressure ?? game.visited.length - 1)
   const foes = (modifiers.helper && ids.length < 3 ? [...ids, modifiers.helper] : ids).map((id, key) => {
     const base = adventure.enemies.find(enemy => enemy.id === id)!
-    const threat = threatAt(adventure, game.visited.length - 1)
     if (room.kind === 'battle' && (adventure.rules.threat || modifiers.enemyAttack)) {
       return makeFighter(scaleEnemy(base, { ...threat, attack: threat.attack + modifiers.enemyAttack }), key)
     }
-    if (!modifiers.bossHp || key >= ids.length) return makeFighter(base, key)
+    if (!modifiers.bossHp || key !== 0) return makeFighter(base, key)
     const hp = Math.max(1, base.hp - modifiers.bossHp)
     const phase = base.phase && { ...base.phase, atHp: Math.min(base.phase.atHp, Math.max(1, hp - 1)) }
     return makeFighter({ ...base, hp, phase }, key)

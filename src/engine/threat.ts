@@ -16,7 +16,7 @@ export function changePressure(adventure: Adventure, game: Game, delta: number, 
   if (pressure === before.value) return game
   const changed = { ...game, world: { ...game.world, pressure } }
   const current = pressureView(adventure, changed)?.current
-  const impact = current !== before.current ? current?.detail ?? 'Odpływy znów są drożne.' : undefined
+  const impact = current !== before.current ? current?.detail ?? before.recovery ?? 'Odpływy znów są drożne.' : undefined
   return note(changed, [`${before.name} ${delta > 0 ? '+' : '−'}${Math.abs(pressure - before.value)} · ${reason}`, impact].filter(Boolean).join(' · '))
 }
 
@@ -24,11 +24,11 @@ export function availableRest(adventure: Adventure, game: Game, room: Room) {
   return room.heal === undefined ? undefined : Math.max(1, room.heal - (pressureView(adventure, game)?.current?.restPenalty ?? 0))
 }
 
-export function threatAt(adventure: { rules: Pick<Adventure['rules'], 'threat'> }, discoveries: number) {
+export function threatAt(adventure: { rules: Pick<Adventure['rules'], 'threat'> }, threat: number) {
   const rules = adventure.rules.threat
   return {
-    hpPercent: rules ? Math.min(rules.hpMaxPercent, Math.floor(discoveries / rules.hpEvery) * rules.hpStepPercent) : 0,
-    attack: rules ? Math.min(rules.attackMax, Math.floor(discoveries / rules.attackEvery)) : 0,
+    hpPercent: rules ? Math.min(rules.hpMaxPercent, Math.floor(threat / rules.hpEvery) * rules.hpStepPercent) : 0,
+    attack: rules ? Math.min(rules.attackMax, Math.floor(threat / rules.attackEvery)) : 0,
   }
 }
 

@@ -271,6 +271,7 @@ export function observe(adventure: Adventure, game: Game, previews = true) {
     remaining: combat && objective?.status === 'active' ? Math.max(0, goal.turns - combat.turn + 1) : 0,
     enemyName: goal.kind === 'protect' ? undefined : adventure.enemies.find(enemy => enemy.id === goal.enemy)?.name,
   } : null
+  const threat = game.world?.pressure ?? game.visited.length - 1
   return {
     phase: game.phase, hp: game.hp, maxHp: game.maxHp, gold: game.gold, wins: game.wins, deck: game.deck, copies,
     deckLimit: adventure.rules.deck ? adventure.rules.deck.max : 5,
@@ -278,14 +279,14 @@ export function observe(adventure: Adventure, game: Game, previews = true) {
       openingDraw: adventure.rules.openingDraw ?? adventure.rules.draw },
     threatRules: adventure.rules.threat, pressure: pressureView(adventure, game),
     intro: story?.intro ?? adventure.intro,
-    explored: game.visited.length, total: game.rooms.length, objective: objectiveView, threat: game.world?.pressure ?? game.visited.length - 1, story,
+    explored: game.visited.length, total: game.rooms.length, objective: objectiveView, threat, story,
     finale: finale && {
       id: finale.id, name: finale.name,
       enemies: [...(finale.enemies ?? (finale.enemy ? [finale.enemy] : [])),
         ...[battleModifiers(adventure, game, finale).helper].filter(Boolean)].map(id => adventure.enemies.find(enemy => enemy.id === id)!.name),
       description: adventure.expedition?.story?.briefing ?? finale.description,
     },
-    threatBonus: threatAt(adventure, game.visited.length - 1), map, log: game.log, equipment, stats, reward, expedition: observeExpedition(adventure, game, here),
+    threatBonus: threatAt(adventure, threat), map, log: game.log, equipment, stats, reward, expedition: observeExpedition(adventure, game, here),
     room: { id: here.id, kind: here.kind, name: here.name, description: here.description, heal: availableRest(adventure, game, here), preview: here.preview,
       chapter: here.chapter, resolved: game.resolved.includes(here.id),
       canOpenChest: here.kind === 'chest' && !!here.loot && !game.resolved.includes(here.id) },

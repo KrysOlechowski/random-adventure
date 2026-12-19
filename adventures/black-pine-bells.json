@@ -1,0 +1,2125 @@
+{
+  "id": "black-pine-bells",
+  "version": 1,
+  "title": "Dzwony Czarnego Boru",
+  "subtitle": "Gdy dzwon zna twoje imię",
+  "objective": "Rozwiąż tajemnicę zawołanych imion i ucisz dzwonnicę.",
+  "theme": {
+    "accent": "#ce9e65",
+    "accentLight": "#f0d7b1",
+    "floor": "#343a2a",
+    "portrait": "/assets/black-pine-bells/hero.png",
+    "texture": "/assets/black-pine-bells/pines.jpg"
+  },
+  "rules": {
+    "hp": 46,
+    "energy": 2,
+    "maxEnergy": 4,
+    "finaleRewards": false,
+    "draw": 5,
+    "openingDraw": 5,
+    "gold": 6,
+    "threat": {
+      "hpEvery": 6,
+      "hpStepPercent": 6,
+      "hpMaxPercent": 18,
+      "attackEvery": 8,
+      "attackMax": 2
+    },
+    "deck": {
+      "min": 3,
+      "removeAfterBattle": 11,
+      "rewards": [
+        "nick",
+        "wolf-fang",
+        "yew",
+        "wash",
+        "hush",
+        "misdirect",
+        "sweep",
+        "silver",
+        "ember",
+        "oath",
+        "listen",
+        "rune",
+        "thorn",
+        "sap",
+        "axe",
+        "crow"
+      ]
+    }
+  },
+  "cards": [
+    {
+      "id": "cut",
+      "name": "Cięcie kordem",
+      "cost": 1,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "attack",
+          "target": "target",
+          "amount": 7
+        }
+      ]
+    },
+    {
+      "id": "parry",
+      "name": "Zasłona z jesionu",
+      "cost": 1,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "block",
+          "target": "self",
+          "amount": 7
+        }
+      ]
+    },
+    {
+      "id": "nick",
+      "name": "Rozcięcie ścięgna",
+      "cost": 1,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "attack",
+          "target": "target",
+          "amount": 4
+        },
+        {
+          "kind": "status",
+          "target": "target",
+          "status": "exposed",
+          "amount": 2,
+          "duration": 2
+        }
+      ]
+    },
+    {
+      "id": "wolf-fang",
+      "name": "Wilcze kły",
+      "cost": 1,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "attack",
+          "target": "target",
+          "amount": 3,
+          "hits": 2
+        }
+      ],
+      "rarity": "uncommon"
+    },
+    {
+      "id": "trip",
+      "name": "Podcięcie",
+      "cost": 1,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "attack",
+          "target": "target",
+          "amount": 4
+        },
+        {
+          "kind": "stun",
+          "target": "target",
+          "chance": 95
+        }
+      ],
+      "rarity": "uncommon"
+    },
+    {
+      "id": "sweep",
+      "name": "Szeroki zamach",
+      "cost": 2,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "attack",
+          "target": "all",
+          "amount": 7
+        }
+      ],
+      "rarity": "uncommon"
+    },
+    {
+      "id": "yew",
+      "name": "Jad z cisu",
+      "cost": 1,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "status",
+          "target": "target",
+          "status": "poison",
+          "amount": 4,
+          "duration": 3
+        }
+      ],
+      "rarity": "uncommon"
+    },
+    {
+      "id": "wash",
+      "name": "Woda spod korzeni",
+      "cost": 1,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "cleanse",
+          "target": "self"
+        },
+        {
+          "kind": "block",
+          "target": "self",
+          "amount": 5
+        },
+        {
+          "kind": "heal",
+          "target": "self",
+          "amount": 3
+        }
+      ],
+      "rarity": "uncommon",
+      "uses": 2
+    },
+    {
+      "id": "hush",
+      "name": "Zwiąż język",
+      "cost": 1,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "interrupt",
+          "target": "target",
+          "chance": 100
+        },
+        {
+          "kind": "attack",
+          "target": "target",
+          "amount": 5
+        }
+      ],
+      "rarity": "uncommon"
+    },
+    {
+      "id": "iron-bark",
+      "name": "Żelazna kora",
+      "cost": 2,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "block",
+          "target": "self",
+          "amount": 12
+        },
+        {
+          "kind": "counter",
+          "target": "self",
+          "amount": 4
+        }
+      ],
+      "rarity": "uncommon"
+    },
+    {
+      "id": "ram",
+      "name": "Cios tarczoburcy",
+      "cost": 2,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "breakBlock",
+          "target": "target",
+          "amount": 9
+        },
+        {
+          "kind": "attack",
+          "target": "target",
+          "amount": 13
+        }
+      ],
+      "rarity": "uncommon"
+    },
+    {
+      "id": "misdirect",
+      "name": "Na ostrze druha",
+      "cost": 1,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "redirect",
+          "target": "target",
+          "chance": 90
+        },
+        {
+          "kind": "block",
+          "target": "self",
+          "amount": 4
+        }
+      ],
+      "rarity": "uncommon"
+    },
+    {
+      "id": "silver",
+      "name": "Srebrny grot",
+      "cost": 1,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "attack",
+          "target": "target",
+          "amount": 8,
+          "piercing": true
+        }
+      ],
+      "rarity": "uncommon"
+    },
+    {
+      "id": "ember",
+      "name": "Ognista donica",
+      "cost": 2,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "attack",
+          "target": "all",
+          "amount": 5
+        },
+        {
+          "kind": "status",
+          "target": "all",
+          "status": "poison",
+          "amount": 2,
+          "duration": 2
+        }
+      ],
+      "rarity": "rare"
+    },
+    {
+      "id": "oath",
+      "name": "Przysięga popielna",
+      "cost": 1,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "block",
+          "target": "self",
+          "amount": 5
+        },
+        {
+          "kind": "status",
+          "target": "self",
+          "status": "might",
+          "amount": 2,
+          "duration": 2
+        }
+      ],
+      "rarity": "rare"
+    },
+    {
+      "id": "listen",
+      "name": "Oddech między uderzeniami",
+      "cost": 0,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "draw",
+          "target": "self",
+          "amount": 2
+        }
+      ],
+      "rarity": "uncommon",
+      "uses": 1
+    },
+    {
+      "id": "rune",
+      "name": "Ostatnia runa",
+      "cost": 1,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "block",
+          "target": "self",
+          "amount": 9
+        },
+        {
+          "kind": "cleanse",
+          "target": "self"
+        }
+      ],
+      "rarity": "rare",
+      "sacrifice": [
+        {
+          "kind": "block",
+          "target": "self",
+          "amount": 16
+        },
+        {
+          "kind": "cleanse",
+          "target": "self"
+        },
+        {
+          "kind": "energy",
+          "target": "self",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "thorn",
+      "name": "Korona z cierni",
+      "cost": 2,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "block",
+          "target": "self",
+          "amount": 9
+        },
+        {
+          "kind": "counter",
+          "target": "self",
+          "amount": 6
+        },
+        {
+          "kind": "status",
+          "target": "all",
+          "status": "weak",
+          "amount": 1,
+          "duration": 2
+        }
+      ],
+      "rarity": "rare"
+    },
+    {
+      "id": "sap",
+      "name": "Maść księżycowa",
+      "cost": 1,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "block",
+          "target": "self",
+          "amount": 5
+        },
+        {
+          "kind": "status",
+          "target": "self",
+          "status": "regeneration",
+          "amount": 3,
+          "duration": 2
+        }
+      ],
+      "rarity": "rare",
+      "uses": 1
+    },
+    {
+      "id": "axe",
+      "name": "Drewno i kość",
+      "cost": 3,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "attack",
+          "target": "target",
+          "amount": 10
+        },
+        {
+          "kind": "attack",
+          "target": "target",
+          "amount": 9
+        }
+      ],
+      "rarity": "rare"
+    },
+    {
+      "id": "sunder",
+      "name": "Pęknięcie spiżu",
+      "cost": 1,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "breakBlock",
+          "target": "target",
+          "amount": 6
+        },
+        {
+          "kind": "attack",
+          "target": "target",
+          "amount": 6
+        }
+      ],
+      "rarity": "uncommon"
+    },
+    {
+      "id": "crow",
+      "name": "Pazury kruka",
+      "cost": 2,
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "attack",
+          "target": "target",
+          "amount": 3,
+          "hits": 3
+        },
+        {
+          "kind": "status",
+          "target": "target",
+          "status": "exposed",
+          "amount": 2,
+          "duration": 2
+        }
+      ],
+      "rarity": "rare"
+    }
+  ],
+  "starters": [
+    {
+      "id": "hunter",
+      "name": "Łowczyni",
+      "description": "Serie cięć, Podatność i szybkie zdejmowanie osłon",
+      "cards": [
+        "cut",
+        "cut",
+        "parry",
+        "parry",
+        "nick",
+        "wolf-fang",
+        "trip",
+        "sweep"
+      ]
+    },
+    {
+      "id": "herbalist",
+      "name": "Zielarz",
+      "description": "Trucizna, Oczyszczenie i przetrwanie długich starć",
+      "cards": [
+        "cut",
+        "cut",
+        "parry",
+        "parry",
+        "yew",
+        "wash",
+        "sweep",
+        "hush"
+      ]
+    },
+    {
+      "id": "sentinel",
+      "name": "Strażniczka",
+      "description": "Kontry, ciężkie uderzenia i odbijanie ciosów na wrogów",
+      "cards": [
+        "cut",
+        "cut",
+        "parry",
+        "parry",
+        "iron-bark",
+        "ram",
+        "misdirect",
+        "hush"
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "id": "wolf",
+      "name": "Wilk o spiżowych zębach",
+      "level": 2,
+      "hp": 18,
+      "art": "/assets/black-pine-bells/wolf.png",
+      "intents": [
+        {
+          "kind": "attack",
+          "amount": 5
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 3,
+              "hits": 2
+            }
+          ]
+        },
+        {
+          "kind": "attack",
+          "amount": 6
+        }
+      ],
+      "gold": 7
+    },
+    {
+      "id": "pup",
+      "name": "Wilk popielny",
+      "level": 1,
+      "hp": 11,
+      "art": "/assets/black-pine-bells/pup.png",
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 2,
+              "hits": 2
+            }
+          ]
+        },
+        {
+          "kind": "attack",
+          "amount": 5
+        }
+      ],
+      "gold": 4
+    },
+    {
+      "id": "moth",
+      "name": "Ćma grobowa",
+      "level": 1,
+      "hp": 9,
+      "art": "/assets/black-pine-bells/moth.png",
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "status",
+              "target": "hero",
+              "status": "poison",
+              "amount": 2,
+              "duration": 2
+            }
+          ]
+        },
+        {
+          "kind": "attack",
+          "amount": 4
+        }
+      ],
+      "gold": 4
+    },
+    {
+      "id": "bramble",
+      "name": "Cierniarz",
+      "level": 2,
+      "hp": 23,
+      "art": "/assets/black-pine-bells/bramble.png",
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "block",
+              "target": "self",
+              "amount": 10
+            },
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 6
+            }
+          ]
+        },
+        {
+          "kind": "attack",
+          "amount": 9
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "block",
+              "target": "self",
+              "amount": 8
+            },
+            {
+              "kind": "status",
+              "target": "self",
+              "status": "regeneration",
+              "amount": 2,
+              "duration": 2
+            }
+          ],
+          "uses": 1,
+          "fallbackAttack": 8
+        }
+      ],
+      "gold": 8
+    },
+    {
+      "id": "wraith",
+      "name": "Niedopowiedziane imię",
+      "level": 2,
+      "hp": 20,
+      "art": "/assets/black-pine-bells/wraith.png",
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 5
+            },
+            {
+              "kind": "status",
+              "target": "hero",
+              "status": "weak",
+              "amount": 2,
+              "duration": 2
+            }
+          ]
+        },
+        {
+          "kind": "attack",
+          "amount": 8
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 7
+            },
+            {
+              "kind": "status",
+              "target": "hero",
+              "status": "exposed",
+              "amount": 1,
+              "duration": 2
+            }
+          ]
+        }
+      ],
+      "gold": 6
+    },
+    {
+      "id": "knight",
+      "name": "Rycerz nagrobny",
+      "level": 3,
+      "hp": 32,
+      "art": "/assets/black-pine-bells/knight.png",
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "block",
+              "target": "self",
+              "amount": 16
+            },
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 7
+            }
+          ]
+        },
+        {
+          "kind": "attack",
+          "amount": 12
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "block",
+              "target": "self",
+              "amount": 12
+            },
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 8
+            }
+          ]
+        },
+        {
+          "kind": "attack",
+          "amount": 13
+        }
+      ],
+      "gold": 13
+    },
+    {
+      "id": "torch",
+      "name": "Latarnik z orszaku",
+      "level": 2,
+      "hp": 17,
+      "art": "/assets/black-pine-bells/torch.png",
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "block",
+              "target": "ally",
+              "amount": 8
+            }
+          ]
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 6
+            },
+            {
+              "kind": "status",
+              "target": "hero",
+              "status": "exposed",
+              "amount": 2,
+              "duration": 2
+            }
+          ]
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "heal",
+              "target": "injured",
+              "amount": 8
+            }
+          ],
+          "uses": 1,
+          "fallbackAttack": 6
+        }
+      ],
+      "gold": 7
+    },
+    {
+      "id": "witch",
+      "name": "Wiedźma spod karpy",
+      "level": 3,
+      "hp": 22,
+      "art": "/assets/black-pine-bells/witch.png",
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "status",
+              "target": "hero",
+              "status": "poison",
+              "amount": 3,
+              "duration": 2
+            },
+            {
+              "kind": "block",
+              "target": "self",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "status",
+              "target": "ally",
+              "status": "might",
+              "amount": 2,
+              "duration": 2
+            },
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 5
+            }
+          ],
+          "uses": 2,
+          "fallbackAttack": 8
+        },
+        {
+          "kind": "attack",
+          "amount": 9
+        }
+      ],
+      "gold": 9
+    },
+    {
+      "id": "husk",
+      "name": "Kościany splot",
+      "level": 4,
+      "hp": 39,
+      "art": "/assets/black-pine-bells/husk.png",
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "block",
+              "target": "self",
+              "amount": 12
+            },
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 8
+            }
+          ]
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 5,
+              "hits": 3
+            }
+          ]
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "block",
+              "target": "self",
+              "amount": 14
+            },
+            {
+              "kind": "status",
+              "target": "self",
+              "status": "regeneration",
+              "amount": 3,
+              "duration": 2
+            }
+          ],
+          "uses": 1,
+          "fallbackAttack": 13
+        },
+        {
+          "kind": "attack",
+          "amount": 15
+        }
+      ],
+      "gold": 14
+    },
+    {
+      "id": "choir",
+      "name": "Kantor z brązu",
+      "level": 3,
+      "hp": 27,
+      "art": "/assets/black-pine-bells/choir.png",
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "block",
+              "target": "ally",
+              "amount": 11
+            }
+          ]
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "heal",
+              "target": "injured",
+              "amount": 10
+            }
+          ],
+          "special": "Pieśń zespolenia",
+          "uses": 2,
+          "fallbackAttack": 9
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 7
+            },
+            {
+              "kind": "status",
+              "target": "hero",
+              "status": "weak",
+              "amount": 1,
+              "duration": 2
+            }
+          ]
+        }
+      ],
+      "gold": 6
+    },
+    {
+      "id": "acolyte",
+      "name": "Głos spod posadzki",
+      "level": 2,
+      "hp": 21,
+      "art": "/assets/black-pine-bells/wraith.png",
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 7
+            },
+            {
+              "kind": "status",
+              "target": "hero",
+              "status": "exposed",
+              "amount": 2,
+              "duration": 2
+            }
+          ]
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 4,
+              "hits": 2
+            }
+          ]
+        },
+        {
+          "kind": "attack",
+          "amount": 10
+        }
+      ],
+      "gold": 0
+    },
+    {
+      "id": "abbot",
+      "name": "Opat Bez Ust",
+      "level": 5,
+      "hp": 105,
+      "art": "/assets/black-pine-bells/abbot.png",
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 8
+            },
+            {
+              "kind": "block",
+              "target": "self",
+              "amount": 7
+            }
+          ],
+          "prepares": "Głos po zmarłych"
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 17
+            },
+            {
+              "kind": "status",
+              "target": "hero",
+              "status": "poison",
+              "amount": 3,
+              "duration": 2
+            }
+          ],
+          "special": "Głos po zmarłych",
+          "uses": 1,
+          "fallbackAttack": 14
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 5,
+              "hits": 3
+            }
+          ]
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 15
+            },
+            {
+              "kind": "status",
+              "target": "hero",
+              "status": "weak",
+              "amount": 1,
+              "duration": 2
+            }
+          ]
+        }
+      ],
+      "gold": 0,
+      "phase": {
+        "atHp": 51,
+        "intents": [
+          {
+            "kind": "sequence",
+            "effects": [
+              {
+                "kind": "summon",
+                "target": "self",
+                "enemy": "acolyte"
+              },
+              {
+                "kind": "attack",
+                "target": "hero",
+                "amount": 10
+              }
+            ],
+            "special": "Zawołanie spod ziemi",
+            "uses": 1,
+            "fallbackAttack": 14
+          },
+          {
+            "kind": "sequence",
+            "effects": [
+              {
+                "kind": "attack",
+                "target": "hero",
+                "amount": 6,
+                "hits": 3
+              }
+            ]
+          },
+          {
+            "kind": "sequence",
+            "effects": [
+              {
+                "kind": "block",
+                "target": "self",
+                "amount": 11
+              },
+              {
+                "kind": "attack",
+                "target": "hero",
+                "amount": 17
+              }
+            ],
+            "prepares": "Koniec żałoby"
+          },
+          {
+            "kind": "sequence",
+            "effects": [
+              {
+                "kind": "attack",
+                "target": "hero",
+                "amount": 24
+              }
+            ],
+            "special": "Koniec żałoby"
+          }
+        ]
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "knife",
+      "name": "Nóż runiczny",
+      "slot": "weapon",
+      "rarity": "uncommon",
+      "attack": 1
+    },
+    {
+      "id": "sword",
+      "name": "Kord spod kurhanu",
+      "slot": "weapon",
+      "rarity": "rare",
+      "attack": 2
+    },
+    {
+      "id": "buckler",
+      "name": "Tarcza z ciemnego dębu",
+      "slot": "shield",
+      "rarity": "uncommon",
+      "defense": 1
+    },
+    {
+      "id": "iron",
+      "name": "Puklerz wielkiego dzwonu",
+      "slot": "shield",
+      "rarity": "rare",
+      "defense": 2
+    },
+    {
+      "id": "cloak",
+      "name": "Płaszcz z kruczych piór",
+      "slot": "armor",
+      "rarity": "uncommon",
+      "hp": 6
+    },
+    {
+      "id": "mail",
+      "name": "Kolczuga grabarza",
+      "slot": "armor",
+      "rarity": "rare",
+      "hp": 5,
+      "defense": 1
+    },
+    {
+      "id": "bead",
+      "name": "Paciorek z jarzębiny",
+      "slot": "amulet",
+      "rarity": "uncommon",
+      "hp": 4
+    },
+    {
+      "id": "wire",
+      "name": "Splot z wilczego srebra",
+      "slot": "amulet",
+      "rarity": "rare",
+      "attack": 1,
+      "hp": 3
+    },
+    {
+      "id": "tooth",
+      "name": "Ząb z kadzielnicy",
+      "slot": "amulet",
+      "rarity": "rare",
+      "defense": 1,
+      "hp": 2
+    }
+  ],
+  "expedition": {
+    "quests": [
+      {
+        "id": "signal",
+        "name": "Dym nad polaną",
+        "description": "Idź z Borzymem przez miedzę do wiechy. Masz dwa ruchy na dotarcie pod latarnię. Borzym przeprowadzi zgubionych przez furtę i zagłuszy jedno z wołań opata.",
+        "goal": {
+          "kind": "visit",
+          "site": "signal-post"
+        },
+        "limit": 2,
+        "clock": "moves",
+        "gold": 7,
+        "relief": 3,
+        "finale": {
+          "startBlock": 3,
+          "epilogue": "Borzym wyprowadził grupę przez furtę. Młynarka została z nim, aż umilkły dzwony."
+        },
+        "missed": "Furta zamknęła się przed zgubionymi. Borzym odnalazł ich dopiero rankiem przy skraju lasu."
+      },
+      {
+        "id": "lamps",
+        "name": "Póki palą się lampki",
+        "description": "Przejdź przez kryptę i dotrzyj do ossuarium w ciągu dwóch ruchów. Powroty zużywają czas. Ruta odprawi tam żałobników i osłoni cię na początku walki z opatem.",
+        "goal": {
+          "kind": "visit",
+          "site": "ossuary"
+        },
+        "limit": 2,
+        "clock": "moves",
+        "gold": 6,
+        "relief": 3,
+        "finale": {
+          "startBlock": 9,
+          "epilogue": "Ruta i żałobnicy odprowadzili zmarłych ostatnim światłem."
+        },
+        "missed": "Żałobnicy wrócili o świcie zapalić wygasłe lampki."
+      }
+    ],
+    "gate": {
+      "requires": [],
+      "weakenedBy": {
+        "quest": "signal",
+        "hp": 8
+      }
+    },
+    "modifiers": [
+      {
+        "id": "salt",
+        "name": "Cisza soli",
+        "discoveries": 3,
+        "enemyAttack": -1,
+        "startBlock": 3
+      }
+    ],
+    "merchant": {
+      "afterWins": [
+        2,
+        4,
+        5
+      ],
+      "selection": 4,
+      "stock": [
+        {
+          "id": "salve",
+          "kind": "heal",
+          "amount": 10,
+          "price": 8
+        },
+        {
+          "id": "burn",
+          "kind": "remove",
+          "price": 9
+        },
+        {
+          "id": "silver",
+          "kind": "card",
+          "card": "silver",
+          "price": 10
+        },
+        {
+          "id": "ember",
+          "kind": "card",
+          "card": "ember",
+          "price": 15
+        },
+        {
+          "id": "oath",
+          "kind": "card",
+          "card": "oath",
+          "price": 11
+        },
+        {
+          "id": "listen",
+          "kind": "card",
+          "card": "listen",
+          "price": 9
+        },
+        {
+          "id": "thorn",
+          "kind": "card",
+          "card": "thorn",
+          "price": 15
+        },
+        {
+          "id": "sap",
+          "kind": "card",
+          "card": "sap",
+          "price": 13
+        },
+        {
+          "id": "axe",
+          "kind": "card",
+          "card": "axe",
+          "price": 16
+        },
+        {
+          "id": "crow",
+          "kind": "card",
+          "card": "crow",
+          "price": 14
+        },
+        {
+          "id": "wash",
+          "kind": "card",
+          "card": "wash",
+          "price": 11
+        },
+        {
+          "id": "hush",
+          "kind": "card",
+          "card": "hush",
+          "price": 10
+        },
+        {
+          "id": "sunder",
+          "kind": "card",
+          "card": "sunder",
+          "price": 10
+        },
+        {
+          "id": "knife",
+          "kind": "item",
+          "item": "knife",
+          "price": 12
+        },
+        {
+          "id": "buckler",
+          "kind": "item",
+          "item": "buckler",
+          "price": 13
+        },
+        {
+          "id": "iron",
+          "kind": "item",
+          "item": "iron",
+          "price": 21
+        },
+        {
+          "id": "cloak",
+          "kind": "item",
+          "item": "cloak",
+          "price": 13
+        },
+        {
+          "id": "mail",
+          "kind": "item",
+          "item": "mail",
+          "price": 19
+        },
+        {
+          "id": "bead",
+          "kind": "item",
+          "item": "bead",
+          "price": 11
+        },
+        {
+          "id": "wire",
+          "kind": "item",
+          "item": "wire",
+          "price": 20
+        },
+        {
+          "id": "tooth",
+          "kind": "item",
+          "item": "tooth",
+          "price": 17
+        }
+      ]
+    },
+    "story": {
+      "intro": "Dzwon opuszczonego opactwa zadźwięczał po zmroku. Młynarka rozpoznała w nim własne imię. Wstała od stołu, zostawiła chleb w piecu i poszła między sosny. Od tej pory przed każdym uderzeniem ktoś we wsi przestaje mówić. Wejdź do boru, zanim dzwon zawoła następną osobę.",
+      "briefing": "Kantor osłania i leczy opata. Przerwij pierwsze uderzenie dzwonu albo szybko zrań opata, by wymusić zmianę fazy. Ranny opat przyzwie kolejny głos.",
+      "epilogue": "Opat upada. Dzwonnica porusza się na wietrze, lecz sznur pod spiżem ani drgnie. Przy pierwszym brzasku bór oddaje ścieżkę do wsi.",
+      "chapters": [
+        {
+          "id": "names",
+          "slot": 1,
+          "title": "Czyje imię dzwoni?",
+          "objective": "Zbadaj kapliczkę, w której zapisano pierwsze zawołane imię.",
+          "recap": "Dzwon wzywa żywych w kolejności z księgi pogrzebów. Imiona dopisano na odwrocie starych wpisów zatwierdzonych pieczęcią opata.",
+          "room": {
+            "kind": "event",
+            "name": "Kapliczka bez krzyża",
+            "description": "Na tabliczce pogrzebowej wyryto imię żyjącej młynarki. Nad nim tli się wosk z pieczęcią opactwa, opuszczonego od stu lat.",
+            "preview": "Ślad opata · energia lub karta i leczenie",
+            "event": [
+              {
+                "id": "ember",
+                "label": "Przyjmij żar spod pieczęci",
+                "outcome": "Żar wsiąka w dłoń. Czujesz, jak każde uderzenie dzwonu dodaje ci sił, a głos podąża za tobą między drzewa.",
+                "energy": 1,
+                "hp": -3,
+                "pressure": 1
+              },
+              {
+                "id": "prayer",
+                "label": "Zabierz zapieczętowaną modlitwę",
+                "outcome": "Na pergaminie odczytujesz modlitwę przeciw głosowi. Pod pieczęcią widnieje też data pierwszego pogrzebu.",
+                "hp": 8,
+                "card": "rune"
+              }
+            ]
+          }
+        },
+        {
+          "id": "coffin",
+          "slot": 3,
+          "title": "Pusty grób",
+          "objective": "Przejdź przez cmentarz i otwórz trumnę pierwszego opata.",
+          "recap": "W trumnie leżał organowy miech i odlew języka. Opat siedzi w dzwonnicy, a pochowane przed wiekiem głosy przemawiają za niego.",
+          "room": {
+            "kind": "battle",
+            "name": "Grób z wybitym wiekiem",
+            "description": "Mokre korzenie oplotły trumnę od środka. Cierniarz zagradza przejście. Przy murze Iwo z Wroniej Kompanii czeka, aż ścieżka będzie wolna.",
+            "preview": "Cierniarz · blok i Regeneracja · po walce handlarz",
+            "enemies": [
+              "bramble"
+            ]
+          }
+        },
+        {
+          "id": "ledger",
+          "slot": 8,
+          "title": "Księga dwóch długów",
+          "objective": "Odczytaj przeciwległe strony księgi w krypcie.",
+          "recap": "Opat przywiązał głosy zmarłych do spiżu, żeby bór nie pochłonął wsi. Stare głosy wyczerpały się. Teraz dzwony chcą zastąpić je głosami żywych.",
+          "room": {
+            "kind": "event",
+            "name": "Krypta odlewników",
+            "description": "Na rewersie księgi ta sama ręka prowadziła dwa rachunki. Z lewej są imiona zmarłych. Z prawej widnieją żywi, wpisani jako ich zastępcy.",
+            "preview": "Prawda o dzwonach · energia, ukojenie klątwy albo karta",
+            "event": [
+              {
+                "id": "voice",
+                "label": "Złóż ofiarę za jeden ze starych głosów",
+                "outcome": "Głos zamilkł w spiżu. W tobie odzywa się, ilekroć potrzebujesz siły.",
+                "energy": 1,
+                "gold": -9,
+                "hp": 4
+              },
+              {
+                "id": "erase",
+                "label": "Skreśl pierwsze imiona żywych",
+                "outcome": "Spiż na chwilę stygnie. Kilka nazwisk znika z prawej strony księgi.",
+                "pressure": -4,
+                "hp": 9
+              },
+              {
+                "id": "shard",
+                "label": "Odbij zapis z pękniętego dzwonu",
+                "outcome": "Ze szczeliny wyjmujesz odłamek i zachowujesz słowa, które więziły głos.",
+                "card": "sunder",
+                "gold": 5
+              }
+            ]
+          }
+        },
+        {
+          "id": "verdict",
+          "slot": 11,
+          "title": "Wyrok dla dzwonów",
+          "objective": "Zdecyduj, co ma się stać z imionami uwięzionymi w spiżu.",
+          "recap": "Przygotowano rytuał, który rozwiąże pakt po pokonaniu opata.",
+          "room": {
+            "kind": "event",
+            "name": "Krąg z wykutymi imionami",
+            "description": "W odlewniczym piecu tli się ogień. Rozbity spiż nie zawoła już żywych. Jeżeli chcesz oddać zmarłym ich własne głosy, musisz przygotować dla nich drogę ze srebra albo przyjąć część ciężaru na siebie.",
+            "preview": "Wybór na finał · los uwięzionych głosów",
+            "event": [
+              {
+                "id": "break",
+                "label": "Rozbij spiż z imionami",
+                "outcome": "Więzy pękają. Opat traci część siły, a napisy ze spiżu osypują się w palenisko.",
+                "pressure": -2,
+                "finale": {
+                  "bossHp": 15,
+                  "epilogue": "Z dzwonów zostały nieme odłamki. Na cmentarzu rodziny odtwarzają imiona z pamięci."
+                }
+              },
+              {
+                "id": "silver",
+                "label": "Wyłóż krąg srebrem z sakiewki",
+                "outcome": "Srebrny krąg tłumi nadchodzące uderzenie. Zmarli mają którędy odejść, gdy upadnie opat.",
+                "gold": -16,
+                "hp": 7,
+                "finale": {
+                  "startBlock": 15,
+                  "epilogue": "Głosy wróciły do rodzin na jedno pożegnanie. O świcie krąg był pusty."
+                }
+              },
+              {
+                "id": "carry",
+                "label": "Przyjmij ciężar głosów",
+                "outcome": "Głosy przechodzą przez ciebie. Zostawiają siłę i cichą prośbę, żeby wyprowadzić je z lasu.",
+                "hp": -7,
+                "energy": 1,
+                "finale": {
+                  "startBlock": 5,
+                  "epilogue": "Na skraju boru powtarzasz imiona zmarłych. Przy ostatnim imieniu wreszcie słyszysz własny oddech."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "pressure": {
+      "name": "Klątwa dzwonów",
+      "discovery": 1,
+      "reason": "W głębi boru wezwanie dzwonu staje się głośniejsze.",
+      "recovery": "Klątwa cichnie między sosnami.",
+      "tiers": [
+        {
+          "at": 6,
+          "detail": "Dźwięk przerywa sen. Odpoczynek daje o 2 PŻ mniej.",
+          "restPenalty": 2
+        },
+        {
+          "at": 12,
+          "detail": "Szepty spod ziemi utrudniają sen. Odpoczynek daje o 4 PŻ mniej.",
+          "restPenalty": 4
+        },
+        {
+          "at": 18,
+          "detail": "Każda drzemka kończy się cudzym imieniem. Odpoczynek daje o 6 PŻ mniej.",
+          "restPenalty": 6
+        }
+      ]
+    }
+  },
+  "generation": {
+    "size": [
+      23,
+      23
+    ],
+    "mainPath": [
+      14,
+      14
+    ],
+    "required": [
+      "battle",
+      "event",
+      "npc",
+      "battle",
+      "rest",
+      "battle",
+      "chest",
+      "trap",
+      "event",
+      "battle",
+      "npc",
+      "event"
+    ],
+    "counts": {
+      "battle": [
+        6,
+        6
+      ],
+      "rest": [
+        2,
+        2
+      ],
+      "chest": [
+        2,
+        2
+      ],
+      "npc": [
+        3,
+        3
+      ],
+      "trap": [
+        1,
+        1
+      ],
+      "event": [
+        7,
+        7
+      ]
+    },
+    "templates": {
+      "entrance": [],
+      "boss": [],
+      "battle": [],
+      "rest": [],
+      "empty": []
+    },
+    "route": {
+      "spine": [
+        [
+          {
+            "kind": "entrance",
+            "name": "Krzyż u granicy boru",
+            "description": "Na pniu ktoś wydrapał imiona tych, którzy poszli za dzwonem. Kielich zostawiony na krzyżu drga przy każdym uderzeniu.",
+            "preview": "Wejście do Boru"
+          }
+        ],
+        [
+          {
+            "kind": "battle",
+            "name": "Wilczy przesmyk",
+            "description": "Ślady bosych stóp znikają pod ciałem sarny. Dwa wilki odwracają się naraz.",
+            "preview": "Dwa wilki · krótkie serie uderzeń",
+            "enemies": [
+              "wolf",
+              "pup"
+            ]
+          },
+          {
+            "kind": "battle",
+            "name": "Zarodnikowy wykrot",
+            "description": "Wilk węszy przy wykrocie. Z ciemnej kory odrywa się szara ćma.",
+            "preview": "Wilk i ćma · seria i Trucizna",
+            "enemies": [
+              "wolf",
+              "moth"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "event"
+          }
+        ],
+        [
+          {
+            "kind": "npc",
+            "name": "Przystanek smolarza",
+            "description": "Borzym widział młynarkę idącą za dzwonem. Przez dwa uderzenia utrzyma otwartą furtę dla tych, którzy zagubili się w dymie.",
+            "preview": "Borzym · misja poboczna na dwa ruchy",
+            "npc": {
+              "name": "Borzym",
+              "quest": "signal"
+            }
+          }
+        ],
+        [
+          {
+            "kind": "battle"
+          }
+        ],
+        [
+          {
+            "kind": "rest",
+            "name": "Rozstaj pod szubienicą",
+            "description": "Kamienny trakt prowadzi do nagrobnego rycerza i skrzyni straży. Wzdłuż znaków z soli można obejść trakt przez las. Tam przyjdzie się mierzyć z watahą i klątwą.",
+            "preview": "Rozstaj · krótszy trakt ze sprzętem lub leśne obejście z pomocą",
+            "heal": 10
+          }
+        ],
+        [
+          {
+            "kind": "battle",
+            "name": "Kamienny trakt",
+            "description": "Rycerz opiera miecz o nagrobek, a latarnik ustawia się za jego tarczą. Przy siodle wisi klucz do żelaznej skrzyni.",
+            "preview": "Trakt · rycerz i jego wsparcie · dalej wyposażenie",
+            "enemies": [
+              "knight",
+              "torch"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "chest",
+            "name": "Toboły straży",
+            "description": "Na końskim derku zostały płaszcz i mieszek drobnych.",
+            "preview": "Skrzynia · płaszcz i złoto",
+            "loot": {
+              "item": "cloak",
+              "gold": 8
+            }
+          },
+          {
+            "kind": "chest",
+            "name": "Skrzynia grabarza",
+            "description": "W skrzyni pod woskiem leży tarcza z ciemnego dębu.",
+            "preview": "Skrzynia · tarcza i złoto",
+            "loot": {
+              "item": "buckler",
+              "gold": 8
+            }
+          }
+        ],
+        [
+          {
+            "kind": "trap",
+            "name": "Mostek na żelaznych szczękach",
+            "description": "Na balustradzie wisi napięty rzemień. Poniżej ktoś zasypał zapadkę świeżymi liśćmi.",
+            "preview": "Pułapka · odczytaj ślady mechanizmu",
+            "trap": {
+              "damage": 6,
+              "toll": 4,
+              "check": {
+                "stat": "defense",
+                "minimum": 2
+              },
+              "mechanism": {
+                "clue": "Rzemień został podciągnięty aż do sprężyny. Luźny klin pod sprężyną można wcisnąć głębiej, by ją unieruchomić.",
+                "parts": [
+                  "Przetnij rzemień",
+                  "Dociśnij klin pod sprężyną"
+                ],
+                "safe": 1
+              }
+            }
+          }
+        ],
+        [
+          {
+            "kind": "event"
+          }
+        ],
+        [
+          {
+            "kind": "battle",
+            "name": "Nawa z korzeni",
+            "description": "Korzenie wyrywają z nawy płytę za płytą. Zielone światło wiedźmy spływa po żebrach Kościanego Splotu. Pod filarem czeka Marta z Wroniej Kompanii.",
+            "preview": "Elita · wielokrotne uderzenia i Trucizna · po walce handlarz",
+            "enemies": [
+              "husk",
+              "witch"
+            ]
+          },
+          {
+            "kind": "battle",
+            "name": "Płyty zwrócone ku ziemi",
+            "description": "Rycerz słucha głosu spod posadzki. Każde słowo sprawia, że ciężej unieść broń. Pod filarem czeka Marta z Wroniej Kompanii.",
+            "preview": "Ciężka obrona · Osłabienie · po walce handlarz",
+            "enemies": [
+              "knight",
+              "wraith"
+            ]
+          }
+        ],
+        [
+          {
+            "kind": "npc",
+            "name": "Ława przy kostnicy",
+            "description": "Ruta zasłania okna, żeby ostatni żałobnicy mogli opuścić kostnicę. Ich lampki gasną w ossuarium za kryptą. Do środka wdarły się dwa upiory.",
+            "preview": "Ruta · pomoc i misja czasowa",
+            "npc": {
+              "name": "Ruta",
+              "quest": "lamps",
+              "heal": 9
+            }
+          }
+        ],
+        [
+          {
+            "kind": "event"
+          }
+        ],
+        [
+          {
+            "kind": "boss",
+            "name": "Dzwonnica w czarnych sosnach",
+            "description": "Opat Bez Ust stoi pod dzwonem. Kantor zaciska dłoń na sznurze. Gdy zabraknie spiżu, opat sięgnie po głosy spod posadzki.",
+            "preview": "Opat i Kantor · dzwon i posiłki",
+            "enemies": [
+              "abbot",
+              "choir"
+            ],
+            "objective": {
+              "kind": "prevent",
+              "name": "Powstrzymaj pierwsze uderzenie dzwonu",
+              "enemy": "abbot",
+              "special": "Głos po zmarłych",
+              "turns": 2,
+              "gold": 1,
+              "success": "Dzwon milczy. Opat nie przywołał następnego żywego imienia.",
+              "failure": "Dzwon odpowiada opatowi. Głos nadchodzi z doliny.",
+              "finale": {
+                "success": "W dolinie nikt już nie usłyszał swojego imienia z dzwonnicy.",
+                "failure": "Młynarka odzyskała głos o świcie, gdy przebrzmiało ostatnie echo dzwonu."
+              }
+            }
+          }
+        ]
+      ],
+      "branches": [
+        {
+          "from": 3,
+          "side": -1,
+          "rooms": [
+            [
+              {
+                "kind": "event",
+                "name": "Popielna miedza",
+                "description": "Z dołu widać wiechę, na której wieszano latarnię. Wiatr wciska dym między sosny.",
+                "preview": "Do wiechy został jeden ruch",
+                "event": [
+                  {
+                    "id": "open",
+                    "label": "Rozgarnij tlące się gałęzie",
+                    "outcome": "Dym schodzi z miedzy. Ktoś po drugiej stronie odpowiada kaszlem.",
+                    "hp": -2,
+                    "modifier": "salt"
+                  },
+                  {
+                    "id": "leave",
+                    "label": "Idź skrajem dymu",
+                    "outcome": "Wiecha wyłania się za ostatnim rzędem sosen."
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "kind": "event",
+                "name": "Wiecha nad polaną",
+                "description": "Tu kiedyś sygnalizowano nocny powrót z wypału. Z polany widać ludzi szukających furty.",
+                "preview": "Cel Borzyma · tutaj wypatrują znaku",
+                "event": [
+                  {
+                    "id": "water",
+                    "label": "Podaj ocalonym bukłak",
+                    "outcome": "Młynarka oddaje ci bukłak napełniony wodą spod głogu.",
+                    "hp": 5
+                  },
+                  {
+                    "id": "talisman",
+                    "label": "Zabierz modlitwę z wiechy",
+                    "outcome": "Pod daszkiem został ostatni pergamin smolarzy. Ich modlitwa pomaga przerwać głos dzwonu.",
+                    "card": "hush"
+                  }
+                ],
+                "site": "signal-post"
+              }
+            ]
+          ]
+        },
+        {
+          "from": 5,
+          "to": 9,
+          "side": 1,
+          "rooms": [
+            [
+              {
+                "kind": "event",
+                "name": "Ścieżka białej soli",
+                "description": "Biała kreska prowadzi pod niskimi gałęziami. W pęknięciu kory widać zapisany przez mnichów znak, który można oczyścić.",
+                "preview": "Leśne obejście · można przytłumić klątwę",
+                "event": [
+                  {
+                    "id": "clean",
+                    "label": "Zetrzyj klątwę z kory",
+                    "outcome": "Sól zasyczała. Za następnym zakrętem kroki nareszcie brzmią jak twoje.",
+                    "use": {
+                      "effect": "cleanse"
+                    },
+                    "pressure": -4,
+                    "modifier": "salt"
+                  },
+                  {
+                    "id": "pay",
+                    "label": "Obsyp srebrem korzenie",
+                    "outcome": "Korzenie przebijają srebro. Na krótko zapada cisza.",
+                    "gold": -7,
+                    "pressure": -3
+                  },
+                  {
+                    "id": "walk",
+                    "label": "Idź wzdłuż białej kreski",
+                    "outcome": "Dzwon odpowiada echem w sękach. Kreska wciąż wskazuje drogę."
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "kind": "battle",
+                "name": "Zlot pod martwą sosną",
+                "description": "Dwie ćmy siadają na grzbiecie wilka. Z ich skrzydeł sypie się trujący pył.",
+                "preview": "Trzech wrogów · ataki obszarowe i Oczyszczenie",
+                "enemies": [
+                  "pup",
+                  "moth",
+                  "moth"
+                ]
+              },
+              {
+                "kind": "battle",
+                "name": "Wykrot kości",
+                "description": "Dwa mniejsze wilki bronią wykrotu. Wiedźma podrzuca im garść suchego popiołu.",
+                "preview": "Trzech wrogów · odkryta wiedźma wzmacnia watahę",
+                "enemies": [
+                  "pup",
+                  "witch",
+                  "pup"
+                ]
+              }
+            ],
+            [
+              {
+                "kind": "rest",
+                "name": "Gniazdo z mchu",
+                "description": "Z tych gałęzi zwisa tylko mech. Pod korzeniami przesypiał zimy węglarz.",
+                "preview": "Spokojne miejsce na odpoczynek",
+                "heal": 10
+              }
+            ],
+            [
+              {
+                "kind": "npc",
+                "name": "Szałas Wronki",
+                "description": "Dawna zielarka opactwa mieszka tam, gdzie cis rośnie pod wiatr. Pamięta, komu opat odmówił ostatniego namaszczenia.",
+                "preview": "Zielarka · pomoc przed kryptą",
+                "npc": {
+                  "name": "Wronka",
+                  "heal": 7
+                }
+              }
+            ],
+            [
+              {
+                "kind": "event",
+                "name": "Drzewo z wbitymi grotami",
+                "description": "W pniu tkwią strzały dawnej straży. Jedna wciąż nosi srebrny grot, ale otaczają go ruchliwe ciernie.",
+                "preview": "Srebrny grot · ryzykowne znalezisko lub bezpieczne przejście",
+                "event": [
+                  {
+                    "id": "take",
+                    "label": "Wyciągnij srebrny grot",
+                    "outcome": "Grot odchodzi wraz z kawałkiem kory. Srebro nadaje się do walki w krypcie.",
+                    "card": "silver",
+                    "risk": {
+                      "chance": 80,
+                      "hp": 6,
+                      "text": "Pień zacisnął się na dłoni. Grot znika między cierniami."
+                    }
+                  },
+                  {
+                    "id": "leave",
+                    "label": "Zostaw grot na miejscu",
+                    "outcome": "Omijasz najgęstsze ciernie i wychodzisz przed kryptą."
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "from": 11,
+          "side": -1,
+          "rooms": [
+            [
+              {
+                "kind": "battle",
+                "name": "Niespalona krypta",
+                "description": "Głos spod posadzki usiłuje wykrzyczeć swoje prawdziwe imię. Rycerz odwraca w twoją stronę nagrobny miecz.",
+                "preview": "Ryzykowna odnoga · wróg na czas i broń za kryptą",
+                "enemies": [
+                  "acolyte",
+                  "knight"
+                ],
+                "objective": {
+                  "kind": "defeat",
+                  "name": "Ucisz głos w dwie tury",
+                  "enemy": "acolyte",
+                  "turns": 2,
+                  "gold": 9,
+                  "success": "Głos zdążył wybrzmieć tylko w krypcie.",
+                  "failure": "Echo niesie głos do następnych kurhanów.",
+                  "failurePressure": 2
+                }
+              }
+            ],
+            [
+              {
+                "kind": "chest",
+                "name": "Ossuarium Ruty",
+                "site": "ossuary",
+                "description": "Żałobnicy czekają przy dopalających się lampkach. Pod świecami leży kord komesa, ostatni dar od zbrojnych z kostnicy.",
+                "preview": "Cel Ruty · skrzynia z kordem i złotem",
+                "loot": {
+                  "item": "sword",
+                  "gold": 5
+                }
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "upgrades": {
+    "limit": 2,
+    "everyWins": 2,
+    "price": 8,
+    "pool": [
+      {
+        "id": "edge",
+        "name": "Srebrzenie ostrza",
+        "repeats": 2,
+        "group": "power",
+        "operation": {
+          "kind": "amount",
+          "effect": "attack",
+          "amount": 2
+        }
+      },
+      {
+        "id": "brace",
+        "name": "Druga warstwa skóry",
+        "repeats": 2,
+        "operation": {
+          "kind": "amount",
+          "effect": "block",
+          "amount": 2
+        }
+      },
+      {
+        "id": "venom",
+        "name": "Zagęszczenie wywaru",
+        "repeats": 1,
+        "operation": {
+          "kind": "amount",
+          "effect": "status",
+          "amount": 1
+        }
+      },
+      {
+        "id": "lingering",
+        "name": "Przedłużenie uroku",
+        "repeats": 1,
+        "operation": {
+          "kind": "duration",
+          "amount": 1
+        }
+      },
+      {
+        "id": "point",
+        "name": "Zaostrzony sztych",
+        "repeats": 1,
+        "group": "attack-style",
+        "operation": {
+          "kind": "piercing"
+        }
+      },
+      {
+        "id": "echo",
+        "name": "Powtórzone cięcie",
+        "repeats": 1,
+        "group": "attack-style",
+        "operation": {
+          "kind": "hit"
+        }
+      },
+      {
+        "id": "balance",
+        "name": "Wyważenie rękojeści",
+        "repeats": 1,
+        "group": "attack-style",
+        "operation": {
+          "kind": "discount"
+        }
+      },
+      {
+        "id": "ash",
+        "name": "Pieczęć z popiołu",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "cleanse",
+            "target": "self"
+          }
+        }
+      },
+      {
+        "id": "hook",
+        "name": "Hak na tarczę",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "breakBlock",
+            "target": "target",
+            "amount": 3
+          }
+        }
+      },
+      {
+        "id": "barb",
+        "name": "Cierń pod tarczą",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "counter",
+            "target": "self",
+            "amount": 2
+          }
+        }
+      }
+    ]
+  }
+}

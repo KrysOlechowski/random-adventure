@@ -188,7 +188,7 @@ export interface Expedition {
   gate?: { requires: string[]; weakenedBy?: { quest: string; hp: number } }
   modifiers?: WorldModifier[]
   merchant?: { afterWins: number[]; extraChance?: number; stock: MerchantOffer[]; selection?: number }
-  pressure?: { name: string; discovery: number; reason: string; tiers: { at: number; detail: string; restPenalty?: number }[] }
+  pressure?: { name: string; discovery: number; reason: string; recovery?: string; tiers: { at: number; detail: string; restPenalty?: number }[] }
   story?: {
     intro: string
     briefing: string

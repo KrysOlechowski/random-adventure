@@ -50,6 +50,8 @@ export default function App() {
   const completedChapter = view.story?.completed.find(chapter => chapter.roomId === view.room.id)
   const threat = adventure.rules.threat
   const threatHelp = `Rośnie przy pierwszym wejściu do komnaty. Premia dla wrogów w zwykłych walkach wynosi +${view.threatBonus.hpPercent}% PŻ i +${view.threatBonus.attack} do obrażeń ataku.`
+  const threatUnit = view.pressure ? 'pkt zagrożenia' : 'nowych komnat'
+  const threatDetail = threat && `${threatHelp} Co ${threat.hpEvery} ${threatUnit} wrogowie zyskują +${threat.hpStepPercent}% PŻ (maks. +${threat.hpMaxPercent}%). Co ${threat.attackEvery} ${threatUnit} wrogowie zyskują +1 do obrażeń ataku (maks. +${threat.attackMax}). Boss ma własne statystyki.`
   const [modal, setModal] = useState<Modal | null>(null)
   const [sacrificeKey, setSacrificeKey] = useState<number | null>(null)
   const sacrifice = view.combat?.hand.find(card => card.canSacrifice && card.key === sacrificeKey)
@@ -107,7 +109,7 @@ export default function App() {
         <Counter Icon={Coins} label="Złoto" value={view.gold} />
         {adventure.rules.maxEnergy !== undefined && <Counter Icon={Zap} label="Energia na turę" value={view.battleRules.energy} />}
         <Counter Icon={MapIcon} label="Komnaty" value={`${view.explored} / ${view.total}`} />
-        {threat && <Counter Icon={Flame} accent="threat" label="Zagrożenie" value={view.threat}
+        {threat && <Counter Icon={Flame} accent="threat" label={view.pressure?.name ?? 'Zagrożenie'} value={view.threat}
           hint={threatHelp} />}
       </div>
       <button className={styles.menuButton} onClick={() => open('menu')} aria-label="Menu gry"><Menu size={19} /><span>Menu</span></button>
@@ -195,14 +197,15 @@ export default function App() {
             </button>
           })}
         </section>}
-        {threat && <section className={styles.quest}>
-          <h3><Hint className={styles.threatLabel}
-            description={`${threatHelp} Co ${threat.hpEvery} nowych komnat wrogowie zyskują +${threat.hpStepPercent}% PŻ (maks. +${threat.hpMaxPercent}%). Co ${threat.attackEvery} nowych komnat zyskują +1 do obrażeń ataku (maks. +${threat.attackMax}). Boss ma własne statystyki.`}>
+        {threatDetail && !view.pressure && <section className={styles.quest}>
+          <h3><Hint className={styles.threatLabel} description={threatDetail}>
             Zagrożenie <span aria-hidden="true">· {view.threat}</span>
           </Hint></h3>
         </section>}
         {view.pressure && <section className={styles.quest}>
-          <h3>{view.pressure.name} · {view.pressure.value}</h3>
+          <h3>{threatDetail ? <Hint className={styles.threatLabel} description={threatDetail}>
+            {view.pressure.name} <span aria-hidden="true">· {view.pressure.value}</span>
+          </Hint> : `${view.pressure.name} · ${view.pressure.value}`}</h3>
           <p>+{view.pressure.discovery} przy odkryciu komnaty. {view.pressure.reason}</p>
           {view.pressure.current && <p>{view.pressure.current.detail}</p>}
           {view.pressure.next && <p>Próg {view.pressure.next.at} · {view.pressure.next.detail}</p>}

@@ -1,0 +1,489 @@
+{
+  "status": "PASS",
+  "engineVersion": 5,
+  "adventure": {
+    "id": "black-pine-bells",
+    "sourceVersion": 1,
+    "version": 1
+  },
+  "simulations": 700,
+  "sample": {
+    "training": 210,
+    "holdout": 280,
+    "competentHoldout": 240,
+    "benchmarkPerSize": 42,
+    "trainSeed": 856000,
+    "holdoutSeed": 857000,
+    "mapValidationPerProfile": 256,
+    "policies": {
+      "combat": "strategy-default",
+      "expedition": "strategy-default"
+    }
+  },
+  "targets": {
+    "winRate": [
+      0.4,
+      0.6
+    ],
+    "purchases": [
+      1,
+      3.8
+    ],
+    "maxDeckGap": 0.25
+  },
+  "baseline": {
+    "planning": {
+      "decisions": 2424,
+      "states": 40030,
+      "limited": 0,
+      "limitedRate": 0,
+      "averageStates": 16.514
+    },
+    "simulations": 210,
+    "winRate": 0.5524,
+    "winInterval95": [
+      0.4848,
+      0.6181
+    ],
+    "bossRate": 0.7857,
+    "averageRooms": 16.3095,
+    "outcomes": {
+      "win": 116,
+      "defeat": 94
+    },
+    "fights": {
+      "fights": 1106,
+      "winRate": 0.915,
+      "averageHpLost": 15.4611,
+      "averageHpHealed": 3.2432,
+      "averageTurns": 4.3436,
+      "averageHpAfter": 31.2179
+    },
+    "economy": {
+      "averageGoldEarned": 81.5857,
+      "averageGoldSpent": 68.0667,
+      "averageGoldLeft": 19.519,
+      "merchantReachRate": 1,
+      "averagePurchasesWhenTradingAvailable": 3.7619,
+      "averageItemsBought": 1.5429
+    }
+  },
+  "holdout": {
+    "planning": {
+      "decisions": 2868,
+      "states": 45848,
+      "limited": 0,
+      "limitedRate": 0,
+      "averageStates": 15.9861
+    },
+    "simulations": 240,
+    "winRate": 0.5333,
+    "winInterval95": [
+      0.4702,
+      0.5954
+    ],
+    "bossRate": 0.7875,
+    "averageRooms": 16.2625,
+    "outcomes": {
+      "win": 128,
+      "defeat": 112
+    },
+    "fights": {
+      "fights": 1260,
+      "winRate": 0.9111,
+      "averageHpLost": 15.4667,
+      "averageHpHealed": 3.3865,
+      "averageTurns": 4.3056,
+      "averageHpAfter": 31.1111
+    },
+    "economy": {
+      "averageGoldEarned": 80.6,
+      "averageGoldSpent": 68.7,
+      "averageGoldLeft": 17.9,
+      "merchantReachRate": 1,
+      "averagePurchasesWhenTradingAvailable": 3.7958,
+      "averageItemsBought": 1.5333
+    }
+  },
+  "lateFights": {
+    "fights": 166,
+    "winRate": 0.8313,
+    "averageHpLost": 14.747,
+    "averageHpHealed": 2.988,
+    "averageTurns": 3.8916,
+    "averageHpAfter": 32.0542,
+    "turnsAtLeastSeven": 7
+  },
+  "byStrategy": {
+    "balanced": {
+      "simulations": 40,
+      "winRate": 1,
+      "bossRate": 1
+    },
+    "offense": {
+      "simulations": 40,
+      "winRate": 0.025,
+      "bossRate": 0.3
+    },
+    "defense": {
+      "simulations": 40,
+      "winRate": 0.875,
+      "bossRate": 0.975
+    },
+    "explore": {
+      "simulations": 40,
+      "winRate": 0.625,
+      "bossRate": 0.925
+    },
+    "rush": {
+      "simulations": 40,
+      "winRate": 0,
+      "bossRate": 0.525
+    },
+    "cautious": {
+      "simulations": 40,
+      "winRate": 0.675,
+      "bossRate": 1
+    },
+    "random": {
+      "simulations": 40,
+      "winRate": 0,
+      "bossRate": 0
+    }
+  },
+  "decks": {
+    "3": {
+      "simulations": 42,
+      "winRate": 0.5952,
+      "bossRate": 0.8571,
+      "outcomes": {
+        "win": 25,
+        "defeat": 17
+      },
+      "winInterval95": [
+        0.4449,
+        0.7296
+      ],
+      "starters": [
+        {
+          "id": "hunter",
+          "cards": [
+            "cut",
+            "cut",
+            "parry"
+          ]
+        },
+        {
+          "id": "herbalist",
+          "cards": [
+            "cut",
+            "cut",
+            "parry"
+          ]
+        },
+        {
+          "id": "sentinel",
+          "cards": [
+            "cut",
+            "cut",
+            "parry"
+          ]
+        }
+      ],
+      "byStartingDeck": {
+        "hunter": {
+          "simulations": 42,
+          "outcomes": {
+            "win": 25,
+            "defeat": 17
+          }
+        }
+      }
+    },
+    "4": {
+      "simulations": 42,
+      "winRate": 0.6429,
+      "bossRate": 0.9048,
+      "outcomes": {
+        "win": 27,
+        "defeat": 15
+      },
+      "winInterval95": [
+        0.4917,
+        0.7701
+      ],
+      "starters": [
+        {
+          "id": "hunter",
+          "cards": [
+            "cut",
+            "cut",
+            "parry",
+            "parry"
+          ]
+        },
+        {
+          "id": "herbalist",
+          "cards": [
+            "cut",
+            "cut",
+            "parry",
+            "parry"
+          ]
+        },
+        {
+          "id": "sentinel",
+          "cards": [
+            "cut",
+            "cut",
+            "parry",
+            "parry"
+          ]
+        }
+      ],
+      "byStartingDeck": {
+        "hunter": {
+          "simulations": 42,
+          "outcomes": {
+            "win": 27,
+            "defeat": 15
+          }
+        }
+      }
+    },
+    "5": {
+      "simulations": 42,
+      "winRate": 0.8095,
+      "bossRate": 0.9524,
+      "outcomes": {
+        "win": 34,
+        "defeat": 8
+      },
+      "winInterval95": [
+        0.667,
+        0.9002
+      ],
+      "starters": [
+        {
+          "id": "hunter",
+          "cards": [
+            "cut",
+            "cut",
+            "parry",
+            "parry",
+            "nick"
+          ]
+        },
+        {
+          "id": "herbalist",
+          "cards": [
+            "cut",
+            "cut",
+            "parry",
+            "parry",
+            "yew"
+          ]
+        },
+        {
+          "id": "sentinel",
+          "cards": [
+            "cut",
+            "cut",
+            "parry",
+            "parry",
+            "iron-bark"
+          ]
+        }
+      ],
+      "byStartingDeck": {
+        "herbalist": {
+          "simulations": 42,
+          "outcomes": {
+            "win": 34,
+            "defeat": 8
+          }
+        }
+      }
+    },
+    "6": {
+      "simulations": 42,
+      "winRate": 0.5714,
+      "bossRate": 1,
+      "outcomes": {
+        "win": 24,
+        "defeat": 18
+      },
+      "winInterval95": [
+        0.4221,
+        0.7088
+      ],
+      "starters": [
+        {
+          "id": "hunter",
+          "cards": [
+            "cut",
+            "cut",
+            "parry",
+            "parry",
+            "nick",
+            "wolf-fang"
+          ]
+        },
+        {
+          "id": "herbalist",
+          "cards": [
+            "cut",
+            "cut",
+            "parry",
+            "parry",
+            "yew",
+            "wash"
+          ]
+        },
+        {
+          "id": "sentinel",
+          "cards": [
+            "cut",
+            "cut",
+            "parry",
+            "parry",
+            "iron-bark",
+            "ram"
+          ]
+        }
+      ],
+      "byStartingDeck": {
+        "sentinel": {
+          "simulations": 21,
+          "outcomes": {
+            "win": 7,
+            "defeat": 14
+          }
+        },
+        "herbalist": {
+          "simulations": 21,
+          "outcomes": {
+            "win": 17,
+            "defeat": 4
+          }
+        }
+      }
+    },
+    "7": {
+      "simulations": 42,
+      "winRate": 0.6429,
+      "bossRate": 0.9286,
+      "outcomes": {
+        "win": 27,
+        "defeat": 15
+      },
+      "winInterval95": [
+        0.4917,
+        0.7701
+      ],
+      "starters": [
+        {
+          "id": "hunter",
+          "cards": [
+            "cut",
+            "cut",
+            "parry",
+            "parry",
+            "nick",
+            "wolf-fang",
+            "trip"
+          ]
+        },
+        {
+          "id": "herbalist",
+          "cards": [
+            "cut",
+            "cut",
+            "parry",
+            "parry",
+            "yew",
+            "wash",
+            "sweep"
+          ]
+        },
+        {
+          "id": "sentinel",
+          "cards": [
+            "cut",
+            "cut",
+            "parry",
+            "parry",
+            "iron-bark",
+            "ram",
+            "misdirect"
+          ]
+        }
+      ],
+      "byStartingDeck": {
+        "sentinel": {
+          "simulations": 7,
+          "outcomes": {
+            "win": 7
+          }
+        },
+        "herbalist": {
+          "simulations": 35,
+          "outcomes": {
+            "defeat": 15,
+            "win": 20
+          }
+        }
+      }
+    }
+  },
+  "deckGap": 0.2381,
+  "adjustments": {},
+  "resourceCheck": {
+    "boundedEnergyDrawAndHealing": true,
+    "cycles": 0
+  },
+  "detected": [],
+  "unresolved": [],
+  "examples": [
+    {
+      "map": 857001,
+      "combat": 2377844728,
+      "bot": 1449302450,
+      "strategy": "offense",
+      "outcome": "defeat",
+      "cause": "battle:husk+witch"
+    },
+    {
+      "map": 857003,
+      "combat": 2377844730,
+      "bot": 1256139109,
+      "strategy": "explore",
+      "outcome": "defeat",
+      "cause": "boss:abbot+choir"
+    },
+    {
+      "map": 857004,
+      "combat": 2377844733,
+      "bot": 1543398958,
+      "strategy": "rush",
+      "outcome": "defeat",
+      "cause": "battle:knight+wraith"
+    },
+    {
+      "map": 857006,
+      "combat": 2377844735,
+      "bot": 2384429872,
+      "strategy": "random",
+      "outcome": "defeat",
+      "cause": "battle:knight+torch"
+    },
+    {
+      "map": 857011,
+      "combat": 2377844706,
+      "bot": 3982454085,
+      "strategy": "rush",
+      "outcome": "defeat",
+      "cause": "boss:abbot+choir"
+    }
+  ]
+}

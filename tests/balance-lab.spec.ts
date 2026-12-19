@@ -9,6 +9,7 @@ test('otwiera rzeczywisty raport balansu, sprawdza metryki i nawigację', async 
   const pageErrors: string[] = []
   page.on('pageerror', error => pageErrors.push(error.message))
   await page.goto(url)
+  await page.getByRole('combobox', { name: 'Wyprawa', exact: true }).selectOption('sluice-below')
   const report = page.getByRole('combobox', { name: 'Raport', exact: true })
   await expect(report.locator('option[value="' + historicPath + '"]')).toHaveCount(1)
   await report.selectOption(historicPath)
@@ -54,6 +55,7 @@ test('sprawdza serie 3C, rzeczywiste wykresy i trzy szerokości', async ({ page 
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
   await page.goto(url)
+  await page.getByRole('combobox', { name: 'Wyprawa', exact: true }).selectOption('sluice-below')
   await page.getByRole('combobox', { name: 'Raport', exact: true }).selectOption(reportPath)
   await expect(page.getByText(source.production.competent.counts.wins + ' / ' + source.production.competent.counts.completed + ' ukończonych').last()).toBeVisible()
   const chart = page.getByRole('list', { name: 'Końcowe zdrowie' })

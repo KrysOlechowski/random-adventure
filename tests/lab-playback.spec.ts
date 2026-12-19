@@ -5,7 +5,7 @@ import { run } from '../src/simulation/run'
 import { adventure } from './fixtures/avoidable-defeat'
 
 const endpoint = 'http://127.0.0.1:4174'
-const scenario = { map: 1280785754, combat: 2784433632, bot: 17, strategy: 'balanced',
+const scenario = { map: 845000, combat: 2377838745, bot: 2685914231, strategy: 'balanced',
   combatPolicy: 'planner', expeditionPolicy: 'competent' } as const
 
 async function recordRun() {
@@ -95,6 +95,7 @@ test('importuje rzeczywisty eksport gracza i komunikuje zły JSON, wersję, rozb
   parsed.steps[0].checksum = 'inny'
   await upload(Buffer.from(JSON.stringify(parsed)))
   await expect(page.getByRole('alert')).toContainText('Krok 1: Rozbieżność stanu')
+  await page.getByRole('combobox', { name: 'Wyprawa', exact: true }).selectOption('sluice-below')
   await page.getByRole('combobox', { name: 'Raport', exact: true }).selectOption('sluice-below/balance-report.json')
   await expect(page.getByText('Brak wyników jednostkowych i zapisów komend w tym raporcie.')).toBeVisible()
 })
@@ -102,6 +103,7 @@ test('importuje rzeczywisty eksport gracza i komunikuje zły JSON, wersję, rozb
 test('oznacza historyczny kontrprzykład 3C jako niezgodny', async ({ page }) => {
   test.skip(!process.env.BALANCE_LAB_VISUAL_CHECK, 'Test wymaga lokalnych plików diagnostycznych 3C.')
   await page.goto(endpoint)
+  await page.getByRole('combobox', { name: 'Wyprawa', exact: true }).selectOption('sluice-below')
   await page.getByRole('combobox', { name: 'Raport', exact: true }).selectOption('quality-3c/main/summary.json')
   await page.getByRole('button', { name: 'Rozgrywki', exact: true }).click()
   await expect(page.getByRole('combobox', { name: 'Wariant', exact: true }).locator('option', { hasText: 'Wyprawa · competent' })).toHaveCount(1)
