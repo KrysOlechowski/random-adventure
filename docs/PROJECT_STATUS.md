@@ -1,12 +1,22 @@
 # Status projektu
 
+## Etap 4B zakończony · lokalne eksperymenty
+
+Zakładka **Eksperymenty** uruchamia istniejący runner w wątku Node. Można dobrać strategię, polityki, seedy i zmienić parametry ekonomii, bohatera, zwykłych wrogów i bossa. Panel pokazuje wykonane wyprawy, czas i status, pozwala anulować zadanie oraz otworzyć zapisany raport w zakładkach analitycznych. Konfiguracje prób są izolowane w pamięci. Raporty zapisują efektywną konfigurację i seedy bez pełnego dziennika komend. [Instrukcja i format raportów](BALANCE_LAB.md)
+
+**Próba kontrolna.** Stacja pomp v2, 32 pary od seedu mapy `830500`, strategia `balanced`, walka `planner`, eksploracja `competent`. Mnożnik złota z nagród ×1,5 dał średnio 102,69 wobec 66,72 zdobytego złota, 41,09 wobec 24,00 wydanego i 18,50 wobec 10,53 końcowych PŻ. Oba warianty wygrały 32/32 wypraw, bez anomalii. Worker przeliczył 64 wyprawy i przygotował agregaty w 0,63 s. Pełne agregaty bazowe były zgodne z CLI. Próba anulowania zapisała 5 z 1024 uruchomień ze statusem „Anulowany”.
+
+**Weryfikacja.** Przeszły buildy gry i panelu, 94 testy Vitest i 18 Playwright. Sprawdzono rzeczywisty eksperyment, odczyt raportów 3C i prepare oraz regresję gry. Zrzuty formularza i wyniku znajdują się w `test-results/balance-lab-4b-screenshots/`.
+
+**Etap 4C.** Rozbudowa porównań historycznych, z widoczną zgodnością konfiguracji, seedów, polityk i mianowników prób.
+
 ## Etap 4A zakończony · Balance Lab
 
 `npm run balance-lab` otwiera lokalny panel pod adresem `http://127.0.0.1:4174`. Panel odczytuje raporty jakości 3C i `prepare`. Pokazuje przegląd z histogramami i kwartylami, walkę, karty i talie, ekonomię, eksplorację oraz jakość botów. Wybór serii rozdziela rzeczywiste wyprawy od diagnostyki syntetycznej. Werdykt kryteriów balansu ma osobny status od anomalii technicznych. [Uruchamianie, źródła i brakujące miary](BALANCE_LAB.md)
 
 **Weryfikacja.** Przeszły build gry i osobnego frontendu Balance Lab, 88 testów Vitest oraz 15 testów Playwright (12 gry i 3 panelu) w lokalnym Chromium. Seria `competent` w raporcie głównym 3C miała 192 ukończone wyprawy od seedu mapy `830500`. Histogram zdrowia końcowego obejmował wszystkie 192 wyniki. Sprawdzono zmianę raportu, wybór scenariusza syntetycznego, odświeżanie i stany błędów. Obejrzano zrzuty 1280, 1440 i 1920 px, zapisane lokalnie w `test-results/balance-lab-screenshots/`. Produkcyjny build gry korzysta z osobnego punktu wejścia.
 
-**Dalszy etap.** 4B obejmuje pogłębienie diagnostyki, powiązanie miar z przebiegami i import prób graczy. Sterowanie symulacjami z interfejsu, historia eksperymentów i interaktywne odtwarzanie pozostają w planie dalszego rozwoju.
+**Kontynuacja.** Odczyt raportów stał się podstawą uruchamiania i przeglądania eksperymentów w etapie 4B.
 
 ## Etap 3C zakończony · wiarygodność symulacji
 

@@ -1,4 +1,5 @@
-import { summarize } from '../src/simulation/statistics'
+import { summarize } from '../src/simulation/statistics.ts'
+import type { ExperimentJob } from './experiment.ts'
 import type { Run } from '../src/simulation/types'
 
 export type Fields = Record<string, unknown>
@@ -32,14 +33,14 @@ export function readReport(value: unknown, filename: string) {
       }
       return { section, name, key: section + '/' + name, total: total!, wins: wins!, defeats: defeats!, completed: completed!, group }
     }))
-    if (data.schemaVersion !== 1 || !groups.length) throw new ReportFormatError('Nieobsługiwana wersja raportu jakości.')
-    return { kind: 'quality' as const, id, version, groups, data }
+    if (data.schemaVersion !== 1 || (!groups.length && !string(fields(data.experiment).id))) throw new ReportFormatError('Nieobsługiwana wersja raportu jakości.')
+    return { kind: 'quality' as const, id, version, groups, data, cardNames: undefined as Record<string, string> | undefined }
   }
   if (filename !== 'balance-report.json' || !['PASS', 'FAIL'].includes(String(data.status))
       || (number(fields(data.holdout).simulations) === undefined && !list(data.unresolved).length)) {
     throw new ReportFormatError('Nieobsługiwany format raportu balansu.')
   }
-  return { kind: 'balance' as const, id, version, data, details: undefined as BalanceDetails | undefined, detailStatus: undefined as string | undefined }
+  return { kind: 'balance' as const, id, version, data, cardNames: undefined as Record<string, string> | undefined, details: undefined as BalanceDetails | undefined, detailStatus: undefined as string | undefined }
 }
 
 export type Report = ReturnType<typeof readReport>
@@ -110,6 +111,7 @@ export function analyzeRuns(group: Group, runs: Run[], visited: { map: number; r
 }
 
 export type RunAnalysis = ReturnType<typeof analyzeRuns>
-export type CatalogEntry = { path: string; id?: string; version?: number; kind?: Report['kind']; problem?: string }
+export type CatalogEntry = { path: string; id?: string; version?: number; kind?: Report['kind']; problem?: string;
+  name?: string; date?: string; verdict?: string; experiment?: ExperimentJob }
 export type BalanceDetails = ReturnType<typeof summarize>
 export type RunResponse = { analysis?: RunAnalysis; problem?: string }

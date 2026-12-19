@@ -8,12 +8,30 @@ npm run balance-lab
 
 Otwórz [http://127.0.0.1:4174](http://127.0.0.1:4174). Pasek u góry pozwala wybrać wyprawę i plik raportu. W raportach jakości wybierz także serię. Przycisk **Odśwież** ponownie odczytuje katalog i aktualnie wybrany raport.
 
+## Eksperymenty
+
+Wybierz **Eksperymenty**, wyprawę, strategię i polityki bota. Wpisz liczbę symulacji na wariant i początkowy seed albo użyj **Losuj seedy**, aby wylosować początek nowego zakresu. Przy zaznaczonym porównaniu obie konfiguracje używają tych samych trójek seedów mapy, walki i bota. Po kliknięciu **Uruchom eksperyment** panel pokazuje wykonane symulacje i czas. **Otwórz raport** przenosi do przeglądu, skąd dostępne są karty, walka, ekonomia, eksploracja i jakość botów.
+
+| Sekcja | Parametry |
+| --- | --- |
+| Ekonomia | Mnożniki złota z nagród i cen sklepu, początkowe złoto, koszt leczenia, koszt usunięcia karty w sklepie i po walce. |
+| Bohater | Początkowe maksymalne PŻ, bazowa energia, dobór na turę i osobny dobór pierwszej ręki, gdy wyprawa go definiuje. |
+| Przeciwnicy | Osobne mnożniki PŻ i zamiarów ataku zwykłych wrogów i bossa. Mnożnik PŻ skaluje też próg fazy. |
+| Pozostałe | Mnożnik leczenia bohatera z kart, źródeł na mapie i ofert. |
+
+Wartości domyślne pochodzą z aktywnej konfiguracji. Współczynniki mają zakres 0,25–3 i krok 0,05. Przeliczone dodatnie kwoty, PŻ i zamiary ataku są zaokrąglane do liczb całkowitych z minimum 1. Jeżeli zmienisz indywidualny koszt usługi, zastąpi on cenę wyznaczoną przez mnożnik sklepu. Mnożniki przeciwników działają przed premiami zagrożenia i efektami fabularnymi. Parametry obowiązują tylko w konfiguracji eksperymentu.
+
+Jednocześnie działa jedno zadanie na serwer. Limit wynosi 512 wypraw na wariant. Przycisk **Anuluj** zatrzymuje zadanie pomiędzy wyprawami. Anulowany raport może zawierać wyniki już wykonanych wypraw. Gdy proces Vite zostanie zamknięty w trakcie, zapis rozpoczęcia jest widoczny po restarcie jako przerwany. Średnie i wygrywalność w porównaniu korzystają z par ukończonych po obu stronach, a PŻ przed bossem z par, w których oba boty dotarły do finału. Anomalie są liczone ze wszystkich uruchomień.
+
+Każde zadanie zapisuje `reports/experiments/<id>/summary.json` z datą, statusem, zmienionymi parametrami, efektywną konfiguracją, politykami, seedami i agregatami. Jeśli wybrano porównanie, zapis obejmuje także konfigurację bazową. Do histogramów i tabel panel korzysta z gotowych agregatów. Nie powstają pełne dzienniki komend. Raporty eksperymentów są ignorowane przez Git. Data starszego raportu zastępczo pochodzi z czasu modyfikacji pliku.
+
 ## Źródła
 
 | Plik | Zakres |
 | --- | --- |
 | `summary.json` w formacie 3C, wersja 1 | Agregaty według serii, rozkłady kwartylowe, audyt, eksperymenty parowane i metadane. |
 | `runs.jsonl` obok `summary.json` | Opcjonalne wyniki jednostkowe. Zasilają histogramy, zestawienia kart i misji, przyczyny porażek, przykładowe trasy oraz powtórzenia ruchów. |
+| `experiments/<id>/summary.json` | Wyniki z interfejsu. Format grup jest zgodny z 3C. Plik zawiera też metadane zadania i obliczone szczegóły. |
 | `balance-report.json` | Kryteria i wynik balansu, osobne statystyki strategii, główny holdout bez profilu losowego i benchmark talii startowych. |
 | `balance-details.json` obok `balance-report.json` | Opcjonalne statystyki szczegółowe głównego holdoutu, m.in. zagrania kart, zakupy, przyczyny porażek i misje. |
 
@@ -35,7 +53,7 @@ Raport powstanie w katalogu ignorowanym przez Git. Materiał główny i scenariu
 
 ## Architektura i weryfikacja
 
-Balance Lab ma osobny punkt wejścia React i osobną konfigurację Vite z lokalnym API odczytu. API kataloguje raporty i agreguje wybraną serię na żądanie, wykorzystując istniejące statystyki symulacji. Produkcyjny build gry korzysta z jej własnego punktu wejścia.
+Balance Lab ma osobny punkt wejścia React i konfigurację Vite z lokalnym API. Serwer odczytuje raporty i waliduje zadania. Worker Node wykonuje je przez istniejące `scenarios` i `run` oraz współdzielone agregaty. W trakcie pracy panel odpytuje serwer o stan, a zapis wyników jest zastępowany atomowo. Produkcyjny build gry korzysta z jej własnego punktu wejścia.
 
 ```sh
 npm run build
@@ -44,4 +62,4 @@ npm run test:e2e
 BALANCE_LAB_VISUAL_CHECK=1 npm run test:e2e -- tests/balance-lab.spec.ts --output=test-results/balance-lab-visual
 ```
 
-Ostatnie polecenie sprawdza istniejące raporty `quality-3c/main` i `quality-3c/prepare-default` oraz zapisuje zrzuty 1280, 1440 i 1920 px. Etap 4B obejmuje pogłębienie diagnostyki, powiązanie miar z przebiegami i import prób graczy. Uruchamianie runnera z UI, konfiguracja zleceń, historia eksperymentów, rozbudowane porównania i interaktywne odtwarzanie pozostają w planie dalszego rozwoju.
+Ostatnie polecenie sprawdza istniejące raporty `quality-3c/main` i `quality-3c/prepare-default` oraz zapisuje zrzuty 1280, 1440 i 1920 px. Testy `lab-experiment.spec.ts` uruchamiają krótkie rzeczywiste próby, sprawdzają anulowanie i ponowny odczyt. Etap 4C obejmuje rozwinięcie porównań historycznych. Interaktywne odtwarzanie, import prób ludzkich i optymalizacja pozostają w planie dalszego rozwoju.

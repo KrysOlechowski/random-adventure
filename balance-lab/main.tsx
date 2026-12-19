@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Activity, Compass, FlaskConical, Layers, LayoutDashboard, RefreshCw, ShieldCheck, Swords, Wallet } from 'lucide-react'
+import { Activity, Beaker, Compass, FlaskConical, Layers, LayoutDashboard, RefreshCw, ShieldCheck, Swords, Wallet } from 'lucide-react'
 import type { CatalogEntry, Report, RunResponse } from './report'
+import { Experiments } from './experiments'
+import { statusLabels } from './experiment'
 import { Dashboard, tabs, type Tab } from './panels'
 import './styles.css'
 
@@ -27,7 +29,17 @@ function useData<T>(load: (signal: AbortSignal) => Promise<T>, key: string, enab
   return enabled && state.key === key ? state : {}
 }
 
-const icons = [LayoutDashboard, Swords, Layers, Wallet, Compass, ShieldCheck]
+const icons = [LayoutDashboard, Swords, Layers, Wallet, Compass, ShieldCheck, Beaker]
+const navigation = [...tabs, 'Eksperymenty'] as const
+const dateFormat = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'short', timeStyle: 'short' })
+const reportLabel = (entry: CatalogEntry) => {
+  const title = entry.experiment ? 'Eksperyment' : entry.kind === 'quality' ? 'Diagnostyka 3C'
+    : entry.kind === 'balance' ? 'Prepare' : 'Raport z błędem'
+  const date = entry.date ? new Date(entry.date) : undefined
+  return [title, entry.name ?? entry.path, entry.version !== undefined && 'v' + entry.version,
+    entry.verdict ?? (entry.experiment && statusLabels[entry.experiment.status]),
+    date && Number.isFinite(date.getTime()) && dateFormat.format(date)].filter(Boolean).join(' · ')
+}
 const worldName = (id: string) => id === 'sluice-below' ? 'Gdy stanęły pompy' : id === '?' ? 'Nieustalona wyprawa' : id
 
 function App() {
@@ -35,28 +47,45 @@ function App() {
   const [worldChoice, setWorld] = useState('')
   const [pathChoice, setPath] = useState('')
   const [groupChoice, setGroup] = useState('')
-  const [tab, setTab] = useState<Tab>('Przegląd')
+  const [tab, setTab] = useState<Tab | 'Eksperymenty'>('Przegląd')
+  const [visitedExperiments, setVisitedExperiments] = useState(false)
+  const refreshCatalog = useCallback(() => setRefresh(previous => previous + 1), [])
   const catalog = useData<CatalogEntry[]>(signal => get(signal), String(refresh))
   const entries = catalog.value ?? []
   const worlds = [...new Set(entries.map(entry => entry.id ?? '?'))]
-  const world = worlds.includes(worldChoice) ? worldChoice : worlds.find(id => id !== '?') ?? worlds[0]
-  const options = entries.filter(entry => (entry.id ?? '?') === world)
+  const chosenEntry = entries.find(entry => entry.path === pathChoice)
+  const world = worlds.includes(worldChoice) ? worldChoice : chosenEntry?.id ?? worlds.find(id => id !== '?') ?? worlds[0]
+  const options = entries.filter(entry => (entry.id ?? '?') === world).sort((a, b) => {
+    if (Boolean(a.experiment) !== Boolean(b.experiment)) return a.experiment ? -1 : 1
+    return (b.date ?? '').localeCompare(a.date ?? '')
+  })
   const path = options.some(entry => entry.path === pathChoice) ? pathChoice
     : options.find(entry => entry.path === 'quality-3c/main/summary.json')?.path
       ?? options.find(entry => entry.kind === 'quality')?.path ?? options[0]?.path
   const reportState = useData<Report>(signal => get(signal, { path: path! }), refresh + '/' + path, Boolean(path))
   const report = reportState.value
-  const group = report?.kind === 'quality' ? report.groups.find(group => group.key === groupChoice) ?? report.groups[0] : undefined
+  const group = report?.kind === 'quality' ? report.groups.find(group => group.key === groupChoice) ?? report.groups.find(group => group.name === 'Eksperymentalna') ?? report.groups[0] : undefined
   const runs = useData<RunResponse>(signal => get(signal, { path: path!, group: group!.key }),
     refresh + '/' + path + '/' + group?.key, Boolean(group))
   const busy = !catalog.value && !catalog.error || Boolean(path && !report && !reportState.error)
 
+  const experimenting = tab === 'Eksperymenty'
+
+  function openExperiment(path: string) {
+    const entry = entries.find(entry => entry.path === path)
+    setWorld(entry?.id ?? '')
+    setPath(path)
+    setGroup('')
+    setTab('Przegląd')
+    refreshCatalog()
+  }
+
   return <div className="shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-icon"><FlaskConical size={21} /></div><div><strong>Balance Lab</strong><span>Random Adventure</span></div></div>
-      <nav aria-label="Sekcje analityczne">{tabs.map((name, index) => {
+      <nav aria-label="Sekcje analityczne">{navigation.map((name, index) => {
         const Icon = icons[index]
-        return <button key={name} onClick={() => setTab(name)} aria-current={tab === name ? 'page' : undefined}><Icon size={17} />{name}</button>
+        return <button key={name} onClick={() => { setTab(name); if (name === 'Eksperymenty') setVisitedExperiments(true) }} aria-current={tab === name ? 'page' : undefined}><Icon size={17} />{name}</button>
       })}</nav>
       <div className="sidebar-footer"><Activity size={16} /> Analiza lokalna</div>
     </aside>
@@ -68,23 +97,26 @@ function App() {
         <label className="report-select">Raport<select value={path ?? ''} disabled={!options.length} onChange={event => {
           setPath(event.target.value); setGroup('')
         }}>{!options.length && <option value="">—</option>}{options.map(entry => <option key={entry.path} value={entry.path}>
-          {entry.version !== undefined ? 'v' + entry.version + ' · ' : ''}{entry.path}
+          {reportLabel(entry)}
         </option>)}</select></label>
-        <button className="refresh" onClick={() => setRefresh(refresh + 1)}><RefreshCw size={15} />Odśwież</button>
+        <button className="refresh" onClick={refreshCatalog}><RefreshCw size={15} />Odśwież</button>
       </header>
       <main>
-        <div className="page-heading"><div><h1>{tab}</h1>{report && <p>{worldName(report.id)} <span>·</span> v{report.version} <span>·</span> {report.kind === 'quality' ? 'Diagnostyka symulacji' : 'Raport balansu'}</p>}</div>
-          {group && report?.kind === 'quality' && <label>Seria<select value={group.key} onChange={event => setGroup(event.target.value)}>
+        <div className="page-heading"><div><h1>{tab}</h1>{!experimenting && report && <p>{worldName(report.id)} <span>·</span> v{report.version} <span>·</span> {report.kind === 'quality' ? report.data.experiment ? 'Eksperyment' : 'Diagnostyka symulacji' : 'Raport balansu'}</p>}</div>
+          {!experimenting && group && report?.kind === 'quality' && <label>Seria<select value={group.key} onChange={event => setGroup(event.target.value)}>
             <optgroup label="Rzeczywista wyprawa">{report.groups.filter(row => row.section === 'production').map(row => <option key={row.key} value={row.key}>{row.name}</option>)}</optgroup>
             <optgroup label="Scenariusze syntetyczne">{report.groups.filter(row => row.section === 'synthetic').map(row => <option key={row.key} value={row.key}>Syntetyczny · {row.name}</option>)}</optgroup>
           </select></label>}
         </div>
+        {visitedExperiments && <div hidden={!experimenting}><Experiments onOpen={openExperiment} onSaved={refreshCatalog} /></div>}
+        {tab !== 'Eksperymenty' && <>
         {(catalog.error || reportState.error) && <div className="notice error" role="alert">{catalog.error ?? reportState.error}</div>}
         {busy && <div className="notice" role="status">Ładowanie raportów…</div>}
         {catalog.value && !entries.length && <div className="notice">Brak raportów. Umieść raport w katalogu <code>reports/</code> i kliknij „Odśwież”.</div>}
         {report && <Dashboard tab={tab} report={report} group={group} runs={runs.value?.analysis}
           detailStatus={runs.error ?? runs.value?.problem ?? (group && !runs.value ? 'Ładowanie wyników poszczególnych wypraw…' : undefined)}
           path={path!} />}
+        </>}
       </main>
     </div>
   </div>

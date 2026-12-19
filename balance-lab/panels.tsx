@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react'
+import { ExperimentComparison } from './experiments'
+import { statusLabels, strategyDescriptions, type Comparison, type ExperimentStatus } from './experiment'
+import type { Strategy } from '../src/simulation/types'
 import { fields, list, number, string, type Fields, type Group, type Report, type RunAnalysis } from './report'
 
 export const tabs = ['Przegląd', 'Walka', 'Karty i talie', 'Ekonomia', 'Eksploracja', 'Jakość botów'] as const
@@ -32,12 +35,20 @@ function Table({ columns, rows, empty = missing }: { columns: string[]; rows: Re
 
 function Measures({ rows }: { rows: [string, unknown, string?][] }) {
   return <dl className="measures">{rows.map(([label, value, note]) => <div key={label}>
-    <dt>{label}{note && <small>{note}</small>}</dt><dd>{format(value)}</dd>
+    <dt title={explanations[label]}>{label}{note && <small>{note}</small>}</dt><dd>{format(value)}</dd>
   </div>)}</dl>
 }
 
+const explanations: Record<string, string> = {
+  'Przedział ufności 95%': 'Przedział Wilsona szacuje niepewność odsetka zwycięstw przy danej liczbie ukończonych wypraw.',
+  'Anomalie techniczne': 'Cykl, brak legalnej komendy, odrzucona akcja lub limit kroków. Porażka w rozgrywce jest osobnym wynikiem.',
+  'Czas wykonania serii': 'Czas obliczeń runnera dla tej serii.',
+  'PŻ przed bossem': 'Zdrowie przy wejściu do finału. Próba obejmuje wyprawy, które do niego dotarły.',
+  'Zakończone tury na wyprawę': 'Liczba komend kończących turę; zwycięstwo w trakcie tury nie dodaje takiej komendy.',
+}
+
 function Metric({ label, value, note, tone }: { label: string; value: unknown; note: string; tone?: string }) {
-  return <div className="metric"><div>{label}</div><strong className={tone}>{format(value)}</strong><small>{note}</small></div>
+  return <div className="metric"><div title={explanations[label]}>{label}</div><strong className={tone}>{format(value)}</strong><small>{note}</small></div>
 }
 
 function Chart({ title, bins }: { title: string; bins?: RunAnalysis['charts']['hp'] }) {
@@ -91,7 +102,7 @@ function Groups({ report, group, title, names }: {
       rows={selected.map(row => {
         const stats = fields(row.group.completed)
         const fights = fields(stats.fights)
-        return [row.name, ratio(row.completed, row.total), row.completed ? pct(stats.winRate) : '—',
+        return [<span title={strategyDescriptions[row.name.replace('default-', '') as Strategy]?.detail}>{row.name}</span>, ratio(row.completed, row.total), row.completed ? pct(stats.winRate) : '—',
           row.completed ? interval(stats.winInterval95) : '—', number(fights.fights) ? format(fights.averageHpLost) : '—',
           format(fights.fights), format(row.total - row.completed)]
       })} />
@@ -112,6 +123,7 @@ function Anomalies({ rows, count, note }: { rows: unknown[]; count?: number; not
 
 function Quality({ report, group, runs, tab }: Props & { report: Extract<Report, { kind: 'quality' }>; group: Group }) {
   const { data } = report
+  const cardName = (id: string) => report.cardNames?.[id] ?? id
   const series = group.group
   const stats = fields(series.completed)
   const fights = fields(stats.fights)
@@ -134,6 +146,7 @@ function Quality({ report, group, runs, tab }: Props & { report: Extract<Report,
   const distNote = (key: string) => 'n = ' + format(fields(dist[key]).n)
   const pairs = fields(data.productionPairs)
   const isProduction = group.section === 'production'
+  const interactive = Boolean(data.experiment)
   const anomalyPanel = <Anomalies rows={list(series.anomalies)} count={anomalies} note={ratio(anomalies, total) + ' wszystkich uruchomień serii'} />
 
   if (tab === 'Przegląd') return <>
@@ -180,7 +193,7 @@ function Quality({ report, group, runs, tab }: Props & { report: Extract<Report,
         ['Tury na walkę', number(fights.fights) ? fights.averageTurns : undefined, format(fights.fights) + ' walk'],
       ]} /></Panel>
     </div>
-    {isProduction && <PairTable title="Planer i polityka zachłanna" base="competent (planner)" pairs={[['greedy-combat', data.greedyPairs]]} />}
+    {isProduction && !interactive && <PairTable title="Planer i polityka zachłanna" base="competent (planner)" pairs={[['greedy-combat', data.greedyPairs]]} />}
     <Groups report={report} group={group} title="Wyniki polityk i wariantów" />
   </>
 
@@ -212,14 +225,14 @@ function Quality({ report, group, runs, tab }: Props & { report: Extract<Report,
         </Panel>
         <Panel title="Najczęstsze zagrania" note={format(uses) + ' zagrań w ' + format(n) + ' ukończonych wyprawach'}>
           <Table columns={['Karta', 'Zagrania', 'Udział', 'Wyprawy']} rows={cards.map(([id, card]) =>
-            [id, format(card.uses), pct(divide(card.uses, uses)), ratio(card.runsUsing, n)])} />
+            [cardName(id), format(card.uses), pct(divide(card.uses, uses)), ratio(card.runsUsing, n)])} />
         </Panel>
       </div>
-      {isProduction ? <PairTable title="Polityka darmowych nagród" base="competent" pairs={['take-more', 'skip-free'].map(id => [id, pairs[id]])} /> : <>
+      {!interactive && (isProduction ? <PairTable title="Polityka darmowych nagród" base="competent" pairs={['take-more', 'skip-free'].map(id => [id, pairs[id]])} /> : <>
         <Groups report={report} group={group} title="Syntetyczne warianty talii" names={name => /^(fixed|controlled|starter)-/.test(name)} />
         <PairTable title="Stały rozmiar talii" base="fixed-5" pairs={sorted(data.fixedPairsWithFive).map(([size, row]) => ['fixed-' + size, row])} />
         <PairTable title="Talia ze wspólnym rdzeniem" base="pierwsza talia w nazwie pary" pairs={sorted(data.controlledPairs)} />
-      </>}
+      </>)}
     </>
   }
 
@@ -251,7 +264,7 @@ function Quality({ report, group, runs, tab }: Props & { report: Extract<Report,
           ['Unikalne asortymenty w obrębie wypraw', ratio(observed.uniqueAssortmentsPerRun, observed.runsWithShop), 'Suma unikalnych zestawów / wyprawy z handlarzem'],
         ]} /></Panel>
       </div>
-      {isProduction && <PairTable title="Eksperymenty zakupowe" base="competent" pairs={['save', 'spend'].map(id => [id, pairs[id]])} />}
+      {isProduction && !interactive && <PairTable title="Eksperymenty zakupowe" base="competent" pairs={['save', 'spend'].map(id => [id, pairs[id]])} />}
     </>
   }
 
@@ -268,9 +281,9 @@ function Quality({ report, group, runs, tab }: Props & { report: Extract<Report,
         ['Wyprawy zakończone cyklem', ratio(number(fields(fields(series.all).outcomes).cycle) ?? 0, total)],
       ]} /></Panel>
     </div>
-    {isProduction ? <PairTable title="Dodatkowa eksploracja" base="competent" pairs={['explore-all', 'legacy'].map(id => [id, pairs[id]])} />
+    {!interactive && (isProduction ? <PairTable title="Dodatkowa eksploracja" base="competent" pairs={['explore-all', 'legacy'].map(id => [id, pairs[id]])} />
       : <PairTable title="Dodatkowa eksploracja w scenariuszach syntetycznych" base="odpowiadająca grupa bez explore-all"
-        pairs={report.groups.filter(row => row.section === 'synthetic' && row.group.explorePairs).map(row => [row.name + '-explore-all', row.group.explorePairs])} />}
+        pairs={report.groups.filter(row => row.section === 'synthetic' && row.group.explorePairs).map(row => [row.name + '-explore-all', row.group.explorePairs])} />)}
     <Panel title="Realizacja celów" note={format(n) + ' ukończonych wypraw · wyniki misji według identyfikatora'}>
       <Table columns={['Cel', 'Zaoferowany', 'Przyjęty', 'Ukończony', 'Wygasły']} rows={Object.entries(runs?.stats.quests ?? {}).map(([id, quest]) =>
         [id, ratio(quest.offered, n), ratio(quest.accepted, quest.offered), ratio(quest.complete, quest.accepted), ratio(quest.expired, quest.accepted)])}
@@ -312,6 +325,7 @@ function Quality({ report, group, runs, tab }: Props & { report: Extract<Report,
 
 function Balance({ report, tab }: Props & { report: Extract<Report, { kind: 'balance' }> }) {
   const { data, details } = report
+  const cardName = (id: string) => report.cardNames?.[id] ?? id
   const holdout = fields(data.holdout)
   const n = number(holdout.simulations)
   const results = fields(holdout.outcomes)
@@ -324,7 +338,7 @@ function Balance({ report, tab }: Props & { report: Extract<Report, { kind: 'bal
   const strategies = <Panel title="Strategie na zbiorze holdout" note="Wiersze obejmują także strategię losową. Miary główne korzystają z podzbioru bez strategii losowej.">
     <Table columns={['Strategia', 'Wyprawy', '% wygranych', '% dotarcia do bossa']} rows={sorted(data.byStrategy).map(([id, value]) => {
       const row = fields(value)
-      return [id, format(row.simulations), pct(row.winRate), pct(row.bossRate)]
+      return [<span title={strategyDescriptions[id as Strategy]?.detail}>{strategyDescriptions[id as Strategy]?.name ?? id}</span>, format(row.simulations), pct(row.winRate), pct(row.bossRate)]
     })} />
   </Panel>
   const anomalies = <Anomalies rows={exceptions} note={'Przykłady z raportu. Wykryte cykle: ' + format(cycles) + '.'} />
@@ -376,12 +390,12 @@ function Balance({ report, tab }: Props & { report: Extract<Report, { kind: 'bal
       <Table columns={['Kart', 'Symulacje', '% wygranych', 'Przedział 95%', 'Talie startowe']} rows={sorted(data.decks).map(([id, value]) => {
         const row = fields(value)
         return [id, format(row.simulations), pct(row.winRate), interval(row.winInterval95),
-          list(row.starters).map(starter => format(fields(starter).id)).join(', ') || '—']
+          list(row.starters).map(starter => format(fields(starter).id) + ' (' + list(fields(starter).cards).map(card => cardName(String(card))).join(', ') + ')').join(' · ') || '—']
       })} />
     </Panel>
     <Panel title="Zagrania w próbie holdout" note={'Ukończone wyprawy · n = ' + format(n)}>
       <Table columns={['Karta', 'Zagrania', 'Wyprawy']} rows={Object.entries(details?.cards ?? {}).sort(([, a], [, b]) => b.uses - a.uses)
-        .map(([id, row]) => [id, format(row.uses), ratio(row.runsUsing, n)])} />
+        .map(([id, row]) => [cardName(id), format(row.uses), ratio(row.runsUsing, n)])} />
     </Panel>
     <p className="notice">Brak danych o decyzjach dotyczących nagród i rozkładzie końcowych talii.</p>
   </>
@@ -423,6 +437,9 @@ function Balance({ report, tab }: Props & { report: Extract<Report, { kind: 'bal
 export function Dashboard(props: Props) {
   const { group, report, runs, path, detailStatus } = props
   const { data } = report
+  const experiment = fields(data.experiment)
+  const experimentInput = fields(experiment.input)
+  const experimentStatus = statusLabels[experiment.status as ExperimentStatus]
   const sample = fields(data.sample)
   const holdout = fields(data.holdout)
   const failedRun = report.kind === 'balance' && number(holdout.simulations) === undefined
@@ -431,21 +448,26 @@ export function Dashboard(props: Props) {
     : failedRun ? 'Przerwane przygotowanie' : issueExamples.length || number(fields(data.resourceCheck).cycles)
       ? 'Wykryto anomalie' : data.status === 'PASS' ? 'Bez zgłoszonych anomalii' : 'Brak zgłoszonych anomalii'
   const seeds = group && fields(fields(data.seeds)[group.section])
-  const scope = group ? group.section === 'synthetic' ? 'Scenariusz syntetyczny' : 'Rzeczywista wyprawa' : 'Główna próba holdout'
+  const scope = experiment.id ? 'Eksperyment' : group ? group.section === 'synthetic' ? 'Scenariusz syntetyczny' : 'Rzeczywista wyprawa' : 'Główna próba holdout'
   return <>
     <div className="context">
       <div className="badges">
         <span className="badge">{scope}</span>
-        <span className={'badge ' + (technical.startsWith('Bez') || technical.startsWith('Brak') ? 'good' : 'warn')}>{technical}</span>
+        {experimentStatus && <span className={'badge ' + (experiment.status === 'completed' ? 'good' : 'warn')}>{experimentStatus} · {ratio(experiment.completed, experiment.total)}</span>}
+        {(!experiment.id || group) && <span className={'badge ' + (technical.startsWith('Bez') || technical.startsWith('Brak') ? 'good' : 'warn')}>{technical}</span>}
         {report.kind === 'balance' && <span className={'badge ' + (failedRun ? '' : data.status === 'PASS' ? 'good' : 'warn')}>
           Kryteria balansu · {failedRun ? 'brak oceny' : format(data.status)}
         </span>}
       </div>
-      <div className="source">Źródło <code>reports/{path}</code>{runs && <> · <code>runs.jsonl</code></>}{report.kind === 'balance' && report.details && <> · <code>balance-details.json</code></>}</div>
+      {Boolean(experiment.id) && <div className="experiment-summary"><strong>{format(experiment.name)}</strong>
+        <span>{strategyDescriptions[experimentInput.strategy as Strategy]?.name} · {time(experiment.elapsedMs)}</span></div>}
+      <details className="report-context">
+        <summary>Szczegóły raportu</summary>
+      <div className="source">Źródło <code>reports/{path}</code>{runs && !experiment.id && <> · <code>runs.jsonl</code></>}{report.kind === 'balance' && report.details && <> · <code>balance-details.json</code></>}</div>
       {group && <div className="source">
         {seeds && number(seeds.start) !== undefined && <>Pula seedów mapy od {format(seeds.start)} · {format(seeds.count)} seedów · </>}
         {format(group.total)} uruchomień serii{data.node ? ' · Node ' + format(data.node) : ''}
-        {list(group.group.initialDeck).length > 0 && ' · talia: ' + list(group.group.initialDeck).map(format).join(', ')}
+        {list(group.group.initialDeck).length > 0 && ' · talia: ' + list(group.group.initialDeck).map(value => report.cardNames?.[String(value)] ?? format(value)).join(', ')}
       </div>}
       {runs && <div className="source">Strategia / walka / wyprawa / stała talia · {runs.policies.map(([policy, count]) => policy + ' (' + count + ')').join(' · ')}
         {runs.sampleSeeds && <> · pierwsza trójka seedów <code>{runs.sampleSeeds.map}/{runs.sampleSeeds.combat}/{runs.sampleSeeds.bot}</code></>}
@@ -454,8 +476,19 @@ export function Dashboard(props: Props) {
         Seed treningu {format(sample.trainSeed)} · seed holdout {format(sample.holdoutSeed)} · holdout {format(sample.holdout)} ·
         główna próba bez strategii losowej {format(sample.competentHoldout)} · {configuration(sample.policies) || 'polityki — brak metadanych'}
       </div>}
+      {Boolean(experiment.id) && <div className="source">
+        {list(experiment.changed).length ? list(experiment.changed).map(value => {
+          const change = fields(value)
+          return format(change.label) + ' ' + format(change.base) + ' → ' + format(change.value)
+        }).join(' · ') : 'Parametry bazowe'}
+      </div>}
+      </details>
     </div>
+    {Boolean(experiment.id) && experiment.status !== 'completed' && <p className="notice" role="status">
+      {format(experiment.error ?? experimentStatus)}. {group ? 'Wyświetlono dostępne wyniki częściowe.' : 'Brak wyników do analizy.'}
+    </p>}
     {(detailStatus || (report.kind === 'balance' && report.detailStatus)) && <p className="notice" role="status">{detailStatus ?? (report.kind === 'balance' && report.detailStatus)}</p>}
+    {props.tab === 'Przegląd' && Array.isArray(experiment.comparison) && <ExperimentComparison rows={experiment.comparison as Comparison[]} />}
     {report.kind === 'quality' && group && <Quality {...props} report={report} group={group} />}
     {report.kind === 'balance' && <Balance {...props} report={report} />}
   </>

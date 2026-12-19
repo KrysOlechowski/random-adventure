@@ -1,15 +1,17 @@
 import { createReadStream } from 'node:fs'
-import { readdir, readFile, realpath } from 'node:fs/promises'
+import { readdir, readFile, realpath, stat } from 'node:fs/promises'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { createInterface } from 'node:readline'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { adventures, experimentApi, publicJob } from './experiment-api.mjs'
 import { analyzeRuns, fields, readReport, readRun, ReportFormatError } from './report.ts'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 const workspace = resolve(root, '..')
 const reports = resolve(process.env.BALANCE_LAB_REPORTS || join(workspace, 'reports'))
+const experiments = experimentApi({ reports, workspace })
 const filenames = new Set(['summary.json', 'balance-report.json'])
 
 async function reportPaths(directory, prefix = '') {
@@ -40,8 +42,35 @@ function parse(text) {
 }
 
 async function load(path) {
-  const value = parse(await readFile(await safeFile(path), 'utf8'))
-  return readReport(value, basename(path))
+  const file = await safeFile(path)
+  const value = parse(await readFile(file, 'utf8'))
+  const experiment = fields(value?.experiment)
+  if (['running', 'cancelling'].includes(experiment.status) && experiments.currentId() !== experiment.id) {
+    experiment.status = 'interrupted'
+  }
+  const report = readReport(value, basename(path))
+  return { ...report, file }
+}
+
+async function getCardNames(report) {
+  const directory = pathToFileURL(join(workspace, 'adventures') + '/')
+  const candidates = [...await adventures(directory), ...await adventures(new URL('legacy/', directory)).catch(error => {
+    if (error.code !== 'ENOENT') throw error
+    return []
+  })]
+  const effective = fields(fields(report.data.experiment).effective)
+  const config = effective.cards ? effective : candidates.find(value => value.id === report.id && value.version === report.version)
+  return Object.fromEntries((config?.cards ?? []).map(card => [card.id, card.name]))
+}
+
+async function catalogEntry(path) {
+  const report = await load(path)
+  const { kind, id, version, data, file } = report
+  const experiment = fields(data.experiment)
+  const date = experiment.date ?? data.date ?? (await stat(file)).mtime.toISOString()
+  return { path, kind, id, version, date, name: experiment.name ?? basename(dirname(path)),
+    verdict: kind === 'balance' && fields(data.holdout).simulations !== undefined ? data.status : undefined,
+    ...(experiment.id && { experiment: publicJob(experiment) }) }
 }
 
 const explain = error => error instanceof ReportFormatError
@@ -92,8 +121,7 @@ function reportApi() {
             })
             const entries = await Promise.all(paths.sort().map(async path => {
               try {
-                const { kind, id, version } = await load(path)
-                return { path, kind, id, version }
+                return await catalogEntry(path)
               } catch (error) {
                 return { path, problem: explain(error) }
               }
@@ -102,10 +130,15 @@ function reportApi() {
           }
           if (!filenames.has(basename(path)) || path.split('/').some(part => !part || part === '..' || part === '.')
               || path.includes('\\')) return send(400, { problem: 'Nieprawidłowa ścieżka do raportu.' })
-          const report = await load(path)
+          const { file, ...report } = await load(path)
+          const { experimentAnalysis, experiment, ...data } = report.data
           const key = query.get('group')
           if (!key) {
-            if (report.kind !== 'balance') return send(200, report)
+            report.cardNames = await getCardNames(report)
+            if (report.kind !== 'balance') {
+              const { effective, baseline, ...metadata } = fields(experiment)
+              return send(200, { ...report, data: { ...data, ...(experiment && { experiment: metadata }) } })
+            }
             try {
               const details = parse(await readFile(await safeFile(join(dirname(path), 'balance-details.json')), 'utf8'))
               const holdout = fields(fields(details).holdout)
@@ -123,6 +156,8 @@ function reportApi() {
           const group = report.kind === 'quality' && report.groups.find(group => group.key === key)
           if (!group) return send(404, { problem: 'Seria nie występuje w raporcie.' })
           try {
+            const saved = fields(experimentAnalysis)[group.key]
+            if (saved) return send(200, { analysis: saved })
             return send(200, { analysis: await readRuns(path, group) })
           } catch (error) {
             return send(200, { problem: error.code === 'ENOENT' ? 'Brak pliku runs.jsonl.' : explain(error) })
@@ -139,6 +174,6 @@ export default defineConfig({
   root,
   publicDir: false,
   cacheDir: join(workspace, 'node_modules/.vite-balance-lab'),
-  plugins: [react(), reportApi()],
+  plugins: [react(), reportApi(), experiments],
   server: { host: '127.0.0.1', port: 4174, strictPort: true, fs: { allow: [workspace] } },
 })
