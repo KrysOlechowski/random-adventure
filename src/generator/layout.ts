@@ -3,6 +3,7 @@ import type { Adventure, BudgetKind, Expedition, Generation, Room, RoomContent, 
 import { assertGeneration, validateLayout } from '../validation/layout.ts'
 import { assertRewards } from '../validation/rewards.ts'
 import { assertExpedition } from '../validation/expedition.ts'
+import { assertUpgrades } from '../validation/upgrades.ts'
 import { discoveryCosts } from './paths.ts'
 
 type Point = Pick<Room, 'x' | 'y'>
@@ -134,6 +135,7 @@ function proceduralLayout(config: Generation, seed: number, expedition?: Expedit
 
 export function buildLayout(adventure: Adventure, seed: number): Room[] {
   assertRewards(adventure)
+  assertUpgrades(adventure)
   assertExpedition(adventure)
   let rooms: Room[]
   if (adventure.generation) {

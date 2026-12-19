@@ -24,6 +24,8 @@ test('uruchamia prawdziwe pary z formularza i ponownie otwiera raport', async ({
   await expect(page.getByLabel('Początkowy seed')).not.toHaveValue('830500')
   await page.getByLabel('Początkowy seed').fill('830500')
   await page.getByLabel('Symulacje na wariant').fill('32')
+  await expect(page.getByRole('checkbox', { name: 'Ulepszenia kart włączone' })).toBeChecked()
+  await expect(page.getByRole('spinbutton', { name: 'Limit ulepszeń jednej kopii' })).toHaveValue('3')
   const gold = page.getByRole('spinbutton', { name: 'Mnożnik złota z nagród', exact: true })
   await gold.fill('2')
   await page.getByRole('button', { name: 'Przywróć: Mnożnik złota z nagród', exact: true }).click()
@@ -53,8 +55,14 @@ test('uruchamia prawdziwe pary z formularza i ponownie otwiera raport', async ({
   await expect(page.getByRole('combobox', { name: 'Raport' })).toHaveValue(job.path)
   await expect(page.getByRole('list', { name: 'Końcowe zdrowie' })).toBeVisible()
   await page.getByRole('button', { name: 'Karty i talie' }).click()
-  await expect(page.getByRole('heading', { name: 'Najczęstsze zagrania' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Zagrania względem dostępności' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Kombinacje ulepszeń' })).toBeVisible()
+  await expect(page.getByText('Udział ulepszonych kart w zagraniach', { exact: true })).toBeVisible()
+  await expect(page.getByRole('columnheader', { name: 'Grywalna' })).toBeVisible()
   expect(await page.getByRole('rowheader').allTextContents()).toContain(adventure.cards.find(card => card.id === 'lever')!.name)
+  await page.getByRole('button', { name: 'Walka', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Efekty bojowe' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Spotkania według poziomu' })).toBeVisible()
   await page.reload()
   await page.getByRole('combobox', { name: 'Raport' }).selectOption(job.path)
   await expect(page.getByRole('heading', { name: 'Porównanie z konfiguracją bazową' })).toBeVisible()
@@ -99,7 +107,7 @@ test('waliduje dane przy bezpośrednim wywołaniu API i odrzuca zewnętrzne poch
   expect((await options.json())[0].id).toBe(adventure.id)
   const origin = await request.post(url + panel, { data: {}, headers: { Origin: 'https://example.com' } })
   expect(origin.status()).toBe(403)
-  const bad = await request.post(url + panel, { data: { adventure: 'sluice-below@2', name: '', compare: false,
+  const bad = await request.post(url + panel, { data: { adventure: adventure.id + '@' + adventure.version, name: '', compare: false,
     trials: 1, seed: 1, strategy: 'balanced', combatPolicy: 'auto', expeditionPolicy: 'auto', overrides: { energy: 10000 } } })
   expect(bad.status()).toBe(400)
   expect((await bad.json()).problem).toContain('Bazowa energia')
@@ -108,7 +116,7 @@ test('waliduje dane przy bezpośrednim wywołaniu API i odrzuca zewnętrzne poch
 test('historia porównuje rzeczywiste próby, zapisuje notatkę, eksportuje i ponawia zapis', async ({ page, request, context }, info) => {
   const marker = 'Historia ' + randomUUID().slice(0, 8)
   const baseSeed = 830600
-  const input = { adventure: 'sluice-below@2', trials: 4, seed: baseSeed, strategy: 'balanced', combatPolicy: 'auto',
+  const input = { adventure: adventure.id + '@' + adventure.version, trials: 4, seed: baseSeed, strategy: 'balanced', combatPolicy: 'auto',
     expeditionPolicy: 'auto', compare: false, overrides: {} }
   async function create(name: string, seed: number, overrides = {}) {
     const response = await request.post(url + panel, { data: { ...input, name, seed, overrides } })

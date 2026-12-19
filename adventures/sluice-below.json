@@ -1,6 +1,6 @@
 {
   "id": "sluice-below",
-  "version": 2,
+  "version": 4,
   "title": "Gdy stanęły pompy",
   "subtitle": "Pod zatopioną dzielnicą",
   "objective": "Pokonaj Regulator Nurtu",
@@ -43,7 +43,8 @@
         "double",
         "patch",
         "meter",
-        "safe"
+        "safe",
+        "rinse"
       ]
     }
   },
@@ -73,10 +74,21 @@
       "id": "joint",
       "name": "Cios w przegub",
       "cost": 1,
-      "effect": "attack",
-      "amount": 5,
-      "piercing": true,
-      "rarity": "uncommon"
+      "effect": "sequence",
+      "rarity": "uncommon",
+      "effects": [
+        {
+          "kind": "breakBlock",
+          "target": "target",
+          "amount": 4
+        },
+        {
+          "kind": "attack",
+          "target": "target",
+          "amount": 5,
+          "piercing": true
+        }
+      ]
     },
     {
       "id": "arc",
@@ -165,18 +177,37 @@
       "id": "double",
       "name": "Uderzenie przekładni",
       "cost": 1,
-      "effect": "attack",
-      "amount": 4,
-      "hits": 2,
-      "rarity": "rare"
+      "effect": "sequence",
+      "rarity": "rare",
+      "effects": [
+        {
+          "kind": "attack",
+          "target": "target",
+          "amount": 3,
+          "hits": 2
+        }
+      ]
     },
     {
       "id": "patch",
       "name": "Opatrunek z torby",
       "cost": 1,
-      "effect": "heal",
-      "amount": 5,
-      "uses": 1
+      "effect": "sequence",
+      "uses": 1,
+      "effects": [
+        {
+          "kind": "heal",
+          "target": "self",
+          "amount": 2
+        },
+        {
+          "kind": "status",
+          "target": "self",
+          "status": "regeneration",
+          "amount": 2,
+          "duration": 2
+        }
+      ]
     },
     {
       "id": "feed",
@@ -203,16 +234,34 @@
       "effect": "block",
       "amount": 8,
       "rarity": "uncommon"
+    },
+    {
+      "id": "rinse",
+      "name": "Płukanie awaryjne",
+      "cost": 1,
+      "effect": "sequence",
+      "rarity": "uncommon",
+      "effects": [
+        {
+          "kind": "cleanse",
+          "target": "self"
+        },
+        {
+          "kind": "block",
+          "target": "self",
+          "amount": 5
+        }
+      ]
     }
   ],
   "starters": [
     {
       "id": "mechanic",
       "name": "Mechanik",
-      "description": "Przebijanie osłon i atak na kilka celów",
+      "description": "Przebijanie osłon, oczyszczanie i atak na kilka celów",
       "cards": [
         "hook",
-        "brace",
+        "rinse",
         "lever",
         "joint",
         "arc"
@@ -221,7 +270,7 @@
     {
       "id": "runner",
       "name": "Goniec",
-      "description": "Ług, leczenie i dobieranie kart",
+      "description": "Ług, regeneracja i dobieranie kart",
       "cards": [
         "hook",
         "brace",
@@ -233,13 +282,13 @@
     {
       "id": "keeper",
       "name": "Grodziowy",
-      "description": "Blok z kontrą i cięcie spod osłony",
+      "description": "Obrona z kontrą i podwójne uderzenie",
       "cards": [
         "lever",
         "brace",
         "brass",
         "return",
-        "shear"
+        "double"
       ]
     }
   ],
@@ -252,8 +301,15 @@
       "gold": 5,
       "intents": [
         {
-          "kind": "attack",
-          "amount": 10
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 5,
+              "hits": 2
+            }
+          ]
         },
         {
           "kind": "block",
@@ -263,7 +319,8 @@
           "kind": "attack",
           "amount": 12
         }
-      ]
+      ],
+      "level": 1
     },
     {
       "id": "meter",
@@ -274,9 +331,9 @@
       "intents": [
         {
           "kind": "status",
-          "status": "exposed",
-          "amount": 1,
-          "duration": 1,
+          "status": "poison",
+          "amount": 2,
+          "duration": 2,
           "target": "hero"
         },
         {
@@ -287,7 +344,8 @@
           "kind": "block",
           "amount": 4
         }
-      ]
+      ],
+      "level": 2
     },
     {
       "id": "patrol",
@@ -301,14 +359,28 @@
           "amount": 13
         },
         {
-          "kind": "block",
-          "amount": 5
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "block",
+              "target": "self",
+              "amount": 5
+            },
+            {
+              "kind": "status",
+              "target": "self",
+              "status": "regeneration",
+              "amount": 2,
+              "duration": 2
+            }
+          ]
         },
         {
           "kind": "attack",
           "amount": 15
         }
-      ]
+      ],
+      "level": 3
     },
     {
       "id": "seal",
@@ -319,7 +391,7 @@
       "intents": [
         {
           "kind": "block",
-          "amount": 5
+          "amount": 12
         },
         {
           "kind": "attack",
@@ -336,7 +408,8 @@
           "kind": "attack",
           "amount": 13
         }
-      ]
+      ],
+      "level": 4
     },
     {
       "id": "governor",
@@ -388,7 +461,8 @@
             "amount": 16
           }
         ]
-      }
+      },
+      "level": 5
     }
   ],
   "items": [
@@ -875,5 +949,192 @@
         }
       ]
     }
+  },
+  "upgrades": {
+    "limit": 3,
+    "everyWins": 1,
+    "price": 2,
+    "pool": [
+      {
+        "id": "honed",
+        "name": "Ostrzenie",
+        "repeats": 2,
+        "group": "power",
+        "operation": {
+          "kind": "amount",
+          "effect": "attack",
+          "amount": 2
+        }
+      },
+      {
+        "id": "reinforced",
+        "name": "Wzmocnienie osłony",
+        "repeats": 2,
+        "operation": {
+          "kind": "amount",
+          "effect": "block",
+          "amount": 2
+        }
+      },
+      {
+        "id": "dressing",
+        "name": "Lepszy opatrunek",
+        "repeats": 2,
+        "operation": {
+          "kind": "amount",
+          "effect": "heal",
+          "amount": 2
+        }
+      },
+      {
+        "id": "concentrated",
+        "name": "Mocniejsza dawka",
+        "repeats": 2,
+        "operation": {
+          "kind": "amount",
+          "effect": "status",
+          "amount": 1
+        }
+      },
+      {
+        "id": "lasting",
+        "name": "Dłuższe działanie",
+        "repeats": 2,
+        "operation": {
+          "kind": "duration",
+          "amount": 1
+        }
+      },
+      {
+        "id": "piercing",
+        "name": "Przebijająca końcówka",
+        "repeats": 1,
+        "group": "attack-style",
+        "operation": {
+          "kind": "piercing"
+        }
+      },
+      {
+        "id": "shatter",
+        "name": "Kruszenie osłony",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "breakBlock",
+            "target": "target",
+            "amount": 3
+          }
+        }
+      },
+      {
+        "id": "third-hit",
+        "name": "Dodatkowe trafienie",
+        "repeats": 1,
+        "group": "attack-style",
+        "operation": {
+          "kind": "hit"
+        }
+      },
+      {
+        "id": "spring",
+        "name": "Sprężyna kontrująca",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "counter",
+            "target": "self",
+            "amount": 2
+          }
+        }
+      },
+      {
+        "id": "regen",
+        "name": "Regenerujący wkład",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "status",
+            "target": "self",
+            "status": "regeneration",
+            "amount": 1,
+            "duration": 2
+          }
+        }
+      },
+      {
+        "id": "filter",
+        "name": "Filtr oczyszczający",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "cleanse",
+            "target": "self"
+          }
+        }
+      },
+      {
+        "id": "dampen",
+        "name": "Tłumienie ataku",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "status",
+            "target": "target",
+            "status": "weak",
+            "amount": 1,
+            "duration": 1
+          }
+        }
+      },
+      {
+        "id": "lye",
+        "name": "Powłoka z ługu",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "status",
+            "target": "target",
+            "status": "poison",
+            "amount": 1,
+            "duration": 2
+          }
+        }
+      },
+      {
+        "id": "efficient",
+        "name": "Lżejszy mechanizm",
+        "repeats": 1,
+        "group": "attack-style",
+        "operation": {
+          "kind": "discount"
+        }
+      },
+      {
+        "id": "readout",
+        "name": "Dodatkowy odczyt",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "draw",
+            "target": "self",
+            "amount": 1
+          }
+        }
+      }
+    ]
   }
 }

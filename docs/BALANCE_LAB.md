@@ -18,6 +18,7 @@ Wybierz **Eksperymenty**, wyprawę, strategię i polityki bota. Wpisz liczbę sy
 | Bohater | Początkowe maksymalne PŻ, bazowa energia, dobór na turę i osobny dobór pierwszej ręki, gdy wyprawa go definiuje. |
 | Przeciwnicy | Osobne mnożniki PŻ i zamiarów ataku zwykłych wrogów i bossa. Mnożnik PŻ skaluje też próg fazy. |
 | Pozostałe | Mnożnik leczenia bohatera z kart, źródeł na mapie i ofert. |
+| Ulepszenia kart | Włączenie ofert, limit na kopię, odstęp w zwycięstwach i mnożnik ceny. |
 
 Wartości domyślne pochodzą z aktywnej konfiguracji. Współczynniki mają zakres 0,25–3 i krok 0,05. Przeliczone dodatnie kwoty, PŻ i zamiary ataku są zaokrąglane do liczb całkowitych z minimum 1. Jeżeli zmienisz indywidualny koszt usługi, zastąpi on cenę wyznaczoną przez mnożnik sklepu. Mnożniki przeciwników działają przed premiami zagrożenia i efektami fabularnymi. Parametry obowiązują tylko w konfiguracji eksperymentu.
 
@@ -35,11 +36,24 @@ Porównanie zgodności obejmuje wyprawę, wersję, zapisane reguły silnika, str
 
 Raporty 4B pozostają dostępne do porównania zbiorczego. Nowe próby zapisują w `experimentTrials` kompaktowy wynik wyprawy z seedami i metrykami, potrzebny do parowania i wspólnych histogramów. Pełny JSON można pobrać z historii. CSV zawiera miary, liczebności i różnice. Krótki Markdown zawiera parametry, najważniejsze wyniki, zgodność seedów i ograniczenia. Panel generuje go lokalnie i pozwala także skopiować go do schowka.
 
+## Efekty i dostępność kart
+
+- Zakładka **Walka** pokazuje liczbę wystąpień efektu i faktyczne zmiany rozliczone przez silnik. Trafienia i Trucizna podają utracone PŻ, Regeneracja podaje odzyskane PŻ, a nałożenie statusu mierzy przyrost jego siły. Kolejne trafienia i oddzielne cele zwiększają licznik. Pochłonięte obrażenia mają własną kolumnę.
+- Wyniki spotkań obejmują skład grupy oraz przekrój według najwyższego poziomu w grupie początkowej. Posiłki bossa są częścią jego walki. W przekroju widać wygrane, średnią utratę PŻ i średnią długość walki.
+- **Karty i talie** podaje liczbę pojawień kopii karty w ręce, liczbę pojawień z legalnym zagraniem przy dostępnej energii i zagrany odsetek obu mianowników. Ponowne dobranie zagranej kopii liczy się jako kolejne pojawienie. Wybór celu i kolejne decyzje w tej samej ręce nie zwiększają mianownika. Zmiana energii może sprawić, że obecna kopia stanie się grywalna.
+- Szczegółowy JSON zawiera również obronę, leczenie, dobranie, niszczenie obrony i oczyszczenie na użycie karty, nałożenia statusów oraz odsetek pominiętych darmowych nagród. Obrażenia Trucizny i leczenie Regeneracji przypisane są do efektu bojowego, ponieważ kilka zagrań może zasilić ten sam status.
+
+### Analiza ulepszeń
+
+Zakładka **Karty i talie** pokazuje zwycięstwa objęte harmonogramem, wyświetlone oferty, oferty w budżecie, zatwierdzenia i wydane złoto. Limit zero pozwala porównać ten sam harmonogram bez ofert. Przekroje obejmują definicję ulepszanej karty, rodzaj ulepszenia, liczbę ulepszeń na końcowych kopiach i średni udział wszystkich ulepszeń wyprawy przypadający na najczęściej ulepszaną kopię. Zagrania i pojawienia w ręce rozpoznają wariant kopii według definicji i kolejności ulepszeń. Popularność wariantu zależy od konfiguracji, dostępnych ofert, stanu talii i decyzji bota.
+
+Lokalne porównanie czterech limitów i dwóch polityk rozkładu można uruchomić przez `node scripts/compare-upgrades.mjs --runs 32 --seed 830500`. Próby parują seedy. Polityka koncentracji preferuje kopie z większą liczbą istniejących ulepszeń spośród opcji z dodatnią oceną. Druga polityka preferuje kopie o najniższym poziomie. Cena i kolejność ofert pozostają zgodne dla obu polityk.
+
 ## Rozgrywki i odtwarzanie
 
 Wybierz raport na górnym pasku i przejdź do **Rozgrywek**. Lista obsługuje filtrowanie po seedzie, strategii i wyniku oraz sortowanie m.in. po końcowym zdrowiu, turach, rozmiarze talii i najkrótszej walce. Raporty 3C z `runs.jsonl` pokazują wyniki według grup. Zapisany świadek 3C otwiera oryginalny fragment, jeżeli wskazany plik jest dostępny. Wyniki 3C bez pliku komend pozostają do wglądu. Konfiguracje tych eksperymentów mogły zawierać dodatkowe interwencje w decyzje bota, dlatego panel rekonstruuje wyprawy z zapisanych konfiguracji Balance Lab.
 
-Kliknij **Zrekonstruuj**, aby uruchomić jedną wyprawę z zapisaną konfiguracją, politykami i trójką seedów. Rekonstrukcja porównuje wynik, metryki jednostkowe i długości poszczególnych walk. Zgodność miar nie potwierdza historycznej kolejności komend. Gdy raport zachował tylko zestaw seedów, panel oznacza rekonstrukcję jako niezweryfikowaną względem raportu.
+Kliknij **Zrekonstruuj**, aby uruchomić jedną wyprawę z zapisaną konfiguracją, politykami i trójką seedów. Silnik 5B używa reguł v3, a nowa wyprawa „Gdy stanęły pompy” ma konfigurację v4. Pełne zapisy 5A sprzed ulepszeń z regułami v2 nadal przechodzą weryfikację każdej komendy. Rekonstrukcja z raportu wymaga zgodności bieżącej wersji reguł i polityki. Wynik przy nieznanej wersji reguł otrzymuje adnotację o braku zgodności wersji. Rekonstrukcja porównuje wynik, metryki jednostkowe i długości poszczególnych walk. Zgodność miar nie potwierdza historycznej kolejności komend. Gdy raport zachował tylko zestaw seedów, panel oznacza rekonstrukcję jako niezweryfikowaną względem raportu.
 
 We właściwej grze wybierz **Menu gry → Rejestruj przebieg do odświeżenia**, rozegraj wybrany fragment i kliknij **Pobierz przebieg**. W Balance Lab wybierz plik w zakładce **Rozgrywki**. Import działa lokalnie i obsługuje pełny JSON zapisu komend do 5 MiB oraz 3000 kroków. Odtwarzanie weryfikuje wersje, stan początkowy i sumę po każdym kroku. W przypadku rozbieżności wskazuje pierwszy krok. Skrócone ślady JSONL służą do raportowania zdarzeń i nie zawierają sum pełnych stanów.
 
@@ -70,7 +84,7 @@ Raport powstanie w katalogu ignorowanym przez Git. Materiał główny i scenariu
 - Historyczny `prepare` nie zapisuje rozkładów wyników pojedynczych wypraw, czasu wykonania, końcowego zdrowia ani końcowego rozmiaru talii. Gdy brakuje logu 3C, dalej dostępne są zapisane kwartyle.
 - Raporty nie przechowują pełnej sekwencji ruchów dla każdej wyprawy. Balance Lab pokazuje kolejność pierwszych odwiedzin i istniejące porównania zbiorów odwiedzonych miejsc.
 - Ocena atrakcyjności oferty jest dostępna dla serii z odpowiednią instrumentacją. Raport ma liczbę różnych asortymentów zaobserwowanych w danej wyprawie. Do analizy rotacji pomiędzy seedami i konkretnych grup ofert potrzebne są zapisy asortymentów per wizyta.
-- Częstotliwość zagrywania kart mierzy użycie. Ocena siły kart wymaga kontrolowanych wariantów. Wyniki botów opisują skuteczność polityk. Ocena trudności i aktywnego czasu graczy wymaga prób ludzkich.
+- Odsetek zagrań przy dostępności pokazuje wybory bota dla konkretnej talii i starć. Ocena wpływu samej karty wymaga kontrolowanych wariantów. Wyniki botów opisują skuteczność polityk. Ocena trudności i aktywnego czasu graczy wymaga prób ludzkich.
 - Audyt fragmentów obejmuje wybrane wyprawy i zatrzymuje się na granicach opisanych w metodzie 3C. [Metoda audytu](SIMULATION_QUALITY.md)
 
 ## Architektura i weryfikacja

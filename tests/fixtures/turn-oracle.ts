@@ -1,3 +1,5 @@
+import { cardForInstance } from '../../src/engine/combat.ts'
+import { aimsAtEnemy, hasStep } from '../../src/engine/effects.ts'
 import { act } from '../../src/engine/game.ts'
 import type { Adventure, Game } from '../../src/engine/types.ts'
 
@@ -26,8 +28,9 @@ export function checkTurn(adventure: Adventure, initial: Game, limit = 1024) {
     if (focused !== game) queue.push(focused)
     const targets = game.combat.foes.filter(foe => foe.hp > 0)
     for (const card of game.combat.hand) {
-      if (adventure.cards.find(definition => definition.id === card.cardId)!.effect === 'draw') continue
-      for (const target of targets) {
+      const definition = cardForInstance(adventure.cards, game.combat, card)
+      if (hasStep(definition, 'draw')) continue
+      for (const target of aimsAtEnemy(definition) ? targets : targets.filter(foe => foe.key === game.combat!.target)) {
         const aimed = target.key === game.combat.target ? game : act(adventure, game, { type: 'target', key: target.key })
         const after = act(adventure, aimed, { type: 'play', key: card.key })
         if (after !== aimed) queue.push(after)

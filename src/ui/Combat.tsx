@@ -1,17 +1,34 @@
 import { ArrowRight, Crosshair, Droplets, Heart, Info, Shield, Sword, Swords, Users, Zap } from 'lucide-react'
-import { statusLabels } from '../engine/effects'
+import { enemyLevelLabels, intentSteps, statusLabels } from '../engine/effects'
 import type { GameView } from '../engine/game'
 import { Hint } from './Hint'
-import { CardFace, Effects, Health, statusDescription } from './pieces'
+import { CardFace, Effects, Health, statusDescription, stepText } from './pieces'
 import styles from './game.module.css'
 
 type Battle = NonNullable<GameView['combat']>
 type Foe = Battle['foes'][number]
 
 export function attackPreview(card: Battle['hand'][number]) {
-  if (card.damage === undefined) return
-  if (card.target === 'all') return `Wrogowie tracą łącznie ${card.damage} PŻ`
-  return `Teraz: −${card.damage} PŻ`
+  if (!card.preview?.length) return
+  const changes = []
+  if (card.damage !== undefined) changes.push(`−${card.damage} PŻ wrogów`)
+  const absorbed = card.preview.reduce((sum, event) => sum + (event.blocked ?? 0), 0)
+  if (absorbed) changes.push(`${absorbed} pochłonięte przez obronę`)
+  for (const event of card.preview) {
+    switch (event.kind) {
+      case 'breakBlock': changes.push(`−${event.amount} obrony wroga`); break
+      case 'block': changes.push(`+${event.amount} obrony`); break
+      case 'heal': changes.push(`+${event.amount} PŻ`); break
+      case 'cleanse': if (event.amount) changes.push(`Usunięte efekty ${event.amount}`); break
+      case 'draw': changes.push(`Dobranie: ${event.amount}`); break
+      case 'energy': changes.push(`+${event.amount} energii`); break
+      case 'status':
+        if (card.preview.filter(other => other.status === event.status).length === 1)
+          changes.push(`${statusLabels[event.status!]} ${event.value} · ${event.turns} t.`)
+        break
+    }
+  }
+  return changes.length ? `Teraz · ${changes.join(' · ')}` : undefined
 }
 
 export function EnemyIntent({ foe }: { foe: Foe }) {
@@ -26,6 +43,7 @@ export function EnemyIntent({ foe }: { foe: Foe }) {
       </>
       return <><Droplets size={14} /> {statusLabels[intent.status]} <b>{intent.amount} · {intent.duration} t.</b></>
     }
+    case 'sequence': return <>{intent.effects.map((step, index) => <span key={index}>{stepText(step)}</span>)}</>
     case 'summon': return <><Users size={14} /> {foe.canSummon ? 'Wezwanie pomocy' : 'Brak wsparcia'}</>
   }
 }
@@ -37,6 +55,8 @@ function intentDescription(foe: Foe) {
     case 'block': return `Zyska ${intent.amount} obrony do początku swojej kolejnej tury.`
     case 'heal': return `Przywróci do ${intent.amount} PŻ najbardziej rannemu wrogowi, licząc także siebie.`
     case 'status': return `${intent.target === 'hero' ? 'Nałoży efekt na bohatera.' : 'Nałoży efekt na siebie.'} ${statusDescription(intent.status, intent.amount, intent.duration)}`
+    case 'sequence': return intent.effects.map(step => step.kind === 'status'
+      ? statusDescription(step.status, step.amount, step.duration) : stepText(step)).join(' · ')
     case 'summon': return foe.canSummon ? 'Przywoła pomocnika, który zacznie działać od kolejnej tury.' : 'Pomocnik został już przywołany lub przeciwnicy zajmują wszystkie miejsca.'
   }
 }
@@ -57,11 +77,12 @@ export function Combat({ combat, stats, log, play, endTurn, target, focus, final
         <button className={styles.enemyTarget} aria-label={`Cel: ${foe.name}`} aria-pressed={foe.key === combat.target} onClick={() => target(foe.key)} />
         <img src={foe.art} alt="" />
         <div className={styles.enemyInfo}>
-          <Hint className={`${styles.intent} ${foe.intent.kind === 'attack' ? styles.dangerIntent : ''}`}
+          <Hint className={`${styles.intent} ${intentSteps(foe.intent).some(step => step.kind === 'attack') ? styles.dangerIntent : ''}`}
             description={intentDescription(foe)}><EnemyIntent foe={foe} /></Hint>
           <h3>{foe.name}</h3>
           <div className={styles.enemyHp}><Health hp={foe.hp} max={foe.maxHp} /><span>{foe.hp}/{foe.maxHp} PŻ</span></div>
           <div className={styles.enemyTags}>
+            <Hint className={styles.enemyTag} description={enemyLevelLabels[foe.level]}>Poziom {foe.level}</Hint>
             {foe.block > 0 && <Hint className={styles.enemyTag}
               description="Pochłania obrażenia do początku kolejnej tury tego wroga. Trucizna omija obronę.">
               <Shield size={12} /> {foe.block} obrony
@@ -86,7 +107,7 @@ export function Combat({ combat, stats, log, play, endTurn, target, focus, final
           <Shield size={16} /> <b>{combat.block}</b> obrony
         </Hint>
         {combat.counter > 0 && <Hint className={styles.combatStat}
-          description="Zadaje obrażenia każdemu wrogowi, który zaatakuje w najbliższej turze. Obrona wroga może je pochłonąć.">
+          description="Odpowiada raz po trafieniach każdego atakującego wroga, jeśli przeżyjesz jego zamiar. Obrona wroga może ją pochłonąć.">
           <Sword size={16} /> <b>{combat.counter}</b> kontry
         </Hint>}
         <div className={styles.combatLog} aria-live="polite">{log.at(-1)}</div>
@@ -105,7 +126,7 @@ export function Combat({ combat, stats, log, play, endTurn, target, focus, final
     </div>
     <div className={styles.hand} aria-label="Karty na ręce">
       {combat.hand.map(card => <CardFace key={card.key} card={card} stats={stats} preview={attackPreview(card)}
-        used={card.used} disabled={card.cost > combat.energy} action={() => play(card.key)} />)}
+        upgradeLevel={card.upgrades.length} used={card.used} disabled={card.cost > combat.energy} action={() => play(card.key)} />)}
     </div>
     <footer className={styles.combatFooter}>
       <span>Do dobrania {combat.drawCount} · Odrzucone {combat.discardCount}</span>

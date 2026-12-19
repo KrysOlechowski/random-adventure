@@ -1,5 +1,5 @@
-import { currentIntent, focus, hasUses, resolveCard, resolveEnemyPhase } from '../engine/combat.ts'
-import { attackModifier } from '../engine/effects.ts'
+import { currentIntent, focus, hasUses, noDraw, resolveCard, resolveEnemyPhase } from '../engine/combat.ts'
+import { aimsAtEnemy, cardSteps, intentSteps } from '../engine/effects.ts'
 import type { Action, Card, Combat, Enemy, Fighter, Statuses } from '../engine/types.ts'
 import type { ChoiceContext } from './types.ts'
 
@@ -37,22 +37,19 @@ export interface TurnPlan {
   reason: string
 }
 
-const noDraw: NonNullable<Parameters<typeof resolveCard>[5]> = (_cards, combat, rng) => ({ combat, rng })
-
-function estimateCombat(visible: NonNullable<View['combat']>): { combat: Combat; reinforcement: Enemy } {
+export function estimateCombat(visible: NonNullable<View['combat']>): { combat: Combat; reinforcement: Enemy } {
   const reinforcement: Enemy = { id: 'unknown-ally', name: 'Nieznany pomocnik', art: '', gold: 0,
     hp: Math.max(1, Math.round(visible.foes.reduce((sum, foe) => sum + foe.maxHp, 0) / visible.foes.length / 2)),
     intents: [{ kind: 'block', amount: 0 }] }
   const foes: Fighter[] = visible.foes.map(foe => {
-    const announced = foe.intent
-    // At a displayed zero, use the highest base attack consistent with the public modifiers.
-    const intent = announced.kind === 'attack'
-      ? { ...announced, amount: Math.max(0, announced.amount - attackModifier(foe.effects, visible.effects)) }
-      : announced.kind === 'summon' ? { ...announced, enemy: reinforcement.id } : announced
+    const announced = foe.baseIntent
+    const intent = announced.kind === 'summon' ? { ...announced, enemy: reinforcement.id }
+      : announced.kind === 'sequence' ? { ...announced, effects: announced.effects.map(step =>
+        step.kind === 'summon' ? { ...step, enemy: reinforcement.id } : step) } : announced
     return {
       key: foe.key, hp: foe.hp, block: foe.block, effects: foe.effects, intentIndex: 0, secondPhase: foe.secondPhase,
       summoned: !foe.canSummon && visible.foes.length < 3,
-      enemy: { id: String(foe.key), name: foe.name, hp: foe.maxHp, art: foe.art, gold: 0, intents: [intent],
+      enemy: { id: String(foe.key), name: foe.name, hp: foe.maxHp, art: foe.art, gold: 0, intents: [intent], level: foe.level,
         // Only the announced intent is available, even after a hypothetical phase crossing.
         ...(foe.secondPhase && { phase: { atHp: 0, intents: [intent] } }) },
     }
@@ -64,9 +61,13 @@ function estimateCombat(visible: NonNullable<View['combat']>): { combat: Combat;
   } }
 }
 
-function statusValue(effects: Statuses, hp: number) {
+export function statusValue(effects: Statuses, hp: number, maxHp: number) {
+  const duration = (effect?: NonNullable<Statuses[keyof Statuses]>) => Math.min(effect?.turns ?? 0, 2)
   return Math.min(hp, (effects.poison?.amount ?? 0) * Math.min(effects.poison?.turns ?? 0, 2)) * .7
-    + (effects.weak?.amount ?? 0) * .85 + (effects.exposed?.amount ?? 0) * .65 - (effects.might?.amount ?? 0) * .7
+    + (effects.weak?.amount ?? 0) * duration(effects.weak) * .85
+    + (effects.exposed?.amount ?? 0) * duration(effects.exposed) * .65
+    - (effects.might?.amount ?? 0) * duration(effects.might) * .7
+    - Math.min(maxHp - hp + 1, (effects.regeneration?.amount ?? 0) * duration(effects.regeneration)) * .82
 }
 
 function compare(a: Candidate, b: Candidate) {
@@ -75,10 +76,10 @@ function compare(a: Candidate, b: Candidate) {
     || victoryHealth || a.score - b.score || b.actions.length - a.actions.length
 }
 
-function stateKey(node: Node, cards: Map<string, Card>) {
+function stateKey(node: Node, signatures: ReadonlyMap<number, string>, cards: ReadonlyMap<number, Card>) {
   const { combat, hp, drawn, drawValue } = node
   const effects = (value: Statuses) => Object.entries(value).sort(([a], [b]) => a.localeCompare(b))
-  const hand = combat.hand.map(({ cardId, used }) => JSON.stringify([cardId, cards.get(cardId)?.uses ? used : 0])).sort()
+  const hand = combat.hand.map(({ key, used }) => JSON.stringify([signatures.get(key), cards.get(key)?.uses ? used : 0])).sort()
   return JSON.stringify([hp, combat.energy, combat.block, combat.counter, combat.focus, combat.target, effects(combat.effects),
     combat.foes.map(foe => [foe.key, foe.hp, foe.block, effects(foe.effects)]),
     hand, drawn, drawValue, node.limitedUses,
@@ -89,9 +90,13 @@ export function planTurn(view: View, deck: readonly Card[], quietTurns = 0, expl
   const visible = view.combat!
   const { combat, reinforcement } = estimateCombat(visible)
   const cardList = visible.hand
-  const cards = new Map(cardList.map(card => [card.id, card]))
+  const cards = new Map(cardList.map(card => [card.key, card]))
+  const signatures = new Map(cardList.map(card => [card.key, JSON.stringify([card.id, card.upgrades])]))
+  const targeted = new Set(cardList.filter(aimsAtEnemy).map(card => card.key))
+  const drawCounts = new Map(cardList.map(card => [card.key, cardSteps(card).reduce((sum, step) =>
+    sum + (step.kind === 'draw' ? step.amount : 0), 0)]))
   const queue: Node[] = [{ hp: view.hp, combat, actions: [], drawn: 0, drawValue: 0, limitedUses: 0 }]
-  const visited = new Set([stateKey(queue[0], cards)])
+  const visited = new Set([stateKey(queue[0], signatures, cards)])
   const forecast = { enemies: [reinforcement], rules: { energy: 0 } }
   const originalFoes = new Map(visible.foes.map(foe => [foe.key, foe]))
   const freeCards = deck.some(card => card.cost === 0)
@@ -100,22 +105,23 @@ export function planTurn(view: View, deck: readonly Card[], quietTurns = 0, expl
   let limited = false
 
   function consider(node: Node, endTurn: boolean) {
-    const resolved = endTurn ? resolveEnemyPhase(forecast, node.hp, node.combat) : node
+    const resolved = endTurn ? resolveEnemyPhase(forecast, node.hp, node.combat, view.maxHp) : node
     const foes = resolved.combat.foes.filter(foe => foe.hp > 0)
     const outcome: Outcome = resolved.hp === 0 ? (node.drawValue > 0 ? 'uncertain' : 'defeat')
       : foes.length ? 'survive' : 'win'
     const finish = endTurn ? [...node.actions, { type: 'endTurn' } as const] : node.actions
     const missing = view.maxHp - resolved.hp
     const danger = resolved.hp * 1.15 - missing * missing / Math.max(1, view.maxHp) * .5
-    const opposition = foes.reduce((sum, foe) => sum + foe.hp + 6 + foe.block * .3 - statusValue(foe.effects, foe.hp), 0)
-    const ongoing = foes.length ? node.drawValue - statusValue(resolved.combat.effects, resolved.hp)
+    const opposition = foes.reduce((sum, foe) => sum + foe.hp + 6 + foe.block * .3 - statusValue(foe.effects, foe.hp, foe.enemy.hp), 0)
+    const ongoing = foes.length ? node.drawValue - statusValue(resolved.combat.effects, resolved.hp, view.maxHp)
       - node.limitedUses * .28 : 0
     const score = danger - opposition * (1 + Math.min(quietTurns, 6) * .15) + ongoing - finish.length * .12
     const possibleIntentChange = endTurn && outcome === 'win' && node.combat.foes.some((foe, index, preceding) => {
       if (foe.secondPhase || foe.hp <= 0 || foe.hp >= originalFoes.get(foe.key)!.hp) return false
       // Poison strikes before the foe acts. An earlier healer could prevent the kill.
       return foe.hp > (foe.effects.poison?.amount ?? 0)
-        || preceding.slice(0, index).some(ally => ally.hp > 0 && currentIntent(ally).kind === 'heal')
+        || preceding.slice(0, index).some(ally => ally.hp > 0 && intentSteps(currentIntent(ally))
+          .some(step => step.kind === 'heal' && step.target === 'injured'))
     })
     const certainWin = outcome === 'win' && !possibleIntentChange
     const candidate = { actions: finish, outcome, certainWin, hp: resolved.hp,
@@ -131,7 +137,7 @@ export function planTurn(view: View, deck: readonly Card[], quietTurns = 0, expl
   }
 
   function add(node: Node) {
-    const key = stateKey(node, cards)
+    const key = stateKey(node, signatures, cards)
     if (visited.has(key)) return
     if (queue.length >= maxStates) {
       limited = true
@@ -149,17 +155,18 @@ export function planTurn(view: View, deck: readonly Card[], quietTurns = 0, expl
     if (prepared) add({ ...node, combat: prepared, actions: [...node.actions, { type: 'focus' }] })
     const seenCards = new Set<string>()
     for (const instance of node.combat.hand) {
-      const card = cards.get(instance.cardId)!
-      const duplicate = JSON.stringify([card.id, card.uses ? instance.used : 0])
+      const card = cards.get(instance.key)!
+      const duplicate = JSON.stringify([signatures.get(card.key), card.uses ? instance.used : 0])
       if (seenCards.has(duplicate) || card.cost > node.combat.energy || !hasUses(card, instance.used)) continue
       seenCards.add(duplicate)
-      const single = (card.effect === 'attack' || card.effect === 'status') && card.target !== 'all' && card.target !== 'self'
+      const single = targeted.has(card.key)
       for (const target of single ? living.map(foe => foe.key) : [node.combat.target]) {
         const aimed = target === node.combat.target ? node.combat : { ...node.combat, target }
-        const played = resolveCard(cardList, { hp: node.hp, maxHp: view.maxHp, rng: 0 }, aimed, instance.key, view.stats, noDraw)!
-        const available = visible.drawCount + visible.discardCount + node.combat.discard.filter(card =>
-          hasUses(cards.get(card.cardId)!, card.used)).length - node.drawn
-        const draws = card.effect === 'draw' ? Math.min(card.amount, Math.max(0, available)) : 0
+        const played = resolveCard(cardList, { hp: node.hp, maxHp: view.maxHp, rng: 0 }, aimed, instance.key,
+          view.stats, noDraw, undefined, false, card)!
+        const available = visible.drawCount + visible.drawableDiscard + node.combat.discard.filter(card =>
+          hasUses(cards.get(card.key)!, card.used)).length - node.drawn
+        const draws = Math.min(drawCounts.get(card.key)!, Math.max(0, available))
         const drawValue = draws * (played.combat.energy > 0 ? 1.25 : freeCards ? .4 : 0)
         const actions: TurnAction[] = [...node.actions]
         if (target !== node.combat.target) actions.push({ type: 'target', key: target })

@@ -83,7 +83,7 @@ export function makeExpeditionPolicy(onDecision?: (decision: ExpeditionDecision)
     const rules = view.battleRules
     const value = (cards: Card[], attack = stats.attack, defense = stats.defense) =>
       deckValue(cards, { rules, attack, defense, hp, maxHp })
-    const key = JSON.stringify([view.deck, hp, maxHp, stats.attack, stats.defense, rules])
+    const key = JSON.stringify([view.deck, view.copies.map(copy => copy.upgrades), hp, maxHp, stats.attack, stats.defense, rules])
     if (cachedDeck?.key !== key) cachedDeck = { key, value: value(deck) }
     const base = cachedDeck.value
     const health = (delta: number) => healthValue(Math.min(maxHp, hp + delta), maxHp) - healthValue(hp, maxHp)
@@ -121,6 +121,25 @@ export function makeExpeditionPolicy(onDecision?: (decision: ExpeditionDecision)
       for (const starter of starters) add({ type: 'start', starter: starter.id }, assess({ deck: starter.cards }))
     } else if (reward) {
       add({ type: 'skipReward' }, {})
+      if (reward.kind === 'upgrade' && reward.affordable) {
+        const remainingGold = view.gold - reward.price
+        let opportunity = 0
+        for (const offer of world?.merchant?.offers ?? []) {
+          if (!offer.allowed || offer.price <= remainingGold) continue
+          const price = { gold: -offer.price, threshold: .35 }
+          const changes: Change[] = []
+          if (offer.kind === 'heal') changes.push({ ...price, heal: offer.amount })
+          if (offer.equipment) changes.push({ ...price, item: offer.equipment })
+          if (offer.cardChoices) changes.push(...deckChanges(deck, offer.cardChoices).map(({ change }) => ({ ...change, ...price })))
+          for (const change of changes) opportunity = Math.max(opportunity,
+            Object.values(assess(change)).reduce((sum, contribution) => sum + contribution, 0))
+        }
+        for (const copy of reward.copies) for (const option of copy.options) {
+          const next = deck.map((card, index) => index === copy.index ? option.card : card)
+          add({ type: 'upgradeCard', key: copy.key, upgrade: option.id },
+            { ...assess({ deck: next, gold: -reward.price, threshold: .15 }), opportunity: -opportunity })
+        }
+      }
       const price = world?.price ?? 0
       if (view.gold >= price && reward.kind === 'item') {
         add({ type: 'equip' }, assess({ item: reward.item, gold: -price, threshold: .35 }))

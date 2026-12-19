@@ -66,7 +66,7 @@ export async function playbackData(path, data, operation, witness, safeFile) {
   const experiment = data.experiment
   if (!experiment && data.production) {
     try {
-      return { status: 200, payload: { cases, groups: await qualityRuns(path, cases, safeFile) } }
+      return { status: 200, payload: { cases, groups: await qualityRuns(path, cases, safeFile), engineVersion: data.engineVersion } }
     } catch (error) {
       return { status: 200, payload: { cases, groups: [],
         problem: error.code === 'ENOENT' ? 'Brak pliku runs.jsonl.' : 'Nie udało się odczytać wyników jednostkowych 3C.' } }

@@ -1,5 +1,71 @@
 # Status projektu
 
+## Etap 5B zakończony · wielokrotne ulepszanie kart
+
+„Gdy stanęły pompy” v4 oferuje ulepszenie po każdym zwykłym zwycięstwie i rozstrzygnięciu dotychczasowej nagrody karcianej. Wybiera się kopię z talii, porównuje aktualną kartę z wynikiem i zatwierdza jedną z maksymalnie trzech zgodnych opcji za 2 złota. Oferta pozostaje stała po powrocie do wyboru i po wznowieniu gry. Limit domyślny wynosi trzy ulepszenia na kopię. Mechanika używa efektów 5A, a ulepszenia i tożsamość kopii pozostają w zapisie, podczas walk i w replayu. Sprężyna powrotna +3 łączy Oczyszczenie, 8 obrony i 3 kontry przed uwzględnieniem wyposażenia. [Zasady ulepszania](GAME_RULES.md#ulepszanie-kart)
+
+Kompetentny bot porównuje skutki dla aktualnej talii, energii i wyposażenia z wydatkiem oraz widocznymi okazjami u handlarza. Planer rozróżnia kopie tej samej definicji. Balance Lab ma przełącznik ulepszeń, parametry limitu, częstotliwości i ceny oraz metryki okazji, zakupów, rozkładu, koncentracji, zagrań i kompozycji ulepszeń. Nowe replaye mają reguły v3. Pełne replaye 5A z regułami v2 pozostają weryfikowalne. [Metryki i zgodność](BALANCE_LAB.md#analiza-ulepszeń)
+
+### Próba kontrolna
+
+32 sparowane wyprawy `balanced/planner/competent` na limit, seedy mapy `830500–830531`. Każdy wariant rozegrał 160 walk i miał 128 zwykłych okazji według harmonogramu oraz 128 nagród karcianych. Limit 0 nie wyświetla ofert ulepszeń. Pozostałe limity wyświetliły po 128 ofert w budżecie. Wynik limitu 0 odtworzył wygrywalność i użycie kart z porównania 5A.
+
+| Miara | Limit 0 | Limit 1 | Limit 2 | Limit 3 |
+| --- | ---: | ---: | ---: | ---: |
+| Zwycięstwa | 32/32 | 32/32 | 32/32 | 32/32 |
+| Średnie tury na walkę | 4,80 | 4,09 | 4,07 | 4,07 |
+| Średnia utrata PŻ na walkę | 11,26 | 8,61 | 8,69 | 8,69 |
+| Średnie PŻ przed bossem | 42,41 | 42,38 | 42,25 | 42,25 |
+| Średnie PŻ po walce | 29,32 | 32,17 | 32,01 | 32,01 |
+| Średnie końcowe PŻ | 9,34 | 16,06 | 14,91 | 14,91 |
+| Średni rozmiar końcowej talii | 5 | 5 | 5 | 5 |
+| Różne zagrane karty na wyprawę | 4,41 | 4,06 | 4,50 | 4,50 |
+| Pominięte darmowe karty | 119/128 | 123/128 | 124/128 | 124/128 |
+| Udział trzech najczęściej granych kart | 84,66% | 87,66% | 85,48% | 85,48% |
+| Kupione ulepszenia | 0 | 103 | 128 | 128 |
+| Łączne złoto wydane na ulepszenia | 0 | 206 | 256 | 256 |
+| Mediana czasu 32 symulacji | 95,2 ms | 100,9 ms | 105,5 ms | 103,1 ms |
+
+Mediany po rozgrzewce obejmują po sześć pomiarów runnera z przeplatanymi limitami, bez zapisu replay i audytu. Limit 3 dodał ok. 8,3% kosztu względem 0. Przy domyślnych politykach profil defensywny wygrał odpowiednio 25/26/27/27 wypraw, ostrożny 22/26/28/28, eksploracyjny 18/29/26/25, ofensywny 2/7/6/6, szybki 2/8/8/8, a losowy 0/0/0/0. Różnice opisują te próby i konfiguracje polityk.
+
+Długa dźwignia z Powłoką z ługu i przebiciem pozostała w 30 taliach w głównych próbach limitów 2 i 3. Zagrano ją 229 z 320 razy, gdy była w ręce. Jej definicja odpowiadała za 57,12% zagrań przy limicie 3. Ulepszenia poprawiły wynik walk, a bot częściej rezygnował z nowych kart. Podwyższenie limitu z 2 do 3 nie zmieniło decyzji głównego profilu. Przy limicie 3 polityki koncentracji i rozkładania wykonały po 128 ulepszeń. Udział najczęściej ulepszanej kopii wyniósł odpowiednio 50,00% i 44,53%, przy 15,09 i 15,84 końcowych PŻ. W kolejnych próbach warto porównać mniej atrakcyjne dla małych talii warianty cen i użyteczność nagród dla talii startowych o różnej sile.
+
+### Weryfikacja
+
+120 testów Vitest, 23 Playwright, build gry i Balance Lab oraz walidacja 256 seedów mapy. W Chrome zatwierdzono trzy ulepszenia jednej Sprężyny powrotnej, odświeżono zapis i zagrano ulepszoną kopię przed zwycięstwem. CLI zweryfikował replay v4 z 78 komendami oraz replay 5A z 80 komendami. W 344 próbach jakościowych nie było anomalii. Audyt potwierdził 162 z 178 okien walki dla głównego profilu i nie wykazał jednoznacznego błędu. Ograniczony `prepare` dał **FAIL** przy 61,9% zwycięstw holdoutu wobec progu 60%. W 128 symulacjach przygotowawczych nie wystąpiły cykle. Progi i parametry balansu poza mechaniką ulepszeń pozostały na poziomie z 5A.
+
+## Etap 5A zakończony · efekty bojowe i poziomy przeciwników
+
+„Gdy stanęły pompy” v3 używa wspólnego resolvera kart i zamiarów. Obok istniejących obrażeń, przebicia, obszaru, Trucizny, Osłabienia, Podatności, Siły, obrony, kontry, leczenia, energii i dobierania działają osobne trafienia, niszczenie obrony, Regeneracja oraz Oczyszczenie. Cios w przegub usuwa do 4 obrony i przebija. Uderzenie przekładni trafia dwukrotnie. Opatrunek z torby łączy natychmiastowe leczenie z Regeneracją. Płukanie awaryjne oczyszcza i daje obronę. Wrogowie mają poziomy 1–5. Chwytak uderza seriami, Mierniczy zatruwa, Automat się regeneruje, Zamykacz buduje 12 obrony i osłabia bohatera, a Regulator zachowuje drugą fazę z posiłkami. [Zasady walki](GAME_RULES.md#walka-i-talia)
+
+Balance Lab pokazuje zastosowanie i faktyczne skutki efektów, wyniki walk według poziomu początkowej grupy oraz odsetki zagrań względem pojawień karty w ręce i względem grywalnych pojawień. Silnik zapisuje replay z regułami v2. Odtwarzanie wcześniejszych zapisów komend z regułami v1 zgłasza niezgodną wersję. Wznowienie zwykłej gry wczytuje zarchiwizowaną konfigurację wyprawy v2, a starszy zapis wyprawy v1 korzysta z istniejącej migracji do v2. [Metryki i zgodność](BALANCE_LAB.md#efekty-i-dostępność-kart)
+
+### Porównanie na wspólnych seedach
+
+Strategia `balanced`, walka `planner`, eksploracja `competent`, 32 trójki seedów z mapami `830500–830531`. Oba warianty rozegrały po 160 walk. Kolumna v2 pochodzi z kodu sprzed 5A.
+
+| Miara | Przed · v2 | Po · v3 |
+| --- | ---: | ---: |
+| Zwycięstwa | 32/32 | 32/32 |
+| Średnie tury na walkę | 4,84 | 4,80 |
+| Średnia utrata PŻ na walkę | 9,74 | 11,26 |
+| Średnie końcowe PŻ | 10,53 | 9,34 |
+| Różne zagrane karty w serii / średnio na wyprawę | 7 / 4,66 | 6 / 4,41 |
+| Udział trzech najczęściej granych kart | 83,50% | 84,66% |
+| Pominięte darmowe nagrody karciane | 115/128 · 89,84% | 119/128 · 92,97% |
+| Czas runnera na 32 wyprawy | 95,7 ms | 106,1 ms |
+
+Czas runnera wzrósł o 10,8%. Wynik to środek dwóch median dla każdego wariantu. Kolejność uruchomień Node 22.22.3 była v2, v3, v3, v2. Każdy proces miał rozgrzewkę i sześć mierzonych przebiegów, bez audytu i zapisywania replayów.
+
+We wszystkich 32 automatycznych próbach bot wybrał Grodziowego. Długa dźwignia dawała 44,18% zagrań i była użyta przy 391/774 pojawień w ręce przed zmianą. Po zmianie wartości to 48,67% i 422/768. Dodatkowe próby wymuszające starter, po 16 wspólnych seedów na talię, dały dla Mechanika 15 → 16 zwycięstw, Gońca 11 → 10, a Grodziowego 16 → 16. W próbie Mechanika Cios w przegub zdjął 147 obrony w 71 zagraniach, a Płukanie usunęło 49 statusów w 120 zagraniach. Regeneracja z Opatrunku zwróciła Gońcowi 263 PŻ. W serii głównej Trucizna wrogów odebrała 192 PŻ, a ich Regeneracja odzyskała 46 PŻ.
+
+### Weryfikacja i gotowość
+
+- 112 testów Vitest, 23 Playwright w Chrome, build gry i Balance Lab oraz walidacja 256 seedów mapy przeszły. Przeglądarka przeszła wyprawę od startu do finału z odświeżeniem podczas walki. W oddzielnej walce potwierdzono ekranowy podgląd przebicia i niszczenia obrony po wykonaniu komendy. Replay CLI i Lab odtworzył 80 komend scenariusza `1280785754/2784433632/17` i zwycięstwo z 5/46 PŻ.
+- 344 uruchomienia jakościowe zakończyły się bez anomalii technicznych. W próbce 8 wypraw produkcyjnych `planner/competent` audyt sprawdził faktyczne decyzje w 192 z 208 okien i nie wykazał jednoznacznego błędu. Porównanie z eksploracją `legacy` dało planerowi 0 pominiętych zwycięstw i 0 możliwych do uniknięcia śmierci, przed zmianą w 792 turach i po zmianie w 795. Z tą samą eksploracją planer wygrał 32 → 26 wypraw, a bot zachłanny 24 → 14. Bot zachłanny pominął 3 → 6 zwycięstw i miał 3 → 6 możliwych do uniknięcia śmierci.
+- Ograniczony `prepare` dał **FAIL** przy 61,9% zwycięstw holdoutu wobec progu 60%. Próba objęła 128 symulacji i zero cykli. Progi i aktywna konfiguracja pozostały zdefiniowane przez projekt. Dominację Długiej dźwigni i wyniki Gońca warto uwzględnić w dalszej ocenie balansu.
+- Resolver i kontrakty danych są gotowe do 5B. Planer prognozuje bieżącą turę i wycenia pozostały czas efektów. Przyszłe dobieranie oraz nieogłoszone zamiary pozostają zakryte. Skutki okresowe są rozliczane w raportach per efekt, bez przypisywania kolejnych taktów do pojedynczej karty.
+
 ## Etap 4D zakończony · odtwarzanie i diagnostyka
 
 Zakładka **Rozgrywki** odczytuje wyniki jednostkowe eksperymentów i zapisane przykłady 3C. Pełny JSON z gry lub CLI można odtworzyć z weryfikacją stanu po każdej komendzie. Panel pokazuje mapę, walkę, oś zdarzeń i klikalny wykres PŻ. Rekonstrukcja pojedynczej wyprawy korzysta z jej konfiguracji i seedów oraz porównuje dostępne metryki z raportem. Przewijanie korzysta z obserwacji zapisanych po jednorazowej weryfikacji. Analiza uruchamiana osobno korzysta z planera, oceny decyzji poza walką i niezależnego audytu. [Instrukcja, formaty i ograniczenia](BALANCE_LAB.md)

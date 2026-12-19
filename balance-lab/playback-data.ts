@@ -39,6 +39,9 @@ function validHeader(data: unknown): asserts data is Replay {
 }
 
 export async function reconstruct({ config, scenario, expected, engineVersion }: Reconstruction) {
+  if (engineVersion !== undefined && engineVersion !== rulesVersion) {
+    throw new ReplayError(0, 'Nieobsługiwana wersja reguł silnika w raporcie.')
+  }
   let recording!: ReturnType<typeof recordReplay>
   const actual = compactTrial(run(config, scenario, undefined, (adventure, initial) => {
     recording = recordReplay(adventure, initial, { kind: 'bot', seed: scenario.bot, strategy: scenario.strategy,
@@ -46,7 +49,7 @@ export async function reconstruct({ config, scenario, expected, engineVersion }:
     return recording.append
   }))
   const differences: string[] = []
-  if (engineVersion !== undefined && engineVersion !== rulesVersion) differences.push('wersja reguł silnika')
+  if (expected && engineVersion === undefined) differences.push('nieznana wersja reguł historycznego wyniku')
   if (expected) {
     if (expected.outcome !== actual.outcome) differences.push('wynik rozgrywki')
     for (const key of new Set([...Object.keys(expected.values), ...Object.keys(actual.values)])) {
@@ -67,7 +70,15 @@ export function nameAction(action: Action, view: Visible, config: Pick<Adventure
   switch (action.type) {
     case 'start': return 'Wybierz talię: ' + (config.starters.find(deck => deck.id === action.starter)?.name ?? action.starter)
     case 'move': return 'Przejdź: ' + (after?.room.name ?? view.map.find(room => room.id === action.room)?.name ?? action.room)
-    case 'play': return 'Zagraj: ' + (view.combat?.hand.find(card => card.key === action.key)?.name ?? 'karta ' + action.key)
+    case 'play': {
+      const card = view.combat?.hand.find(card => card.key === action.key)
+      return 'Zagraj: ' + (card ? card.name + (card.upgrades.length ? ' +' + card.upgrades.length : '') : 'karta ' + action.key)
+    }
+    case 'upgradeCard': {
+      const copy = view.reward?.kind === 'upgrade' && view.reward.copies.find(copy => copy.key === action.key)
+      const option = copy && copy.options.find(option => option.id === action.upgrade)
+      return option && copy ? 'Ulepsz: ' + copy.card.name + ' +' + (copy.upgrades.length + 1) + ' · ' + option.name : 'Ulepsz kartę'
+    }
     case 'target': return 'Wybierz cel: ' + (view.combat?.foes.find(foe => foe.key === action.key)?.name ?? action.key)
     case 'endTurn': return 'Zakończ turę'
     case 'focus': return 'Użyj Skupienia'
@@ -76,7 +87,7 @@ export function nameAction(action: Action, view: Visible, config: Pick<Adventure
     case 'equip': return 'Załóż wyposażenie' + (view.reward?.kind === 'item' ? ': ' + view.reward.item.name : '')
     case 'takeCard': return 'Weź kartę: ' + cardName(action.card)
     case 'removeCard': return 'Usuń kartę: ' + cardName(view.deck[action.index] ?? '—')
-    case 'skipReward': return view.expedition?.price !== undefined ? 'Pomiń zakup' : 'Zakończ wybór nagrody'
+    case 'skipReward': return view.reward?.kind === 'upgrade' ? 'Pomiń ulepszenie' : view.expedition?.price !== undefined ? 'Pomiń zakup' : 'Zakończ wybór nagrody'
     case 'acceptQuest': return 'Przyjmij misję' + (view.expedition?.npc?.quest ? ': ' + view.expedition.npc.quest.name : '')
     case 'npcHeal': return 'Przyjmij pomoc NPC'
     case 'trap': return 'Pułapka: ' + (view.expedition?.trap.find(option => option.id === action.choice)?.label ?? action.choice)
@@ -110,7 +121,7 @@ function entry(step: number, view: Visible, action?: Action, before?: Visible, c
   return { step, label: action && before && config ? nameAction(action, before, config, view) : 'Stan początkowy',
     room: view.room.name, hp: view.hp, maxHp: view.maxHp, changes, mark,
     notable: !before || Boolean(mark) || Boolean(before.combat) !== Boolean(view.combat) || view.phase !== before.phase ||
-      Boolean(action && ['visitShop', 'event', 'trap', 'acceptQuest', 'takeCard', 'equip', 'removeCard', 'openChest'].includes(action.type)) }
+      Boolean(action && ['visitShop', 'event', 'trap', 'acceptQuest', 'takeCard', 'equip', 'removeCard', 'upgradeCard', 'openChest'].includes(action.type)) }
 }
 
 export async function preparePlayback(open: OpenPlayback) {
@@ -133,7 +144,7 @@ export function frame(playback: Playback, step: number) {
   const view = playback.views[step]
   const config = playback.tape.adventure.configuration
   const next = playback.tape.steps[step]?.action
-  return { step, view, deck: view.deck.map(id => config.cards.find(card => card.id === id)!.name),
+  return { step, view, deck: view.copies.map(copy => copy.card.name + (copy.upgrades.length ? ' +' + copy.upgrades.length : '')),
     next: next && nameAction(next, view, config), phase: phases[view.phase] }
 }
 
@@ -146,7 +157,7 @@ export function inspectDecision(playback: Playback, step: number) {
   const config = tape.adventure.configuration
   const strategy = source.kind === 'bot' ? strategies.find(value => value === source.strategy) : undefined
   const cards = new Map(config.cards.map(card => [card.id, card]))
-  const context = (index: number) => ({ view: views[index], deck: views[index].deck.map(id => cards.get(id)!),
+  const context = (index: number) => ({ view: views[index], deck: views[index].copies.map(copy => copy.card),
     starters: views[index].phase === 'setup' ? config.starters.map(starter => ({ id: starter.id, cards: starter.cards.map(id => cards.get(id)!) })) : [] })
   let plan: import('../src/simulation/turn-planner.ts').TurnPlan | undefined
   let expedition: import('../src/simulation/expedition-policy.ts').ExpeditionDecision | undefined

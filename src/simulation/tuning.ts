@@ -20,6 +20,11 @@ export function tuneAdventure(base: Adventure, tuning: Tuning): Adventure {
       case 'attack': return { ...value, amount: Math.max(1, value.amount + tuning.attack) }
       case 'status': return { ...value, amount: size(value.amount, tuning.enemyEffects) }
       case 'heal': return { ...value, amount: size(value.amount, tuning.enemyEffects) }
+      case 'sequence': return { ...value, effects: value.effects.map(step => {
+        if (step.kind === 'attack') return { ...step, amount: Math.max(1, step.amount + tuning.attack) }
+        if (step.kind === 'heal' || step.kind === 'status') return { ...step, amount: size(step.amount, tuning.enemyEffects) }
+        return step
+      }) }
       default: return value
     }
   }
@@ -51,10 +56,14 @@ export function tuneAdventure(base: Adventure, tuning: Tuning): Adventure {
           intents: enemy.phase.intents.map(intent) } }),
       }
     }),
-    cards: base.cards.map(card => ({
-      ...card, amount: ['draw', 'energy'].includes(card.effect) ? card.amount
-        : size(card.amount, card.effect === 'heal' ? tuning.healing : tuning.cards),
-    })),
+    cards: base.cards.map(card => card.effect === 'sequence' ? { ...card, effects: card.effects.map(step => {
+      if (step.kind === 'cleanse' || step.kind === 'draw' || step.kind === 'energy') return step
+      const scalar = step.kind === 'heal' || step.kind === 'status' && step.status === 'regeneration' ? tuning.healing : tuning.cards
+      return { ...step, amount: size(step.amount, scalar) }
+    }) } : {
+      ...card, amount: card.effect === 'draw' || card.effect === 'energy' ? card.amount
+        : size(card.amount, card.effect === 'heal' || card.status === 'regeneration' ? tuning.healing : tuning.cards),
+    }),
     ...(expedition && { expedition: { ...expedition, quests: expedition.quests.map(quest => ({ ...quest, gold: size(quest.gold, tuning.gold) })),
       ...(expedition.story && { story: { ...expedition.story,
         chapters: expedition.story.chapters.map(chapter => ({ ...chapter, room: content(chapter.room) })) } }),

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import sluiceDefinition from '../adventures/sluice-below.json' with { type: 'json' }
 import oldSluiceDefinition from '../adventures/legacy/sluice-below-v1.json' with { type: 'json' }
 import { act, createGame, observe } from '../src/engine/game'
@@ -25,11 +25,22 @@ async function fixedSeeds(page: Page, chosen = seeds) {
   }, chosen)
 }
 
-async function replay(page: Page, adventure: Adventure, scenario: Scenario, reloadDuringCombat = false) {
+async function replay(page: Page, adventure: Adventure, scenario: Scenario, info: TestInfo) {
   const trace: TraceEntry[] = []
-  const result = run(adventure, scenario, entry => trace.push(entry))
+  const result = run(adventure, scenario, entry => trace.push(entry), undefined, undefined, {
+    expeditionChoice({ view }) {
+      if (view.reward?.kind !== 'upgrade') return
+      const copy = view.reward.copies.find(copy => copy.card.id === 'return')
+      const requested = copy?.upgrades.length ? 'reinforced' : 'filter'
+      if (copy?.options.some(option => option.id === requested)) {
+        return { type: 'upgradeCard', key: copy.key, upgrade: requested }
+      }
+    },
+  })
   expect(result.outcome).toBe('win')
   let reloaded = false
+  let firstUpgrade = true
+  let highestUpgradePlayed = 0
   let game = createGame(adventure, { map: scenario.map, combat: scenario.combat })
   for (const { action } of trace) {
     const view = observe(adventure, game)
@@ -54,7 +65,7 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, relo
         break
       }
       case 'target':
-        await page.locator(`[data-foe="${action.key}"]`).getByRole('button', { name: /^Cel:/ }).click()
+        await page.locator(`[data-foe="${action.key}"]`).getByRole('button', { name: /^Cel:/ }).click({ position: { x: 12, y: 12 } })
         break
       case 'focus':
         await page.getByRole('button', { name: /^Skupienie ·/ }).click()
@@ -75,15 +86,53 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, relo
         break
       case 'play': {
         const index = view.combat!.hand.findIndex(card => card.key === action.key)
-        await page.getByLabel('Karty na ręce').getByRole('button').nth(index).click()
+        const card = view.combat!.hand[index]
+        const control = page.getByLabel('Karty na ręce').getByRole('button').nth(index)
+        if (card.upgrades.length) {
+          highestUpgradePlayed = Math.max(highestUpgradePlayed, card.upgrades.length)
+          await expect(control).toContainText('+' + card.upgrades.length)
+          if (card.damage !== undefined) await expect(control).toContainText(`−${card.damage} PŻ wrogów`)
+        }
+        await control.click()
         break
       }
       case 'endTurn':
         await page.getByRole('button', { name: 'Zakończ turę' }).click()
         break
       case 'skipReward':
-        await page.getByRole('button', { name: /^(Dalej(?: bez karty)?|Zachowaj obecne|Anuluj zakup)$/ }).click()
+        await page.getByRole('button', { name: /^(Dalej(?: bez karty)?|Zachowaj obecne|Anuluj zakup|Pomiń ulepszenie)$/ }).click()
         break
+      case 'upgradeCard': {
+        const offer = view.reward!.kind === 'upgrade' ? view.reward : undefined
+        const copy = offer!.copies.find(copy => copy.key === action.key)!
+        const upgrade = copy.options.find(choice => choice.id === action.upgrade)!
+        const stage = page.getByRole('region', { name: 'Plansza wyprawy' })
+        const select = stage.locator(`[data-copy="${copy.key}"]`).getByRole('button')
+        await select.click()
+        const checkReload = firstUpgrade
+        if (checkReload) {
+          firstUpgrade = false
+          await expect(stage.getByRole('button', { name: 'Zatwierdź ulepszenie' })).toBeDisabled()
+          await stage.getByRole('button', { name: 'Wybierz inną kartę' }).click()
+          await page.reload()
+          await select.click()
+          for (const option of copy.options) await expect(stage.getByRole('button', { name: option.name, exact: true })).toBeVisible()
+          await expect(stage).toContainText(`masz ${view.gold}`)
+        }
+        await stage.getByRole('button', { name: upgrade.name, exact: true }).click()
+        await expect(stage.getByText('Po ulepszeniu', { exact: true })).toBeVisible()
+        await expect(stage).toContainText(copy.card.name + ' +' + (copy.upgrades.length + 1))
+        if (checkReload) await stage.screenshot({ path: info.outputPath('porownanie-ulepszenia.png') })
+        await stage.getByRole('button', { name: 'Zatwierdź ulepszenie' }).click()
+        if (checkReload) {
+          await page.reload()
+          await page.getByRole('button', { name: 'Talia', exact: true }).click()
+          const deck = page.getByRole('dialog', { name: 'Talia' })
+          await expect(deck).toContainText(copy.card.name + ' +' + (copy.upgrades.length + 1))
+          await page.keyboard.press('Escape')
+        }
+        break
+      }
       case 'takeCard':
         await page.locator(`button[data-card="${action.card}"]`).click()
         if (action.replace === undefined) {
@@ -136,7 +185,7 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, relo
         throw new Error(`Brak obsługi akcji w scenariuszu: ${JSON.stringify(action)}`)
     }
     game = act(adventure, game, action)
-    if (game.combat && reloadDuringCombat && !reloaded) {
+    if (game.combat && !reloaded) {
       await page.reload()
       await expect(page.getByRole('heading', { name: adventure.title })).toBeVisible()
       await expect(page.getByRole('region', { name: 'Plansza walki' })).toBeVisible()
@@ -149,14 +198,18 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, relo
       await expect(page.locator(`img[src="${enemy.art}"]`).last()).toBeVisible()
     }
   }
-  if (reloadDuringCombat) expect(reloaded).toBe(true)
+  expect(reloaded).toBe(true)
+  if (adventure.upgrades?.limit) {
+    expect(firstUpgrade).toBe(false)
+    expect(highestUpgradePlayed).toBe(3)
+  }
   await expect(page.getByRole('heading', { name: 'Wyprawa ukończona' })).toBeVisible()
   await expect(page.getByRole('progressbar', { name: 'Punkty życia' })).toHaveAttribute('aria-valuenow', `${result.hp}`)
 }
 
-test('prowadzi od pierwszego rozdziału w zatopionej stacji do zakończenia wybranego obiegu', async ({ page }) => {
+test('prowadzi od pierwszego rozdziału przez ulepszenie karty do zakończenia wybranego obiegu', async ({ page }, info) => {
   const scenario = { map: 1280785754, combat: 2784433632, bot: 17, strategy: 'balanced',
-    combatPolicy: 'greedy', expeditionPolicy: 'legacy' } as const
+    combatPolicy: 'planner', expeditionPolicy: 'competent' } as const
   await fixedSeeds(page, scenario)
   await page.goto('/')
   await page.getByRole('button', { name: 'Menu gry' }).click()
@@ -167,14 +220,40 @@ test('prowadzi od pierwszego rozdziału w zatopionej stacji do zakończenia wybr
   await expect(page.getByLabel('Plansza komnat')).toHaveCSS('background-image', /sluice-below\/chart\.jpg/)
   const portrait = page.getByRole('img', { name: 'Portret bohatera' })
   await expect.poll(() => portrait.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-  await replay(page, sluiceAdventure, scenario, true)
-  await expect(page.getByText(/kupcy rano rozstawili stoły/)).toBeVisible()
+  await replay(page, sluiceAdventure, scenario, info)
+  await expect(page.getByText(/Z piwnic ludzi wyprowadzano po drabinach/)).toBeVisible()
   await expect(page.getByRole('region', { name: 'Plansza wyprawy' })).toContainText('14/22 komnat')
+})
+
+test('pokazuje poziom, niszczenie osłony i przewidywane obrażenia podczas rzeczywistej walki', async ({ page }, info) => {
+  const started = act(sluiceAdventure, createGame(sluiceAdventure, seeds), { type: 'start', starter: 'mechanic' })
+  const room = started.rooms.find(tile => tile.enemies?.includes('seal'))!
+  const adjacent = room.links[0]
+  await saveInBrowser(page, { ...started, roomId: adjacent,
+    visited: [...new Set([...started.visited, adjacent])], resolved: [...new Set([...started.resolved, adjacent])] })
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto('/')
+  await page.locator(`[data-room="${room.id}"]`).click()
+  const arena = page.getByRole('region', { name: 'Plansza walki' })
+  await expect(arena).toContainText('Poziom 4')
+  await expect(arena).toContainText('Obrona 12')
+  await page.getByRole('button', { name: 'Zakończ turę' }).click()
+  await expect(arena).toContainText('12 obrony')
+  const joint = arena.locator('button[data-card="joint"]')
+  await expect(joint).toContainText('−5 PŻ wrogów')
+  await expect(joint).toContainText('−4 obrony wroga')
+  await arena.screenshot({ path: info.outputPath('podglad-przebicia-1440.png') })
+  await joint.click()
+  await expect(arena).toContainText('25/30 PŻ')
+  await expect(arena).toContainText('8 obrony')
+  await page.reload()
+  await expect(arena).toContainText('25/30 PŻ')
+  await expect(arena).toContainText('8 obrony')
 })
 
 test('na podanych seedach dodaje Pęknięty manometr bez wymiany i wznawia decyzję o usunięciu', async ({ page }) => {
   const legacy = oldSluiceDefinition as unknown as Adventure
-  const scenario = { map: 906341308, combat: 1879268575, bot: 17, strategy: 'defense' } as const
+  const scenario = { map: 906341308, combat: 3149119469, bot: 2996416046, strategy: 'defense' } as const
   let saved = createGame(legacy, scenario)
   run(legacy, scenario, ({ action }) => {
     if (saved.reward?.kind === 'cards' && saved.reward.offers.includes('gauge') && saved.deck.length === 6) return
@@ -245,10 +324,10 @@ test('podpowiedzi i przygotowane Skupienie zachowują się podczas walki i po od
 
   const hand = page.getByLabel('Karty na ręce')
   await expect(hand.getByRole('button')).toHaveCount(5)
-  await expect(hand.getByText(/^Teraz: −\d+ PŻ$/).first()).toBeVisible()
+  await expect(hand.getByText(/^Teraz · −\d+ PŻ wrogów/).first()).toBeVisible()
   await page.keyboard.press('m')
   const help = page.getByRole('dialog', { name: 'Ściągawka' })
-  await expect(help).toContainText('Teraz: −5 PŻ')
+  await expect(help).toContainText('Teraz · −5 PŻ wrogów')
   await page.keyboard.press('m')
   await expect(help).toHaveCount(0)
   await page.getByRole('button', { name: 'Wybrany cel', exact: true }).hover()

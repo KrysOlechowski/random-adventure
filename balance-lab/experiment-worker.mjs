@@ -47,11 +47,18 @@ function comparison(baseRows, variantRows) {
     measure('Końcowe PŻ', run => run.hp),
     measure('Walki', run => run.fights.length),
     measure('Zakończone tury', run => run.turns),
+    measure('Zdrowie po walce', run => run.fights.flatMap(fight => fight.hpAfter ?? [])),
+    measure('Utrata PŻ', run => run.fights.reduce((damage, fight) => damage + fight.hpLost, 0)),
     measure('Rozmiar końcowej talii', run => run.deck),
     measure('Zdobyte złoto', run => run.gold.earned),
     measure('Wydane złoto', run => run.gold.spent),
     measure('Zakupy', run => run.purchases.total),
     measure('Odwiedzone miejsca', run => run.rooms),
+    ...(base.upgrades || variant.upgrades ? [
+      measure('Oferty ulepszeń', run => run.upgrades?.offered ?? 0),
+      measure('Wykorzystane ulepszenia', run => run.upgrades?.applied.length ?? 0),
+      measure('Złoto wydane na ulepszenia', run => run.upgrades?.spent ?? 0),
+    ] : []),
     measure('Anomalie techniczne', run => Number(!clean(run)), { count: true, source: [baseline, experimental] }),
   ]
 }

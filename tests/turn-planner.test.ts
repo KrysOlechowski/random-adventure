@@ -16,6 +16,8 @@ const cards = [
   { id: 'insight', name: 'Dobranie testowe', effect: 'draw', cost: 0, amount: 1, uses: 1 },
   { id: 'riposte', name: 'Kontra testowa', effect: 'block', cost: 1, amount: 6, riposte: 5 },
   { id: 'weak-test', name: 'Osłabienie testowe', effect: 'status', status: 'weak', cost: 1, amount: 4, duration: 2 },
+  { id: 'strip', name: 'Próba rozbrojenia osłony', effect: 'sequence', cost: 1,
+    effects: [{ kind: 'breakBlock', target: 'target', amount: 8 }] },
 ] satisfies Card[]
 const definition: Adventure = { ...adventure, cards: [...adventure.cards, ...cards] }
 
@@ -106,16 +108,50 @@ describe('planowanie tury', () => {
   })
 
   it('uwzględnia pewną śmierć od trucizny przed zamiarami ostatniego wroga', () => {
-    const initial = combat(['double', 'patch'], [[8, attack(13)]], { hp: 37 })
+    const initial = combat(['double', 'patch'], [[5, attack(13)]], { hp: 37 })
     initial.combat!.effects = { weak: { amount: 2, turns: 1 } }
     initial.combat!.foes[0].effects = { poison: { amount: 3, turns: 1 } }
-    expect(playTurn(initial).after).toMatchObject({ phase: 'reward', hp: 40 })
+    expect(playTurn(initial).after).toMatchObject({ phase: 'reward', hp: 39 })
   })
 
   it('korzysta z obrażeń kontry w fazie wrogów', () => {
     const initial = combat(['guard-test', 'riposte'], [[5, attack(8)]], { hp: 5, energy: 1 })
     expect(checkTurn(definition, initial).wins).toBe(true)
     expect(playTurn(initial).after).toMatchObject({ phase: 'reward', hp: 3 })
+  })
+
+  it('najpierw niszczy obronę, aby pewnie wygrać tańszym ciosem', () => {
+    const initial = combat(['hit', 'hard', 'strip'], [[5, attack(15)]], { hp: 3 })
+    initial.combat!.foes[0].block = 8
+    const { plans, after } = playTurn(initial)
+    expect(plans[0].action).toEqual({ type: 'play', key: 2 })
+    expect(after).toMatchObject({ phase: 'reward', hp: 3 })
+  })
+
+  it('korzysta z osłabienia na każde uderzenie i unika śmierci od serii', () => {
+    const initial = combat(['hit', 'weak-test'], [[20, { kind: 'sequence', effects: [
+      { kind: 'attack', target: 'hero', amount: 5, hits: 3 },
+    ] }]], { hp: 4, energy: 1 })
+    expect(checkTurn(definition, initial)).toMatchObject({ survives: true, wins: false })
+    const { plans, after } = playTurn(initial)
+    expect(plans[0].action).toEqual({ type: 'play', key: 1 })
+    expect(after.hp).toBe(1)
+  })
+
+  it('usuwa dawkę trucizny przed jej śmiertelnym taktem', () => {
+    const initial = combat(['hit', 'rinse'], [[20, defend]], { hp: 3, energy: 1 })
+    initial.combat!.effects.poison = { amount: 3, turns: 2 }
+    expect(checkTurn(definition, initial)).toMatchObject({ survives: true })
+    const { plans, after } = playTurn(initial)
+    expect(plans[0].action).toEqual({ type: 'play', key: 1 })
+    expect(after).toMatchObject({ hp: 3, combat: { effects: {} } })
+  })
+
+  it('liczy pozostały takt regeneracji przy wyborze zagrania', () => {
+    const initial = combat(['hit', 'patch'], [[20, defend]], { hp: 6, energy: 1 })
+    const { plans, after } = playTurn(initial)
+    expect(plans[0].action).toEqual({ type: 'play', key: 1 })
+    expect(after).toMatchObject({ hp: 10, combat: { effects: { regeneration: { amount: 2, turns: 1 } } } })
   })
 
   it('korzysta z energii, aby umożliwić zagranie droższej karty', () => {

@@ -82,17 +82,24 @@ function State({ current }: { current: Frame }) {
         {fight.focus.state && <p className="panel-note">{fight.focus.state === 'prepared' ? 'Skupienie gotowe' : 'Skupienie wykorzystane'}</p>}
         <div className="replay-foes">{fight.foes.map(foe => <article key={foe.key} className={'replay-foe' + (foe.key === fight.target ? ' target' : '')}>
           <div className="replay-foe-top">{/^\/assets\/[\w./-]+$/.test(foe.art) && !foe.art.includes('..') && <img src={foe.art} alt="" />}
-            <div><h3>{foe.name}</h3><span>{foe.hp} / {foe.maxHp} PŻ · {foe.block} obrony</span></div></div>
+            <div><h3>{foe.name}</h3><span>Poziom {foe.level} · {foe.hp} / {foe.maxHp} PŻ · {foe.block} obrony</span></div></div>
           <div className="replay-intent"><EnemyIntent foe={foe} />{foe.key === fight.target && <span className="badge">Cel</span>}</div>
           <Effects effects={foe.effects} />
         </article>)}</div>
         <h3>Karty na ręce</h3>
         <div className="replay-hand">{fight.hand.map(card => <div key={card.key}>
-          <CardFace card={card} stats={view.stats} used={card.used} preview={attackPreview(card)} />
+          <CardFace card={card} stats={view.stats} used={card.used} upgradeLevel={card.upgrades.length} preview={attackPreview(card)} />
           {(card.cost > fight.energy || card.uses !== undefined && card.used >= card.uses) && <small>Niedostępna</small>}
         </div>)}</div>
       </>}
-      {!fight && view.reward && <div>
+      {!fight && view.reward?.kind === 'upgrade' && <div>
+        <h3>Ulepszenie karty</h3>
+        <p>{view.reward.price ? `${view.reward.price} złota` : 'Bezpłatne'}</p>
+        <ul>{view.reward.copies.map(copy => <li key={copy.key}>
+          {copy.card.name}{copy.upgrades.length > 0 && ` +${copy.upgrades.length}`} · {copy.options.map(option => option.name).join(', ')}
+        </li>)}</ul>
+      </div>}
+      {!fight && view.reward && view.reward.kind !== 'upgrade' && <div>
         <h3>{view.expedition?.price === undefined ? 'Nagroda' : 'Oferta za ' + view.expedition.price + ' złota'}</h3>
         {view.reward.kind === 'item' ? <p>{view.reward.item.name} · {itemStats(view.reward.item)}</p> :
           <div className="replay-hand">{view.reward.offers.map(({ card }) => <CardFace key={card.id} card={card} />)}

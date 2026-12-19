@@ -1,4 +1,5 @@
-import { strategies, type CardUse, type Fight, type Healing, type Run } from './types.ts'
+import { combinationKey, zeroCard } from './run.ts'
+import { strategies, type CardUse, type EffectUse, type Fight, type Healing, type Run } from './types.ts'
 
 export const round = (value: number) => Number(value.toFixed(4))
 const mean = (values: number[]) => values.length ? round(values.reduce((sum, value) => sum + value, 0) / values.length) : 0
@@ -13,7 +14,10 @@ function counts(values: string[]) {
 export function fightStats(fights: Fight[]) {
   return { fights: fights.length, winRate: share(fights.filter(fight => fight.won).length, fights.length),
     averageHpLost: mean(fights.map(fight => fight.hpLost)), averageHpHealed: mean(fights.map(fight => fight.hpHealed)),
-    averageTurns: mean(fights.map(fight => fight.turns)) }
+    averageTurns: mean(fights.map(fight => fight.turns)),
+    ...(fights.some(fight => fight.hpAfter !== undefined) && {
+      averageHpAfter: mean(fights.flatMap(fight => fight.hpAfter === undefined ? [] : [fight.hpAfter])),
+    }) }
 }
 
 function wilson95(wins: number, runs: number): [number, number] {
@@ -56,17 +60,69 @@ export function headline(runs: Run[]) {
   }
 }
 
+export function upgradeStats(runs: Run[]) {
+  const measured = runs.flatMap(run => run.upgrades ? [run.upgrades] : [])
+  if (!measured.length) return
+  const byCard: Record<string, number> = {}
+  const byUpgrade: Record<string, number> = {}
+  const levels: Record<number, number> = {}
+  const combinations: Record<string, { card: string; upgrades: string[]; copies: number; available: number; uses: number }> = {}
+  const largest: number[] = []
+  let scheduled = 0, offered = 0, affordable = 0, spent = 0, applied = 0
+  const combination = (card: string, upgrades: string[]) =>
+    combinations[combinationKey(card, upgrades)] ??= { card, upgrades: [...upgrades], copies: 0, available: 0, uses: 0 }
+  for (const run of measured) {
+    scheduled += run.scheduled
+    offered += run.offered
+    affordable += run.affordable
+    spent += run.spent
+    applied += run.applied.length
+    const perCopy: Record<number, number> = {}
+    for (const change of run.applied) {
+      byCard[change.card] = (byCard[change.card] ?? 0) + 1
+      byUpgrade[change.upgrade] = (byUpgrade[change.upgrade] ?? 0) + 1
+      perCopy[change.key] = (perCopy[change.key] ?? 0) + 1
+    }
+    if (run.applied.length) largest.push(Math.max(...Object.values(perCopy)) / run.applied.length)
+    for (const copy of run.finalCopies) {
+      levels[copy.upgrades.length] = (levels[copy.upgrades.length] ?? 0) + 1
+      if (copy.upgrades.length) combination(copy.card, copy.upgrades).copies++
+    }
+    for (const row of Object.values(run.appearances)) {
+      const result = combination(row.card, row.upgrades)
+      result.available += row.available
+      result.uses += row.uses
+    }
+  }
+  const played = Object.values(combinations).reduce((sum, combo) => sum + combo.uses, 0)
+  const appearances = Object.values(combinations).reduce((sum, combo) => sum + combo.available, 0)
+  const allPlays = runs.reduce((sum, run) => sum + Object.values(run.cards).reduce((total, card) => total + card.uses, 0), 0)
+  return { scheduled, offered, affordable, spent, applied, byCard, byUpgrade, levels,
+    largestCopyShare: mean(largest), runsApplying: largest.length, played, appearances, playRate: share(played, appearances),
+    playedShare: share(played, allPlays), combinations: Object.values(combinations).map(row => ({ ...row, playRate: share(row.uses, row.available) })) }
+}
+
 export function summarize(runs: Run[]) {
   const fights = runs.flatMap(run => run.fights)
-  const cards: Record<string, CardUse & { runsUsing: number; victories: number }> = {}
+  const cards: Record<string, CardUse & { runsUsing: number; victories: number; observedRuns: number }> = {}
+  const effects: Record<string, EffectUse> = {}
   const healing: Record<string, Healing> = {}
   const quests: Record<string, { offered: number; accepted: number; complete: number; expired: number }> = {}
   for (const run of runs) {
     for (const [id, usage] of Object.entries(run.cards)) {
-      const row = cards[id] ??= { uses: 0, damage: 0, block: 0, healing: 0, draw: 0, energy: 0, runsUsing: 0, victories: 0 }
+      const row = cards[id] ??= { ...zeroCard(), runsUsing: 0, victories: 0, observedRuns: 0 }
       for (const key of Object.keys(usage) as (keyof CardUse)[]) row[key] += usage[key]
-      row.runsUsing++
-      if (run.outcome === 'win') row.victories++
+      if (usage.available !== undefined) row.observedRuns++
+      if (usage.uses > 0) {
+        row.runsUsing++
+        if (run.outcome === 'win') row.victories++
+      }
+    }
+    for (const [id, usage] of Object.entries(run.effects ?? {})) {
+      const row = effects[id] ??= { occurrences: 0, amount: 0, blocked: 0 }
+      row.occurrences += usage.occurrences
+      row.amount += usage.amount
+      row.blocked += usage.blocked
     }
     for (const [id, usage] of Object.entries(run.healing)) {
       const row = healing[id] ??= { available: 0, recovered: 0 }
@@ -89,6 +145,12 @@ export function summarize(runs: Run[]) {
     id, with: fightStats(fights.filter(fight => fight.modifiers.includes(id))),
     without: fightStats(fights.filter(fight => !fight.modifiers.includes(id))),
   }))
+  const levels: Record<number, Fight[]> = {}
+  for (const fight of fights) {
+    if (fight.levels?.length) (levels[Math.max(...fight.levels)] ??= []).push(fight)
+  }
+  const cardRewards = runs.reduce((sum, run) => sum + (run.offeredCardRewards ?? 0), 0)
+  const upgrades = upgradeStats(runs)
   return {
     ...headline(runs),
     deaths: counts(runs.flatMap(run => run.outcome === 'defeat' && run.cause ? [run.cause] : [])),
@@ -107,9 +169,16 @@ export function summarize(runs: Run[]) {
     }])),
     cards: Object.fromEntries(Object.entries(cards).map(([id, row]) => [id, {
       uses: row.uses, runsUsing: row.runsUsing, winsWhenUsed: share(row.victories, row.runsUsing),
+      ...(row.observedRuns > 0 && { available: row.available, playable: row.playable, playRate: share(row.uses, row.available),
+        playableRate: share(row.uses, row.playable), blockBrokenPerUse: share(row.blockBroken, row.uses),
+        cleansedPerUse: share(row.cleansed, row.uses), statusApplicationsPerUse: share(row.statusApplications, row.uses) }),
       damagePerUse: share(row.damage, row.uses), blockPerUse: share(row.block, row.uses),
       healingPerUse: share(row.healing, row.uses), drawPerUse: share(row.draw, row.uses), energyPerUse: share(row.energy, row.uses),
     }])),
+    effects, enemyLevels: Object.fromEntries(Object.entries(levels).map(([level, bucket]) => [level, fightStats(bucket)])),
+    cardRewards: { offered: cardRewards, skipRate: share(runs.reduce((sum, run) =>
+      sum + (run.offeredCardRewards === undefined ? 0 : run.skippedRewards.card), 0), cardRewards) },
+    ...(upgrades && { upgrades }),
     equipment, quests, modifiers,
     bossFights: fightStats(fights.filter(fight => fight.boss)),
   }

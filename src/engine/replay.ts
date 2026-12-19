@@ -3,7 +3,7 @@ import type { Action, Adventure, Game, Seeds } from './types.ts'
 
 const formatVersion = 1
 // Bump when command resolution, generation or RNG changes incompatibly.
-export const rulesVersion = 1
+export const rulesVersion = 3
 
 type ReplayStart = { kind: 'seeds'; seeds: Seeds } | { kind: 'snapshot'; game: Game }
 type ReplaySource = { kind: 'player' | 'diagnostic' }
@@ -66,12 +66,15 @@ function isSeed(value: unknown) {
 export async function replayCommands(data: unknown, through?: number, onStep?: (before: Game, action: Action) => void) {
   const replay = data as Partial<Replay> | null
   if (replay?.formatVersion !== formatVersion) throw new ReplayError(0, 'Nieobsługiwana wersja formatu odtworzenia.')
-  if (replay.rulesVersion !== rulesVersion) throw new ReplayError(0, 'Nieobsługiwana wersja reguł silnika.')
+  if (replay.rulesVersion !== rulesVersion && replay.rulesVersion !== 2) {
+    throw new ReplayError(0, 'Nieobsługiwana wersja reguł silnika.')
+  }
   const adventure = replay.adventure?.configuration
   if (!adventure || typeof adventure.id !== 'string' || !Number.isSafeInteger(adventure.version)
       || replay.adventure?.id !== adventure.id || replay.adventure.version !== adventure.version) {
     throw new ReplayError(0, 'Brak konfiguracji wyprawy lub niezgodny identyfikator bądź wersja.')
   }
+  if (replay.rulesVersion === 2 && adventure.upgrades) throw new ReplayError(0, 'Ulepszenia wymagają nowszej wersji reguł silnika.')
   if (await checksum(adventure) !== replay.adventure.checksum) {
     throw new ReplayError(0, 'Konfiguracja wyprawy różni się od zapisanej.')
   }

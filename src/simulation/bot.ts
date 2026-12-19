@@ -1,8 +1,9 @@
-import { attackValue } from '../engine/effects.ts'
+import { focus, hasUses, noDraw, resolveCard, resolveEnemyPhase } from '../engine/combat.ts'
+import { aimsAtEnemy, cardSteps, hasStep } from '../engine/effects.ts'
 import { next } from '../engine/random.ts'
 import type { Action, Card, Item } from '../engine/types.ts'
 import { makeExpeditionPolicy, type ExpeditionDecision } from './expedition-policy.ts'
-import { planTurn, type TurnPlan } from './turn-planner.ts'
+import { estimateCombat, planTurn, statusValue, type TurnPlan } from './turn-planner.ts'
 import { defaultCombatPolicy, defaultExpeditionPolicy, type ChoiceContext, type CombatPolicy, type ExpeditionPolicy, type Strategy } from './types.ts'
 
 type View = ChoiceContext['view']
@@ -20,16 +21,20 @@ const styles: Record<Strategy, Power> = {
 
 function cardValue(card: Card, power: Power) {
   const scale = 1 + .85 * card.cost
-  switch (card.effect) {
-    case 'attack': return (power.attack * (card.amount * (card.hits ?? 1) * (card.target === 'all' ? 1.65 : 1)
-      + (card.piercing ? 1 : 0)) + power.defense * (card.guard ?? 0) * .64) / scale
-    case 'block': return (power.defense * card.amount * .88 + power.attack * (card.riposte ?? 0) * .65) / scale
-    case 'heal': return power.heal * card.amount * .81 / scale
-    case 'counter': return power.attack * card.amount * .89 / scale
-    case 'status': return card.amount * (card.duration ?? 1) * (card.status === 'poison' ? 1.02 : .61) / scale
-    case 'energy': return 2.5 * (card.amount - card.cost)
-    case 'draw': return 1.6 * card.amount / scale
-  }
+  return cardSteps(card).reduce((value, step) => {
+    const area = step.target === 'all' ? 1.65 : 1
+    switch (step.kind) {
+      case 'attack': return value + power.attack * (step.amount * (step.hits ?? 1) * area + (step.piercing ? 1 : 0)) / scale
+      case 'breakBlock': return value + power.attack * step.amount * area * .42 / scale
+      case 'block': return value + power.defense * step.amount * (hasStep(card, 'attack') ? .64 : .88) / scale
+      case 'heal': return value + power.heal * step.amount * .81 / scale
+      case 'counter': return value + power.attack * step.amount * .75 / scale
+      case 'status': return value + step.amount * step.duration * area * (step.status === 'poison' ? 1.02 : .61) / scale
+      case 'cleanse': return value + power.defense * 2.2 / scale
+      case 'energy': return value + 2.5 * (step.amount - card.cost)
+      case 'draw': return value + 1.6 * step.amount / scale
+    }
+  }, 0)
 }
 
 function itemValue(item: Item | undefined, power: Power) {
@@ -37,7 +42,8 @@ function itemValue(item: Item | undefined, power: Power) {
 }
 
 function dealsDamage(card: Card) {
-  return card.effect === 'attack' || card.effect === 'counter' || !!card.riposte || card.status === 'poison'
+  return hasStep(card, 'attack') || hasStep(card, 'counter')
+    || cardSteps(card).some(step => step.kind === 'status' && step.status === 'poison')
 }
 
 function ordered<T>(items: readonly T[], score: (item: T) => number) {
@@ -45,85 +51,47 @@ function ordered<T>(items: readonly T[], score: (item: T) => number) {
 }
 
 function combatAction(view: View, combat: CombatView, power: Power, quietTurns: number): Action {
-  const usable = combat.hand.filter(card => card.cost <= combat.energy && (card.uses === undefined || card.used < card.uses))
-  const incoming = combat.foes.reduce((sum, foe) => sum + (foe.intent.kind === 'attack' && foe.hp > (foe.effects.poison?.amount ?? 0) ? foe.intent.amount : 0), 0)
-  const openDamage = Math.max(0, incoming - combat.block)
-  const missing = view.maxHp - view.hp
-  const risk = openDamage >= view.hp ? 3.25 : view.hp / view.maxHp <= power.life ? 1.28 : 1
-  const attackers = combat.foes.filter(foe => foe.intent.kind === 'attack' && foe.hp > (foe.effects.poison?.amount ?? 0))
-  const riposteValue = (amount: number) => attackers.reduce((value, foe) =>
-    value + Math.min(foe.hp, amount) * power.attack + (foe.hp <= amount ? 1.8 : 0), 0)
-  const candidates = usable.flatMap(card => {
-    const single = (card.effect === 'attack' || card.effect === 'status') && card.target !== 'all' && card.target !== 'self'
-    return (single ? combat.foes : [combat.foes[0]]).map(target => {
-      const foes = card.target === 'all' ? combat.foes : [target]
-      const cost = Math.max(0, card.cost - .25) * 1.13
-      let score = 0
-      switch (card.effect) {
-        case 'attack': {
-          let killed = 0
-          let prevented = 0
-          for (const foe of foes) {
-            const amount = attackValue(card.amount * (card.hits ?? 1) + view.stats.attack, combat.effects, foe.effects)
-            const block = card.piercing ? 0 : foe.block
-            const damage = Math.min(foe.hp, Math.max(0, amount - block))
-            score += damage * power.attack + Math.min(amount, block) * .22
-            if (damage >= foe.hp) {
-              killed++
-              prevented += foe.intent.kind === 'attack' ? foe.intent.amount : 0
-              score += 2.7 + (foe.intent.kind === 'heal' || foe.intent.kind === 'summon' ? 2 : 0)
-            }
-          }
-          score += Math.min(openDamage, prevented) * .85 * risk
-          if (card.guard) score += Math.min(Math.max(0, openDamage - prevented), card.guard + view.stats.defense) * power.defense * risk
-          if (killed === combat.foes.length) score += 60
-          break
-        }
-        case 'block':
-          score = Math.min(openDamage, card.amount + view.stats.defense) * power.defense * risk * 1.35
-          if (card.riposte) score += riposteValue(card.riposte)
-          break
-        case 'heal':
-          score = Math.min(missing, card.amount) * power.heal * (view.hp <= openDamage + 5 ? 2.25 : 1.15)
-          break
-        case 'energy':
-          score = usable.length > 1 || combat.hand.length > 1 ? 3.25 * (card.amount - card.cost) : 0
-          break
-        case 'draw':
-          score = combat.drawCount + combat.discardCount && combat.energy > card.cost
-            ? 2.15 * Math.min(card.amount, combat.drawCount + combat.discardCount) : 0
-          break
-        case 'counter':
-          score = riposteValue(card.amount)
-          break
-        case 'status':
-          if (card.status === 'poison') score = foes.reduce((value, foe) =>
-            value + Math.min(foe.hp, card.amount * Math.min(2, card.duration ?? 1)) * .96
-            + (foe.hp <= card.amount ? 3 + (foe.intent.kind === 'attack' ? foe.intent.amount * .8 : 0) : 0), 0)
-          if (card.status === 'weak') score = foes.reduce((value, foe) =>
-            value + (foe.intent.kind === 'attack' ? Math.min(foe.intent.amount, openDamage, card.amount) * risk : 0)
-            + Math.min(2, card.duration ?? 1) * .82, 0)
-          if (card.status === 'might' || card.status === 'exposed') score = card.amount * (view.deck.length > 3 ? 1.14 : .88)
-          break
-      }
-      const progresses = card.effect === 'attack' || card.effect === 'counter' || (card.riposte && attackers.length > 0)
-        || card.effect === 'status' && card.status === 'poison'
-      if (progresses && quietTurns > 2) score *= 1 + (quietTurns - 2) * .55
-      return { card, target: single ? target.key : combat.target, score: score - cost }
-    })
-  }).sort((a, b) => b.score - a.score || a.card.cost - b.card.cost)
-  const best = candidates[0]
-  const { incomingWeak, state, cost } = combat.focus
-  if (!state && combat.energy >= cost && (incomingWeak || combat.effects.weak)) {
-    const weak = combat.effects.weak
-    const attackDamage = usable.filter(card => card.effect === 'attack' && card.cost <= combat.energy - cost)
-    const restored = weak ? Math.max(0, ...attackDamage.map(card => weak.amount * (card.target === 'all' ? combat.foes.length : 1))) : 0
-    if (restored * power.attack > (best?.score ?? 0)
-        || (incomingWeak && !combat.effects.weak && (!best || best.score <= 0))) return { type: 'focus' }
+  const { combat: state, reinforcement } = estimateCombat(combat)
+  const forecast = { enemies: [reinforcement], rules: { energy: 0 } }
+  const hero = { hp: view.hp, maxHp: view.maxHp, rng: 0 }
+  const baseline = resolveEnemyPhase(forecast, view.hp, state, view.maxHp)
+  const risk = baseline.hp === 0 ? 3.25 : view.hp / view.maxHp <= power.life ? 1.28 : 1
+  const opposition = (fight: typeof state) => fight.foes.reduce((sum, foe) =>
+    sum + (foe.hp > 0 ? foe.hp + 4 + foe.block * .3 - statusValue(foe.effects, foe.hp, foe.enemy.hp) : 0), 0)
+  const baselineThreat = opposition(baseline.combat)
+  const initialThreat = opposition(state)
+  const rank = ({ hp, combat }: { hp: number; combat: typeof state }) =>
+    hp === 0 ? 0 : combat.foes.some(foe => foe.hp > 0) ? 1 : 2
+  let best: { rank: number; score: number; action: Action } = { rank: rank(baseline), score: 0, action: { type: 'endTurn' } }
+
+  function consider(after: typeof state, hp: number, cost: number, extra: number, action: Action) {
+    const won = after.foes.every(foe => !foe.hp)
+    const resolved = won ? { hp, combat: after } : resolveEnemyPhase(forecast, hp, after, view.maxHp)
+    const offense = (baselineThreat - opposition(resolved.combat)) * power.attack
+      + (initialThreat - opposition(after)) * power.attack * .28
+    const protection = (resolved.hp - baseline.hp) * power.defense * risk * 1.45
+    const status = statusValue(baseline.combat.effects, baseline.hp, view.maxHp)
+      - statusValue(resolved.combat.effects, resolved.hp, view.maxHp)
+    const progress = offense > 0 ? 1 + Math.max(0, quietTurns - 2) * .55 : 1
+    const score = offense * progress + protection + status + extra - Math.max(.15, cost - .25) * 1.13
+    const outcome = rank(resolved)
+    if (outcome > best.rank || outcome === best.rank && score > best.score) best = { rank: outcome, score, action }
   }
-  if (!best || best.score <= 0) return { type: 'endTurn' }
-  if (best.target !== combat.target) return { type: 'target', key: best.target }
-  return { type: 'play', key: best.card.key }
+
+  for (const card of combat.hand) {
+    if (card.cost > combat.energy || !hasUses(card, card.used)) continue
+    for (const target of aimsAtEnemy(card) ? combat.foes.map(foe => foe.key) : [combat.target]) {
+      const after = resolveCard(combat.hand, hero, { ...state, target }, card.key, view.stats, noDraw, undefined, false, card)!
+      const draw = cardSteps(card).reduce((amount, step) => amount + (step.kind === 'draw' ? step.amount : 0), 0)
+      const resource = (after.combat.energy > 0 ? 2.15 * Math.min(draw, combat.drawCount + combat.drawableDiscard) : 0)
+        + (after.combat.hand.length ? 3.25 * Math.max(0, after.combat.energy - state.energy) : 0)
+      consider(after.combat, after.hp, card.cost, resource,
+        target === state.target ? { type: 'play', key: card.key } : { type: 'target', key: target })
+    }
+  }
+  const prepared = focus(state)
+  if (prepared) consider(prepared, view.hp, combat.focus.cost, combat.effects.weak?.amount ?? 0, { type: 'focus' })
+  return best.action
 }
 
 function routes(view: View, origin = view.room.id) {
@@ -144,8 +112,8 @@ function routes(view: View, origin = view.room.id) {
 
 function starterValue(cards: Card[], power: Power, strategy: Strategy) {
   const base = cards.reduce((sum, card) => sum + cardValue(card, power), 0)
-  const heals = cards.filter(card => card.effect === 'heal').length
-  const attacks = cards.filter(card => card.effect === 'attack').length
+  const heals = cards.filter(card => hasStep(card, 'heal')).length
+  const attacks = cards.filter(card => hasStep(card, 'attack')).length
   if (strategy === 'cautious' || strategy === 'explore') return base + heals * (strategy === 'cautious' ? 3.4 : 2.7)
   if (strategy === 'rush') return base + attacks * .85
   return base
@@ -173,6 +141,14 @@ function makeLegacyExpedition(strategy: Strategy, roll: () => number, pick: <T>(
     }
 
     const reward = view.reward
+    if (reward?.kind === 'upgrade') {
+      const options = reward.affordable ? reward.copies.flatMap(copy => copy.options.map(option => ({
+        action: { type: 'upgradeCard' as const, key: copy.key, upgrade: option.id },
+        gain: cardValue(option.card, power) - cardValue(copy.card, power),
+      }))) : []
+      const best = random ? pick(options) : ordered(options, option => option.gain)[0]?.item
+      return best && (random ? roll() < .62 : best.gain > reward.price * .105) ? best.action : { type: 'skipReward' }
+    }
     if (reward?.kind === 'item') {
       const gain = itemValue(reward.item, power) - itemValue(reward.current, power)
       return (random ? roll() < .6 : gain > (view.expedition?.price ?? 0) * .105)
@@ -341,7 +317,7 @@ export function makeBot(strategy: Strategy, botSeed: number, settings: {
         settings.onPlan?.(plan)
         return plan.action
       }
-      const choices: Action[] = combat.hand.filter(card => card.cost <= combat.energy).map(card => ({ type: 'play', key: card.key }))
+      const choices: Action[] = combat.hand.filter(card => card.cost <= combat.energy && hasUses(card, card.used)).map(card => ({ type: 'play', key: card.key }))
       choices.push({ type: 'endTurn' })
       if (!combat.focus.state && combat.energy >= combat.focus.cost && (combat.focus.incomingWeak || combat.effects.weak)) {
         choices.push({ type: 'focus' })

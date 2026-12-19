@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { recordReplay, replayCommands, ReplayError } from '../src/engine/replay.ts'
+import { recordReplay, replayCommands, ReplayError, rulesVersion } from '../src/engine/replay.ts'
 import { buildLayout } from '../src/generator/layout.ts'
 import { layoutBudget } from '../src/validation/layout.ts'
 import { balance, settingsFrom } from '../src/simulation/balance.ts'
@@ -34,7 +34,11 @@ async function saveJson(directory, name, data) {
 
 function layout(adventure, seed) {
   const rooms = buildLayout(adventure, seed)
-  return { adventure: adventure.id, version: adventure.version, seed, budget: layoutBudget(adventure, rooms), rooms }
+  const enemies = new Map(adventure.enemies.map(enemy => [enemy.id, enemy]))
+  const encounters = rooms.filter(room => room.kind === 'battle' || room.kind === 'boss').map(room => ({
+    room: room.id, enemies: (room.enemies ?? [room.enemy]).map(id => ({ id, level: enemies.get(id)?.level })),
+  }))
+  return { adventure: adventure.id, version: adventure.version, seed, budget: layoutBudget(adventure, rooms), rooms, encounters }
 }
 
 try {
@@ -114,11 +118,11 @@ try {
         })
         if (recording) await saveJson(dirname(values.record), basename(values.record), await recording.finish())
         if (trace) {
-          const header = { adventure: adventure.id, version: adventure.version, scenario: results[0].scenario }
+          const header = { adventure: adventure.id, version: adventure.version, engineVersion: rulesVersion, scenario: results[0].scenario }
           await writeFile(values.trace, [header, ...trace].map(entry => JSON.stringify(entry)).join('\n') + '\n')
         }
         const issues = unexpected(results)
-        console.log(json({ adventure: adventure.id, version: adventure.version, simulation: summarize(results),
+        console.log(json({ adventure: adventure.id, version: adventure.version, engineVersion: rulesVersion, simulation: summarize(results),
           ...(results.length === 1 && { run: results[0] }), issues: issues.slice(0, 10).map(result => ({
             ...result.scenario, outcome: result.outcome, cause: result.cause,
           })),
@@ -143,7 +147,7 @@ try {
             holdoutWinRate: report.holdout.winRate, deckGap: report.deckGap, report: join(output, 'balance-report.json') }))
           if (report.status !== 'PASS') process.exitCode = 1
         } catch (error) {
-          const report = { status: 'FAIL', adventure: { id: adventure.id, sourceVersion: adventure.version },
+          const report = { status: 'FAIL', engineVersion: rulesVersion, adventure: { id: adventure.id, sourceVersion: adventure.version },
             unresolved: [error.message] }
           await saveJson(output, 'balance-report.json', report)
           throw error

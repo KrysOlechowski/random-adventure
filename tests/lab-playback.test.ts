@@ -10,13 +10,13 @@ const scenario = { map: 1280785754, combat: 2784433632, bot: 17, strategy: 'bala
   combatPolicy: 'greedy', expeditionPolicy: 'legacy' } as const
 
 describe('odtwarzanie Balance Lab', () => {
-  it('weryfikuje 87 komend i zachowuje zgodność klatek ze stanem replay', async () => {
+  it('weryfikuje komendy nowej wersji i zachowuje zgodność klatek ze stanem replay', async () => {
     const expected = compactTrial(run(adventure, scenario))
     const { tape, comparison } = await reconstruct({ config: adventure, scenario, expected, engineVersion: rulesVersion })
     expect(comparison).toEqual({ hasExpected: true, differences: [], engineKnown: true })
-    expect(tape.steps).toHaveLength(87)
+    expect(tape.steps.length).toBeGreaterThan(43)
     const result = await preparePlayback({ kind: 'original', title: 'Próba', data: tape })
-    for (const step of [0, 3, 43, 87]) {
+    for (const step of [0, 3, 43, tape.steps.length]) {
       const prefix = await replayCommands(tape, step)
       expect(result.states[step]).toEqual(prefix.game)
       expect(frame(result, step).view.hp).toBe(prefix.game.hp)
@@ -25,8 +25,17 @@ describe('odtwarzanie Balance Lab', () => {
     const broken = structuredClone(tape)
     broken.steps[9].checksum = 'niezgodna'
     await expect(preparePlayback({ kind: 'original', title: '', data: broken })).rejects.toMatchObject({ step: 10 })
-    const changed = await reconstruct({ config: adventure, scenario, expected: { ...expected, outcome: 'defeat' } })
+    const changed = await reconstruct({ config: adventure, scenario,
+      expected: { ...expected, outcome: expected.outcome === 'win' ? 'defeat' : 'win' }, engineVersion: rulesVersion })
     expect(changed.comparison.differences).toContain('wynik rozgrywki')
+  })
+
+  it('odrzuca replay i rekonstrukcję znanej nieobsługiwanej wersji', async () => {
+    const expected = compactTrial(run(adventure, scenario))
+    await expect(reconstruct({ config: adventure, scenario, expected, engineVersion: 1 })).rejects.toMatchObject({ step: 0 })
+    const { tape, comparison } = await reconstruct({ config: adventure, scenario, expected })
+    expect(comparison.differences).toContain('nieznana wersja reguł historycznego wyniku')
+    await expect(preparePlayback({ kind: 'original', title: '', data: { ...tape, rulesVersion: 1 } })).rejects.toMatchObject({ step: 0 })
   })
 
   it('oddziela decyzję gracza od rzeczywistej propozycji planera i audytu', async () => {

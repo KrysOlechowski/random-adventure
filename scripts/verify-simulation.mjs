@@ -1,8 +1,9 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
+import { hasStep } from '../src/engine/effects.ts'
 import { act, createGame, observe } from '../src/engine/game.ts'
-import { recordReplay, replayCommands } from '../src/engine/replay.ts'
+import { recordReplay, replayCommands, rulesVersion } from '../src/engine/replay.ts'
 import { makeBot } from '../src/simulation/bot.ts'
 import { run, scenarios } from '../src/simulation/run.ts'
 import { deckSizes, strategies } from '../src/simulation/types.ts'
@@ -33,7 +34,7 @@ await mkdir(output, { recursive: true })
 const adventure = JSON.parse(await readFile(new URL('../adventures/sluice-below.json', import.meta.url), 'utf8'))
 const production = scenarios(seed, runs, ['balanced'])
 const synthetic = scenarios(stressSeed, stressRuns, ['balanced'])
-const report = { schemaVersion: 1, node: process.version, adventure: { id: adventure.id, version: adventure.version },
+const report = { schemaVersion: 1, engineVersion: rulesVersion, node: process.version, adventure: { id: adventure.id, version: adventure.version },
   seeds: { production: { start: seed, count: runs }, synthetic: { start: stressSeed, count: stressRuns } },
   production: {}, synthetic: {}, continuations: {} }
 const log = []
@@ -119,7 +120,7 @@ report.fixedPairsWithFive = Object.fromEntries(deckSizes.filter(size => size !==
 for (const starter of adventure.starters) {
   const config = { ...adventure, starters: [starter] }
   evaluate('synthetic', `starter-${starter.id}`, config, synthetic,
-    { audit: starter.cards.some(id => adventure.cards.some(card => card.id === id && card.effect === 'draw')) })
+    { audit: starter.cards.some(id => adventure.cards.some(card => card.id === id && hasStep(card, 'draw'))) })
 }
 const core = ['shear', 'brace', 'lever', 'joint', 'return']
 const controlledDecks = { 'core-3': core.slice(0, 3), 'core-5': core,

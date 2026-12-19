@@ -51,7 +51,7 @@ export const useGame = create<Store>()(persist((set) => ({
     if (!game) return state
     const latest = getAdventure(game.adventure)
     const previous = getAdventure(game.adventure, game.version)
-    return latest && previous ? { ...state, game: updateExpeditionSave(game, latest) }
+    return latest && previous ? { ...state, game: updateExpeditionSave(game, getAdventure(game.adventure, 2) ?? latest) }
       : { ...state, unavailableSave: game.adventure }
   },
 }))

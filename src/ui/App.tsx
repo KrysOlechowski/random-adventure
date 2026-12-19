@@ -218,7 +218,8 @@ export default function App() {
     </Overlay>}
     {modal === 'deck' && <Overlay title="Talia" close={() => setModal(null)}>
       {view.deck.length ? <><p>Kart w talii · {view.deck.length} · {view.deckLimit === undefined ? 'bez limitu' : `limit ${view.deckLimit} kart`}</p>
-        <div className={styles.deckGrid}>{view.deck.map((id, index) => <CardFace key={index} card={adventure.cards.find(card => card.id === id)!} />)}</div></>
+        <div className={styles.deckGrid}>{view.copies.map(({ key, card, upgrades }) =>
+          <CardFace key={key} card={card} stats={view.stats} upgradeLevel={upgrades.length} />)}</div></>
         : <p>Wybierz talię startową przy wejściu do lochu.</p>}
     </Overlay>}
     {modal === 'quest' && <Overlay title="Misje" close={() => setModal(null)}>
@@ -250,19 +251,21 @@ export default function App() {
     {modal === 'help' && <Overlay title="Ściągawka" close={() => setModal(null)}>
       <dl className={styles.quickHelp}>
         <dt><Sword size={16} /> Obrażenia (obr.)</dt>
-        <dd>„Atak za 5 obr.” to siła karty przed uwzględnieniem efektów i obrony wroga.</dd>
+        <dd>„Atak 2 × 3” to dwa osobne trafienia po 3 obrażenia. Obrona i efekty działają na każde trafienie.</dd>
         <dt><Heart size={16} /> Punkty życia (PŻ)</dt>
-        <dd>„Teraz: −5 PŻ” oznacza, że wróg po zagraniu karty straci 5 punktów życia. Jeśli wróg ma 2 obrony, cios za 5 zabierze mu 3 PŻ.</dd>
+        <dd>„Teraz · −5 PŻ wrogów” pokazuje łączną utratę zdrowia po uwzględnieniu obrony i aktywnych efektów.</dd>
         <dt><Crosshair size={16} /> Wybrany cel</dt>
         <dd>Tu trafi karta na pojedynczy cel. Kliknij innego wroga, żeby go wybrać.</dd>
         <dt><Zap size={16} /> Energia</dt>
         <dd>Liczba w rogu karty to koszt zagrania. Energia odnawia się co turę.</dd>
         <dt><Shield size={16} /> Obrona</dt>
-        <dd>Pochłania obrażenia od ataków. Twoja obrona znika na początku twojej tury.</dd>
+        <dd>Pochłania obrażenia od ataków. Przebicie ją omija, a niszczenie odejmuje obronę przed kolejnym efektem karty.</dd>
         <dt><Swords size={16} /> Zamiar wroga</dt>
         <dd>Oznaczenie nad imieniem zapowiada, co wróg zrobi po zakończeniu twojej tury.</dd>
         <dt><Droplets size={16} /> Trucizna</dt>
         <dd>„Trucizna 2 · 2 t.” odbiera 2 PŻ na początku każdej z dwóch tur celu i omija obronę.</dd>
+        <dt><Heart size={16} /> Regeneracja i oczyszczenie</dt>
+        <dd>Regeneracja leczy na początku tury po Truciźnie. Oczyszczenie usuwa Truciznę, Osłabienie i Podatność.</dd>
         <dt><Flame size={16} /> Zagrożenie</dt>
         <dd>Rośnie przy pierwszym wejściu do komnaty i wzmacnia nowych wrogów w zwykłych walkach.</dd>
       </dl>

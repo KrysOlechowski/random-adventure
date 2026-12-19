@@ -1,4 +1,5 @@
 import type { Adventure, Equipment, Game } from './types.ts'
+import { hasStep } from './effects.ts'
 
 export function equipmentStats(adventure: Adventure, equipment: Equipment) {
   const ids = Object.values(equipment)
@@ -13,7 +14,7 @@ export function acceptsDeck(adventure: Adventure, deck: readonly string[]): bool
   const cards = deck.map(id => adventure.cards.find(card => card.id === id))
   const { min, max } = adventure.rules.deck ?? { min: 3, max: 5 }
   return deck.length >= min && (max === undefined || deck.length <= max) && cards.every(Boolean)
-    && cards.some(card => card?.effect === 'attack') && cards.some(card => card?.effect === 'block')
+    && cards.some(card => card && hasStep(card, 'attack')) && cards.some(card => card && hasStep(card, 'block'))
 }
 
 export function deckWithReward(adventure: Adventure, game: Game, card: string, replace?: number): string[] | null {

@@ -115,15 +115,15 @@ export function InteractionOptions({ expedition, room, fullHealth, send, close }
   </div>
 }
 
-export function CardRemoval({ adventure, deck, choices, price, allowed, confirm, cancel }: {
-  adventure: Adventure; deck: string[]; choices: { index: number }[]; price: number; allowed: boolean
+export function CardRemoval({ adventure, copies, choices, price, allowed, confirm, cancel }: {
+  adventure: Adventure; copies: GameView['copies']; choices: { index: number }[]; price: number; allowed: boolean
   confirm: (index: number) => void; cancel?: () => void
 }) {
   const [picked, setPicked] = useState<number>()
   return <div className={styles.replaceList}>
     <h4>Wybierz kartę do usunięcia</h4>
-    <div className={styles.removalCards}>{deck.map((id, index) => <CardFace key={index}
-      card={adventure.cards.find(card => card.id === id)!} selected={picked === index}
+    <div className={styles.removalCards}>{copies.map(({ key, card, upgrades }, index) => <CardFace key={key}
+      card={card} upgradeLevel={upgrades.length} selected={picked === index}
       disabled={!choices.some(choice => choice.index === index)} action={() => setPicked(index)} />)}</div>
     <p>W talii muszą zostać co najmniej {adventure.rules.deck?.min ?? 3} karty, w tym atak i obrona.</p>
     <div className={styles.removalActions}>
@@ -157,7 +157,7 @@ export function Shop({ adventure, view, send, close }: {
       <ShoppingBag size={16} /><span><b>{offer.name}</b><small>{offer.detail}</small></span>
       <span className={styles.shopPrice}>{offer.price} <Coins size={13} /></span>
     </button>)}
-    {removal && <CardRemoval key={removal.id} adventure={adventure} deck={view.deck}
+    {removal && <CardRemoval key={removal.id} adventure={adventure} copies={view.copies}
       choices={merchant.removeChoices} price={removal.price} allowed={removal.allowed}
       cancel={() => setRemoving(undefined)} confirm={index => {
         send({ type: 'visitShop', offer: removal.id, remove: index })

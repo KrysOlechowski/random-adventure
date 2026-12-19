@@ -1,4 +1,5 @@
-import { currentIntent, hasUses, resolveEnemyPhase } from '../../engine/combat.ts'
+import { cardForInstance, currentIntent, hasUses, resolveEnemyPhase } from '../../engine/combat.ts'
+import { aimsAtEnemy, hasStep, intentSteps } from '../../engine/effects.ts'
 import { act } from '../../engine/game.ts'
 import { currentStatusKey, phaseChanged } from './combat-state.ts'
 import type { Action, Adventure, Card, Combat, Game } from '../../engine/types.ts'
@@ -18,17 +19,18 @@ export function createCombatAudit(adventure: Adventure, limit = 384) {
     const combat = game.combat!
     if (action.type === 'endTurn') {
       // Inspect the resolved turn before the next random hand is dealt.
-      const resolved = resolveEnemyPhase(adventure, game.hp, combat)
+      const resolved = resolveEnemyPhase(adventure, game.hp, combat, game.maxHp)
       if (phaseChanged(combat, resolved.combat)) return { stop: 'phase' }
       if (resolved.combat.foes.some(foe => !combat.foes.some(previous => previous.key === foe.key))
-          || combat.foes.some(foe => currentIntent(foe).kind === 'summon' && !foe.summoned)) return { stop: 'summon' }
+          || combat.foes.some(foe => !foe.summoned && intentSteps(currentIntent(foe)).some(step => step.kind === 'summon'))) return { stop: 'summon' }
       return { end: finish(resolved.hp, resolved.combat, cards) }
     }
     const after = act(adventure, game, action)
     if (after === game) return { stop: 'invalid' }
     if (action.type === 'play' && after.combat) {
       const instance = combat.hand.find(card => card.key === action.key)!
-      if (cards.get(instance.cardId)?.effect === 'draw' && after.combat.hand.length >= combat.hand.length) return { stop: 'draw' }
+      if (hasStep(cardForInstance(adventure.cards, combat, instance), 'draw') && after.combat.hand.some(card =>
+        !combat.hand.some(previous => previous.key === card.key && previous.used === card.used))) return { stop: 'draw' }
       if (phaseChanged(combat, after.combat)) return { stop: 'phase' }
     }
     return after.combat ? { state: after } : { end: finish(after.hp, null, cards) }
@@ -76,12 +78,12 @@ export function createCombatAudit(adventure: Adventure, limit = 384) {
       tryActions([], game, { type: 'focus' })
       const used = new Set<string>()
       for (const instance of combat.hand) {
-        const card = cards.get(instance.cardId)!
-        const copy = JSON.stringify([instance.cardId, card.uses === undefined ? 0 : instance.used])
+        const card = cardForInstance(adventure.cards, combat, instance)
+        const copy = JSON.stringify([instance.cardId, combat.variants?.[instance.key]?.upgrades, card.uses === undefined ? 0 : instance.used])
         if (used.has(copy) || card.cost > combat.energy || !hasUses(card, instance.used)) continue
         used.add(copy)
         const action = { type: 'play', key: instance.key } as const
-        const aims = (card.effect === 'attack' || card.effect === 'status') && card.target !== 'all' && card.target !== 'self'
+        const aims = aimsAtEnemy(card)
         if (!aims) tryActions([], game, action)
         else for (const foe of combat.foes) {
           if (foe.hp <= 0) continue
@@ -133,7 +135,7 @@ export function createCombatAudit(adventure: Adventure, limit = 384) {
       for (const [index, action] of actions.entries()) {
         if (action.type !== 'play') continue
         const instance = initial.combat!.hand.find(card => card.key === action.key)
-        if (!instance || cards.get(instance.cardId)?.effect !== 'block') continue
+        if (!instance || !hasStep(cardForInstance(adventure.cards, initial.combat!, instance), 'block')) continue
         const shortened = replay(initial, actions.filter((_, position) => position !== index))
         if ('end' in shortened && shortened.end.hp === actual.end.hp && shortened.end.won === actual.end.won
             && shortened.end.left === actual.end.left) redundantBlock++

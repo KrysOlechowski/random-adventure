@@ -2,7 +2,7 @@ export type RoomKind = 'entrance' | 'battle' | 'rest' | 'empty' | 'boss' | 'ches
 export type CardEffect = 'attack' | 'block' | 'heal' | 'draw' | 'energy' | 'status' | 'counter'
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary'
 export type Slot = 'weapon' | 'shield' | 'armor' | 'amulet'
-export type Status = 'poison' | 'weak' | 'exposed' | 'might'
+export type Status = 'poison' | 'weak' | 'exposed' | 'might' | 'regeneration'
 export type Statuses = Partial<Record<Status, { amount: number; turns: number }>>
 
 export interface Item {
@@ -23,14 +23,17 @@ export interface Loot {
   heal?: number
 }
 
-export interface Card {
+interface CardIdentity {
   id: string
   name: string
   cost: number
-  effect: CardEffect
-  amount: number
   uses?: number
   rarity?: Rarity
+}
+
+interface LegacyCard extends CardIdentity {
+  effect: CardEffect
+  amount: number
   target?: 'all' | 'self'
   hits?: number
   status?: Status
@@ -39,6 +42,55 @@ export interface Card {
   riposte?: number
   piercing?: true
 }
+
+export type Card = LegacyCard & { effects?: never } | CardIdentity & {
+  effect: 'sequence'
+  effects: CardStep[]
+  amount?: never
+  target?: never
+  hits?: never
+  status?: never
+  duration?: never
+  guard?: never
+  riposte?: never
+  piercing?: never
+}
+
+export type CombatStep =
+  | { kind: 'attack'; target: 'target' | 'all' | 'hero'; amount: number; hits?: number; piercing?: true }
+  | { kind: 'breakBlock'; target: 'target' | 'all' | 'hero'; amount: number }
+  | { kind: 'status'; target: 'target' | 'all' | 'self' | 'hero'; status: Status; amount: number; duration: number }
+  | { kind: 'heal'; target: 'self' | 'injured'; amount: number }
+  | { kind: 'block' | 'counter' | 'draw' | 'energy'; target: 'self'; amount: number }
+  | { kind: 'cleanse'; target: 'self' }
+  | { kind: 'summon'; target: 'self'; enemy: string }
+
+export type CardStep = Exclude<CombatStep, { kind: 'summon' }> & { target: 'self' | 'target' | 'all' }
+export type EnemyStep = CombatStep & { target: 'self' | 'hero' | 'injured' }
+
+export type UpgradeOperation =
+  | { kind: 'amount'; effect: 'attack' | 'block' | 'heal' | 'status'; amount: number }
+  | { kind: 'duration'; amount: number }
+  | { kind: 'piercing' | 'hit' | 'discount' }
+  | { kind: 'add'; effect: CardStep }
+
+export interface Upgrade {
+  id: string
+  name: string
+  repeats: number
+  group?: string
+  operation: UpgradeOperation
+}
+
+export interface UpgradeRules {
+  enabled?: boolean
+  limit: number
+  everyWins: number
+  price: number
+  pool: Upgrade[]
+}
+
+export interface CardCopy { key: number; upgrades: string[] }
 
 export interface Starter {
   id: string
@@ -51,6 +103,9 @@ export type Intent =
   | { kind: 'attack' | 'block' | 'heal'; amount: number }
   | { kind: 'status'; amount: number; status: Status; duration: number; target: 'hero' | 'self' }
   | { kind: 'summon'; enemy: string }
+  | { kind: 'sequence'; effects: EnemyStep[] }
+
+export type EnemyLevel = 1 | 2 | 3 | 4 | 5
 
 export interface Enemy {
   id: string
@@ -59,6 +114,8 @@ export interface Enemy {
   art: string
   intents: Intent[]
   gold: number
+  /** Optional for archived configurations. New adventures require an explicit level. */
+  level?: EnemyLevel
   phase?: { atHp: number; intents: Intent[] }
 }
 
@@ -185,6 +242,7 @@ interface AdventureContent {
   enemies: Enemy[]
   items?: Item[]
   expedition?: Expedition
+  upgrades?: UpgradeRules
 }
 
 export type Adventure = AdventureContent & (
@@ -194,7 +252,7 @@ export type Adventure = AdventureContent & (
 
 export interface Seeds { map: number; combat: number }
 
-interface CardInstance {
+export interface CardInstance {
   cardId: string
   key: number
   used: number
@@ -224,9 +282,12 @@ export interface Combat {
   draw: CardInstance[]
   hand: CardInstance[]
   discard: CardInstance[]
+  variants?: Record<number, { card: Card; upgrades: string[] }>
 }
 
-export type Reward = ({ kind: 'cards'; offers: string[]; battleGold?: number; taken?: string; removed?: string } | { kind: 'item'; item: string }) & { purchase?: string }
+export type Reward = ({ kind: 'cards'; offers: string[]; battleGold?: number; taken?: string; removed?: string }
+  | { kind: 'item'; item: string }
+  | { kind: 'upgrade'; price: number; offers: { key: number; ids: string[] }[] }) & { purchase?: string }
 
 export interface Game {
   adventure: string
@@ -240,6 +301,7 @@ export interface Game {
   phase: 'setup' | 'map' | 'combat' | 'reward' | 'victory' | 'defeat'
   starterId: string | null
   deck: string[]
+  deckState?: { nextKey: number; copies: CardCopy[] }
   hp: number
   maxHp: number
   gold: number
@@ -263,6 +325,7 @@ export type Action =
   | { type: 'equip' }
   | { type: 'takeCard'; card: string; replace?: number }
   | { type: 'removeCard'; index: number }
+  | { type: 'upgradeCard'; key: number; upgrade: string }
   | { type: 'skipReward' }
   | { type: 'acceptQuest' }
   | { type: 'npcHeal' }

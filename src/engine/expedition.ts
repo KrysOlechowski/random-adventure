@@ -2,6 +2,7 @@ import { routesFrom } from '../generator/paths.ts'
 import { note } from './log.ts'
 import { next } from './random.ts'
 import { cardChoices, deckWithoutCard, equipmentStats, removableCards } from './rewards.ts'
+import { changeDeck } from './upgrades.ts'
 import { pendingChapter, storyFinaleEffects } from './story.ts'
 import type { Action, Adventure, Game, MerchantOffer, Quest, Room, TrapChoice, WorldModifier } from './types.ts'
 
@@ -117,7 +118,8 @@ function trade(adventure: Adventure, game: Game, action: Extract<Action, { type:
     }
     case 'remove': {
       const deck = action.remove === undefined ? null : deckWithoutCard(adventure, game.deck, action.remove)
-      return deck ? note({ ...afterPurchase(adventure, game, offer.id)!, deck }, `Usunięto kartę · −${offer.price} złota`) : game
+      return deck ? note({ ...afterPurchase(adventure, game, offer.id)!, ...changeDeck(game, deck, action.remove!, true) },
+        `Usunięto kartę · −${offer.price} złota`) : game
     }
     case 'card':
       return { ...game, phase: 'reward', reward: { kind: 'cards', offers: [offer.card], purchase: offer.id } }

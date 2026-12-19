@@ -1,6 +1,6 @@
 import { Archive, Circle, Crosshair, DoorOpen, Droplets, Flame, Heart, HelpCircle, Layers3, RotateCcw, Shield, Shirt, Skull, Sparkles, Sword, Swords, TriangleAlert, UserRound, Zap, type LucideIcon } from 'lucide-react'
-import { statusLabels } from '../engine/effects'
-import type { Card, Item, Rarity, RoomKind, Slot, Status, Statuses } from '../engine/types'
+import { cardSteps, statusLabels } from '../engine/effects'
+import type { Card, CombatStep, Item, Rarity, RoomKind, Slot, Status, Statuses } from '../engine/types'
 import { Hint } from './Hint'
 import styles from './game.module.css'
 
@@ -10,15 +10,17 @@ export const roomIcons: Record<RoomKind, LucideIcon> = {
 export const roomLabels: Record<RoomKind, string> = {
   entrance: 'Wejście', battle: 'Walka', rest: 'Odpoczynek', empty: 'Pusta komnata', boss: 'Finał', chest: 'Skrzynia', npc: 'NPC', trap: 'Pułapka', event: 'Wydarzenie',
 }
-const cardIcons = { attack: Sword, block: Shield, heal: Heart, draw: Layers3, energy: Zap, status: Droplets, counter: RotateCcw }
-const statusIcons = { poison: Droplets, weak: Sword, exposed: Crosshair, might: Zap }
+const stepIcons: Record<CombatStep['kind'], LucideIcon> = { attack: Sword, breakBlock: Shield, block: Shield, heal: Heart,
+  draw: Layers3, energy: Zap, status: Droplets, counter: RotateCcw, cleanse: Droplets, summon: UserRound }
+const statusIcons = { poison: Droplets, weak: Sword, exposed: Crosshair, might: Zap, regeneration: Heart }
 
 export function statusDescription(status: Status, amount: number, turns: number) {
-  const effect = {
+  const effect: Record<Status, string> = {
     poison: `Cel traci ${amount} PŻ na początku swojej tury. Trucizna omija obronę, a kolejne dawki się kumulują.`,
     weak: `Ataki celu zadają o ${amount} mniej obrażeń.`,
     exposed: `Cel otrzymuje o ${amount} więcej obrażeń od ataków.`,
     might: `Ataki celu zadają o ${amount} więcej obrażeń.`,
+    regeneration: `Cel odzyskuje do ${amount} PŻ na początku swojej tury po rozliczeniu Trucizny.`,
   }
   return `${effect[status]} Czas trwania: ${turns} ${turns === 1 ? 'tura' : 'tury'}.`
 }
@@ -56,40 +58,52 @@ export function Effects({ effects }: { effects: Statuses }) {
   </div>
 }
 
-export function CardFace({ card, action, disabled, used = 0, selected, stats, preview }: {
+export function stepText(step: CombatStep, stats = { attack: 0, defense: 0 }): string {
+  const area = step.target === 'all' ? ' · wszyscy' : ''
+  switch (step.kind) {
+    case 'attack': {
+      const first = step.amount + stats.attack
+      const damage = step.hits && step.hits > 1
+        ? stats.attack ? `${first} + ${step.hits - 1} × ${step.amount}` : `${step.hits} × ${step.amount}`
+        : first
+      return `Atak ${damage}${step.piercing ? ' · omija blok' : ''}${area}`
+    }
+    case 'breakBlock': return `Usuń do ${step.amount} obrony${area}`
+    case 'block': return `${step.amount + stats.defense} obrony`
+    case 'heal': return `+${step.amount} PŻ${step.target === 'injured' ? ' rannemu wrogowi' : ''}`
+    case 'draw': return `Dobierz ${step.amount}`
+    case 'energy': return `+${step.amount} energii`
+    case 'counter': return `${step.amount} kontry`
+    case 'cleanse': return 'Oczyszczenie'
+    case 'status': return `${statusLabels[step.status]} ${step.amount} · ${step.duration} t.${step.target === 'self' ? ' · sobie' : area}`
+    case 'summon': return 'Wezwanie pomocy'
+  }
+}
+
+export function CardFace({ card, action, disabled, used = 0, selected, stats, preview, upgradeLevel = 0 }: {
   card: Card; action?: () => void; disabled?: boolean; used?: number; selected?: boolean; stats?: { attack: number; defense: number }
   preview?: string
+  upgradeLevel?: number
 }) {
-  const Art = card.status ? statusIcons[card.status] : cardIcons[card.effect]
-  let text: string
-  switch (card.effect) {
-    case 'attack': {
-      const damage = card.hits ? `${card.hits} × ${card.amount}` : card.amount
-      text = `Atak za ${damage}${stats?.attack ? ` + ${stats.attack}` : ''} obr.${card.target === 'all' ? ' · wszyscy' : ''}`
-      if (card.guard) text += ` · ${card.guard + (stats?.defense ?? 0)} obrony`
-      if (card.piercing) text += ' · omija blok'
-      break
-    }
-    case 'block':
-      text = `${card.amount + (stats?.defense ?? 0)} obrony`
-      if (card.riposte) text += ` · ${card.riposte} kontry`
-      break
-    case 'heal': text = `+${card.amount} PŻ`; break
-    case 'draw': text = `Dobierz ${card.amount}`; break
-    case 'energy': text = `+${card.amount} energii`; break
-    case 'counter': text = `${card.amount} obr. przy ataku wroga`; break
-    case 'status':
-      text = `${statusLabels[card.status!]} ${card.amount} · ${card.duration} t.${card.target === 'self' ? ' · sobie' : card.target === 'all' ? ' · wszyscy' : ''}`
-      break
-  }
+  const steps = cardSteps(card)
+  const first = steps[0]
+  const Art = first?.kind === 'status' ? statusIcons[first.status] : first ? stepIcons[first.kind] : HelpCircle
   const rarity = card.rarity ?? 'common'
   const rarityLabel = rarityLabels[rarity]
-  const title = card.status ? `${rarityLabel} · ${statusDescription(card.status, card.amount, card.duration!)}` : rarityLabel
+  const title = [rarityLabel, ...steps.flatMap(step => {
+    switch (step.kind) {
+      case 'status': return [statusDescription(step.status, step.amount, step.duration)]
+      case 'cleanse': return ['Usuwa Truciznę, Osłabienie i Podatność.']
+      case 'breakBlock': return ['Zmniejsza obronę przed wykonaniem następnego efektu.']
+      case 'attack': return step.hits ? ['Obrona i modyfikatory działają na każde trafienie. Premia broni zwiększa pierwszy cios.'] : []
+      default: return []
+    }
+  })].join(' · ')
   const content = <>
     <span className={styles.cardCost} title="Koszt energii">{card.cost}</span>
     <div className={styles.cardArt}><Art size={30} strokeWidth={1.45} /></div>
-    <strong>{card.name}</strong>
-    <span className={styles.cardEffect}>{text}</span>
+    <strong>{card.name}{upgradeLevel > 0 && <span className={styles.cardUpgrade}> +{upgradeLevel}</span>}</strong>
+    <span className={styles.cardEffect}>{steps.map(step => stepText(step, stats)).join(' · ')}</span>
     {preview && <span className={styles.cardPreview}>{preview}</span>}
     {card.uses !== undefined && <span className={styles.cardLimit}>Użycia: {card.uses - used}/{card.uses}</span>}
   </>

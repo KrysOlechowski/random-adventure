@@ -1,4 +1,4 @@
-import { Archive, ArrowRight, Layers3 } from 'lucide-react'
+import { Archive, ArrowRight, Hammer, Layers3 } from 'lucide-react'
 import { useState } from 'react'
 import type { GameView } from '../engine/game'
 import type { Action, Adventure, Item } from '../engine/types'
@@ -17,7 +17,58 @@ function ItemFace({ item }: { item: Item }) {
 }
 
 export function Rewards({ view, adventure, send }: { view: GameView; adventure: Adventure; send: (action: Action) => void }) {
-  const reward = view.reward!
+  if (view.reward?.kind === 'upgrade') return <UpgradeReward reward={view.reward} view={view} send={send} />
+  return <StandardRewards view={view} adventure={adventure} send={send} reward={view.reward!} />
+}
+
+function UpgradeReward({ reward, view, send }: {
+  reward: Extract<NonNullable<GameView['reward']>, { kind: 'upgrade' }>; view: GameView; send: (action: Action) => void
+}) {
+  const [picked, setPicked] = useState<number>()
+  const [upgrade, setUpgrade] = useState<string>()
+  const copy = reward.copies.find(copy => copy.key === picked)
+  const option = copy?.options.find(option => option.id === upgrade)
+  return <div className={styles.rewards}>
+    <header className={styles.stageHeader}>
+      <div><Hammer size={17} /><h2>Ulepszenie karty</h2></div>
+      <span>{reward.price ? `${reward.price} złota · masz ${view.gold}` : 'Bezpłatne'}</span>
+    </header>
+    <div className={styles.rewardBody}>
+      {copy ? <>
+        <h3>Wybierz ulepszenie</h3>
+        <div className={styles.upgradeOptions}>{copy.options.map(choice =>
+          <button key={choice.id} className={styles.secondary} aria-pressed={upgrade === choice.id}
+            onClick={() => setUpgrade(choice.id)}>{choice.name}</button>)}</div>
+        <div className={styles.itemComparison}>
+          <div><span>Przed</span><CardFace card={copy.card} stats={view.stats} upgradeLevel={copy.upgrades.length} /></div>
+          {option && <div><span>Po ulepszeniu</span><CardFace card={option.card} stats={view.stats} upgradeLevel={copy.upgrades.length + 1} /></div>}
+        </div>
+      </> : <>
+        <h3>Wybierz kopię z talii</h3>
+        <div className={styles.upgradeCards}>{reward.copies.map(copy => {
+          const matching = view.copies.filter(owned => owned.card.id === copy.card.id)
+          return <div key={copy.key} data-copy={copy.key}>
+            <CardFace card={copy.card} stats={view.stats} upgradeLevel={copy.upgrades.length}
+              action={() => { setPicked(copy.key); setUpgrade(undefined) }} />
+            {matching.length > 1 && <small>Kopia {matching.findIndex(owned => owned.key === copy.key) + 1}</small>}
+          </div>
+        })}</div>
+      </>}
+      {!reward.affordable && <p>Za mało złota na ulepszenie.</p>}
+    </div>
+    <footer className={styles.rewardFooter}>
+      <button className={styles.secondary} onClick={() => send({ type: 'skipReward' })}>Pomiń ulepszenie</button>
+      {copy && <button className={styles.secondary} onClick={() => { setPicked(undefined); setUpgrade(undefined) }}>Wybierz inną kartę</button>}
+      {copy && <button className={styles.primary} disabled={!option || !reward.affordable}
+        onClick={() => option && send({ type: 'upgradeCard', key: copy.key, upgrade: option.id })}>Zatwierdź ulepszenie</button>}
+    </footer>
+  </div>
+}
+
+function StandardRewards({ view, adventure, send, reward }: {
+  view: GameView; adventure: Adventure; send: (action: Action) => void
+  reward: Exclude<NonNullable<GameView['reward']>, { kind: 'upgrade' }>
+}) {
   const price = view.expedition?.price
   const [picked, setPicked] = useState<string | undefined>(() => reward.kind === 'cards' && price !== undefined ? reward.offers[0].card.id : undefined)
   const [removing, setRemoving] = useState(false)
@@ -52,12 +103,13 @@ export function Rewards({ view, adventure, send }: { view: GameView; adventure: 
         </>}
         {offer && !offer.add && <div className={styles.replaceList}>
           <h4>Wybierz kartę do wymiany</h4>
-          <div>{view.deck.map((id, index) => {
-            const card = adventure.cards.find(card => card.id === id)!
+          <div>{view.copies.map(({ key, card, upgrades }, index) => {
             const allowed = offer.replace.some(entry => entry.index === index)
-            return <button key={index} className={styles.secondary} disabled={!allowed}
+            return <button key={key} className={styles.secondary} disabled={!allowed}
               title={allowed ? undefined : 'Talia potrzebuje karty ataku i karty obrony'}
-              onClick={() => send({ type: 'takeCard', card: offer.card.id, replace: index })}>Wymień: {card.name}</button>
+              onClick={() => send({ type: 'takeCard', card: offer.card.id, replace: index })}>
+              Wymień: {card.name}{upgrades.length > 0 && ` +${upgrades.length}`}
+            </button>
           })}</div>
         </div>}
         {removal && <section className={styles.rewardRemoval} aria-label="Opcjonalne usunięcie karty">
@@ -68,7 +120,7 @@ export function Rewards({ view, adventure, send }: { view: GameView; adventure: 
               <p className={styles.rewardLog}>{view.gold} złota w sakiewce</p>
               {!removal.affordable ? <p>Za mało złota.</p> : !removal.choices.length &&
                 <p>W talii muszą zostać co najmniej {adventure.rules.deck?.min ?? 3} karty, w tym atak i obrona.</p>}
-              {removing && <CardRemoval adventure={adventure} deck={view.deck} price={removal.price}
+              {removing && <CardRemoval adventure={adventure} copies={view.copies} price={removal.price}
                 choices={removal.choices} allowed={removal.affordable} cancel={() => setRemoving(false)}
                 confirm={index => send({ type: 'removeCard', index })} />}
             </>}

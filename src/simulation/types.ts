@@ -1,5 +1,5 @@
 import type { GameView } from '../engine/game.ts'
-import type { Action, Card, Seeds } from '../engine/types.ts'
+import type { Action, Card, EnemyLevel, Seeds } from '../engine/types.ts'
 
 export const strategies = ['balanced', 'offense', 'defense', 'explore', 'rush', 'cautious', 'random'] as const
 export type Strategy = typeof strategies[number]
@@ -49,24 +49,47 @@ export interface Fight {
   hpLost: number
   hpHealed: number
   enemies: string[]
+  levels?: EnemyLevel[]
   equipment: string[]
   modifiers: string[]
   deckSize: number
   threat: number
+  hpAfter?: number
 }
 
 export interface CardUse {
   uses: number
+  available: number
+  playable: number
   damage: number
   block: number
+  blockBroken: number
+  cleansed: number
+  statusApplications: number
   healing: number
   draw: number
   energy: number
 }
 
+export interface EffectUse {
+  occurrences: number
+  amount: number
+  blocked: number
+}
+
 export interface Healing {
   available: number
   recovered: number
+}
+
+export interface UpgradeUse {
+  scheduled: number
+  offered: number
+  affordable: number
+  spent: number
+  applied: { key: number; card: string; upgrade: string }[]
+  finalCopies: { key: number; card: string; upgrades: string[] }[]
+  appearances: Record<string, { card: string; upgrades: string[]; available: number; uses: number }>
 }
 
 export interface Run {
@@ -89,9 +112,12 @@ export interface Run {
   fights: Fight[]
   healing: Record<string, Healing>
   cards: Record<string, CardUse>
+  effects: Record<string, EffectUse>
   quests: Record<string, { offered: boolean; status?: 'complete' | 'expired' | 'active' }>
   modifiers: string[]
   deck: number
   loot: { card: number; item: number; chest: number }
   skippedRewards: { total: number; card: number; item: number; purchase: number }
+  offeredCardRewards: number
+  upgrades?: UpgradeUse
 }

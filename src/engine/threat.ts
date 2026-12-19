@@ -1,4 +1,5 @@
-import type { Adventure, Enemy, Intent } from './types.ts'
+import { scaleIntentAttack } from './effects.ts'
+import type { Adventure, Enemy } from './types.ts'
 
 export function threatAt(adventure: { rules: Pick<Adventure['rules'], 'threat'> }, discoveries: number) {
   const rules = adventure.rules.threat
@@ -12,13 +13,11 @@ export function scaleEnemy(enemy: Enemy, threat: ReturnType<typeof threatAt>): E
   function health(base: number) {
     return Math.round(base * (100 + threat.hpPercent) / 100)
   }
-  function scaleIntent(intent: Intent) {
-    return intent.kind === 'attack' ? { ...intent, amount: Math.max(0, intent.amount + threat.attack) } : intent
-  }
   return {
     ...enemy,
     hp: health(enemy.hp),
-    intents: enemy.intents.map(scaleIntent),
-    phase: enemy.phase && { atHp: health(enemy.phase.atHp), intents: enemy.phase.intents.map(scaleIntent) },
+    intents: enemy.intents.map(intent => scaleIntentAttack(intent, amount => Math.max(0, amount + threat.attack))),
+    phase: enemy.phase && { atHp: health(enemy.phase.atHp), intents: enemy.phase.intents.map(intent =>
+      scaleIntentAttack(intent, amount => Math.max(0, amount + threat.attack))) },
   }
 }

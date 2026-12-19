@@ -1,47 +1,76 @@
-import type { Adventure } from '../engine/types.ts'
+import { cardSteps, hasStep, intentSteps, statusLabels } from '../engine/effects.ts'
+import type { Adventure, CombatStep } from '../engine/types.ts'
 
 const positive = (value: number | undefined) => Number.isSafeInteger(value) && value! > 0
-const statuses = new Set(['poison', 'weak', 'exposed', 'might'])
+const statuses = new Set(Object.keys(statusLabels))
 const rarities = new Set(['common', 'uncommon', 'rare', 'epic', 'legendary'])
 const slots = new Set(['weapon', 'shield', 'armor', 'amulet'])
 const cardEffects = new Set(['attack', 'block', 'heal', 'draw', 'energy', 'status', 'counter'])
 
 export function resourceRisks(adventure: Adventure): string[] {
-  return adventure.cards.filter(card => (card.effect === 'energy' || card.effect === 'draw' || card.effect === 'heal')
-    && !positive(card.uses)).map(card => card.id)
+  return adventure.cards.filter(card => !positive(card.uses) &&
+    (card.effect !== 'sequence' || Array.isArray(card.effects)) && cardSteps(card).some(step =>
+      step?.kind === 'energy' || step?.kind === 'draw' || step?.kind === 'heal'
+      || step?.kind === 'status' && step.status === 'regeneration')).map(card => card.id)
+}
+
+function validStep(step: CombatStep, side: 'hero' | 'enemy'): boolean {
+  if (!step || !(side === 'hero' ? ['self', 'target', 'all'] : ['self', 'hero', 'injured']).includes(step.target)) return false
+  const opponent = side === 'hero' ? step.target === 'target' || step.target === 'all' : step.target === 'hero'
+  switch (step.kind) {
+    case 'attack': return opponent && positive(step.amount)
+      && (step.hits === undefined || positive(step.hits) && step.hits <= 8)
+      && (step.piercing === undefined || step.piercing === true)
+    case 'breakBlock': return opponent && positive(step.amount)
+    case 'status': return (opponent || step.target === 'self') && positive(step.amount)
+      && positive(step.duration) && statuses.has(step.status)
+    case 'heal': return (step.target === 'self' || step.target === 'injured') && positive(step.amount)
+    case 'block': return step.target === 'self' && positive(step.amount)
+    case 'cleanse': return step.target === 'self'
+    case 'draw':
+    case 'energy':
+    case 'counter': return side === 'hero' && step.target === 'self' && positive(step.amount)
+    case 'summon': return side === 'enemy' && step.target === 'self' && !!step.enemy
+  }
+  return false
 }
 
 export function assertRewards(adventure: Adventure) {
   const resources = resourceRisks(adventure)
   if (resources.length) throw new Error(`Nielimitowane odnawianie zasobów w walce: ${resources.join(', ')}`)
   const rules = adventure.rules.deck
-  if (!rules) return
   const ids = new Set(adventure.cards.map(card => card.id))
-  const rewards = new Set(rules.rewards)
-  if (ids.size !== adventure.cards.length || rewards.size !== rules.rewards.length || rewards.size < 3
+  const rewards = new Set(rules?.rewards)
+  if (ids.size !== adventure.cards.length || rules && (rewards.size !== rules.rewards.length || rewards.size < 3
       || [...rewards].some(id => !ids.has(id)) || !positive(rules.min) || rules.min < 3
       || (rules.max !== undefined && (!positive(rules.max) || rules.max > 7 || rules.min > rules.max))
       || (rules.removeAfterBattle !== undefined && (!positive(rules.removeAfterBattle) || rules.max !== undefined))
-      || (adventure.rules.openingDraw !== undefined && !positive(adventure.rules.openingDraw))) {
+      || (adventure.rules.openingDraw !== undefined && !positive(adventure.rules.openingDraw)))) {
     throw new Error('Nieprawidłowy limit talii lub pula nagród kart.')
   }
   for (const card of adventure.cards) {
-    if (!cardEffects.has(card.effect) || !Number.isSafeInteger(card.cost) || card.cost < 0 || !positive(card.amount)
-        || (card.uses !== undefined && !positive(card.uses)) || (card.rarity && !rarities.has(card.rarity))
+    const invalidLegacy = card.effect !== 'sequence' && (!cardEffects.has(card.effect) || !positive(card.amount)
+        || card.effects !== undefined
         || (card.hits !== undefined && (card.effect !== 'attack' || !positive(card.hits)))
         || (card.guard !== undefined && (card.effect !== 'attack' || !positive(card.guard)))
         || (card.piercing !== undefined && (card.effect !== 'attack' || card.piercing !== true))
         || (card.riposte !== undefined && (card.effect !== 'block' || !positive(card.riposte)))
         || (card.target && card.target !== 'self' && card.target !== 'all')
         || (card.target && card.effect !== 'status' && (card.effect !== 'attack' || card.target !== 'all'))
-        || (card.effect === 'status' && (!statuses.has(card.status ?? '') || !positive(card.duration)))) {
+        || (card.effect === 'status' && (!statuses.has(card.status ?? '') || !positive(card.duration))))
+    const invalidSequence = card.effect === 'sequence' && (!Array.isArray(card.effects) || !card.effects.length
+      || [card.amount, card.hits, card.piercing, card.guard, card.riposte, card.target, card.status, card.duration]
+        .some(value => value !== undefined)
+      || !card.effects.every(step => validStep(step, 'hero')))
+    if (invalidLegacy || invalidSequence || !Number.isSafeInteger(card.cost) || card.cost < 0
+        || (card.uses !== undefined && !positive(card.uses)) || (card.rarity && !rarities.has(card.rarity))) {
       throw new Error(`Nieprawidłowy efekt lub koszt karty: ${card.id}`)
     }
   }
   for (const starter of adventure.starters) {
     const cards = starter.cards.map(id => adventure.cards.find(card => card.id === id))
-    if (cards.length < rules.min || (rules.max !== undefined && cards.length > rules.max) || cards.some(card => !card)
-        || !cards.some(card => card?.effect === 'attack') || !cards.some(card => card?.effect === 'block')) {
+    if (cards.length < (rules?.min ?? 3) || (rules?.max !== undefined && cards.length > rules.max) || cards.some(card => !card)
+        || !cards.some(card => card && hasStep(card, 'attack')) || !cards.some(card => card && hasStep(card, 'block'))) {
       throw new Error(`Nieprawidłowa talia startowa: ${starter.id}`)
     }
   }
@@ -55,15 +84,22 @@ export function assertRewards(adventure: Adventure) {
     }
   }
   const enemies = new Map(adventure.enemies.map(enemy => [enemy.id, enemy]))
-  const summoners = new Set(adventure.enemies.filter(enemy => [...enemy.intents, ...(enemy.phase?.intents ?? [])]
-    .some(intent => intent.kind === 'summon')).map(enemy => enemy.id))
+  const levelsConfigured = adventure.enemies.some(enemy => enemy.level !== undefined)
+  const cycles = (enemy: Adventure['enemies'][number]) => [...enemy.intents, ...(enemy.phase?.intents ?? [])]
+  const summoners = new Set(adventure.enemies.filter(enemy => cycles(enemy).some(intent => intent.kind === 'summon'
+    || intent.kind === 'sequence' && Array.isArray(intent.effects) && intent.effects.some(step => step?.kind === 'summon')))
+    .map(enemy => enemy.id))
   for (const enemy of adventure.enemies) {
+    if (levelsConfigured && (!Number.isInteger(enemy.level) || enemy.level! < 1 || enemy.level! > 5)) {
+      throw new Error(`Nieprawidłowy poziom przeciwnika: ${enemy.id}`)
+    }
     if (!enemy.intents.length || (enemy.phase && (!positive(enemy.phase.atHp) || !enemy.phase.intents.length))) {
       throw new Error(`Brak cyklu zamiarów przeciwnika: ${enemy.id}`)
     }
-    for (const intent of [...enemy.intents, ...(enemy.phase?.intents ?? [])]) {
-      if (intent.kind === 'summon' ? !enemies.has(intent.enemy) || summoners.has(intent.enemy) : !positive(intent.amount)
-          || (intent.kind === 'status' && (!statuses.has(intent.status) || !positive(intent.duration)))) {
+    for (const intent of cycles(enemy)) {
+      if (intent.kind === 'sequence' && (!Array.isArray(intent.effects) || !intent.effects.length)
+          || !intentSteps(intent)?.every(step => validStep(step, 'enemy')
+            && (step.kind !== 'summon' || enemies.has(step.enemy) && !summoners.has(step.enemy)))) {
         throw new Error(`Nieprawidłowy zamiar przeciwnika: ${enemy.id}`)
       }
     }

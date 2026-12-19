@@ -1,12 +1,13 @@
 import { buildLayout } from '../generator/layout.ts'
-import { cardHits, currentIntent, endCombatTurn, focus, focusCost, playCard, startCombat, weakThreat } from './combat.ts'
-import { attackValue } from './effects.ts'
+import { cardForInstance, currentIntent, endCombatTurn, focus, focusCost, hasUses, noDraw, playCard, resolveCard, startCombat, weakThreat, type CombatEvent } from './combat.ts'
+import { attackValue, enemyLevel, hasStep, scaleIntentAttack } from './effects.ts'
 import { afterPurchase, battleModifiers, interact, moveBlock, observeExpedition, onDiscovery, openMerchant, questTrails, updateQuests } from './expedition.ts'
 import { note } from './log.ts'
 import { shuffle } from './random.ts'
 import { acceptsDeck, battleRemovalPrice, cardChoices, deckWithReward, deckWithoutCard, equipmentStats, removableCards } from './rewards.ts'
 import { threatAt } from './threat.ts'
 import { observeStory } from './story.ts'
+import { afterBattleReward, changeDeck, newDeckState, ownedCards, upgradeOptions } from './upgrades.ts'
 import type { Action, Adventure, Game, Room, Seeds } from './types.ts'
 
 export function createGame(adventure: Adventure, seeds: Seeds): Game {
@@ -48,17 +49,20 @@ function settle(adventure: Adventure, game: Game, room: Room, result: ReturnType
     won.reward = { kind: 'cards', offers: items.slice(0, 3), battleGold: result.combat.gold }
   }
   const resultWithGold = note(won, `Zwycięstwo · +${result.combat.gold} złota`)
-  return room.kind === 'boss' ? resultWithGold : openMerchant(adventure, updateQuests(adventure, resultWithGold))
+  if (room.kind === 'boss') return resultWithGold
+  const finished = openMerchant(adventure, updateQuests(adventure, resultWithGold))
+  return won.reward ? finished : afterBattleReward(adventure, finished)
 }
 
-export function act(adventure: Adventure, game: Game, action: Action): Game {
+export function act(adventure: Adventure, game: Game, action: Action, report?: (event: CombatEvent) => void): Game {
   const room = game.rooms.find(room => room.id === game.roomId)!
   switch (action.type) {
     case 'start': {
       if (game.phase !== 'setup') return game
       const starter = adventure.starters.find(starter => starter.id === action.starter)
       return starter && acceptsDeck(adventure, starter.cards)
-        ? { ...game, phase: 'map', starterId: starter.id, deck: [...starter.cards] } : game
+        ? { ...game, phase: 'map', starterId: starter.id, deck: [...starter.cards],
+          ...(adventure.upgrades && { deckState: newDeckState(starter.cards.length) }) } : game
     }
     case 'move': {
       if (game.phase !== 'map' || !room.links.includes(action.room)) return game
@@ -76,11 +80,11 @@ export function act(adventure: Adventure, game: Game, action: Action): Game {
     }
     case 'play': {
       if (game.phase !== 'combat' || !game.combat) return game
-      const result = playCard(adventure, game, game.combat, action.key)
+      const result = playCard(adventure, game, game.combat, action.key, report)
       return result ? settle(adventure, game, room, result) : game
     }
     case 'endTurn':
-      return game.phase === 'combat' && game.combat ? settle(adventure, game, room, endCombatTurn(adventure, game, game.combat)) : game
+      return game.phase === 'combat' && game.combat ? settle(adventure, game, room, endCombatTurn(adventure, game, game.combat, report)) : game
     case 'focus': {
       if (game.phase !== 'combat' || !game.combat) return game
       const combat = focus(game.combat)
@@ -113,9 +117,10 @@ export function act(adventure: Adventure, game: Game, action: Action): Game {
       const paid = afterPurchase(adventure, game, game.reward.purchase)
       if (!deck || !paid) return game
       const pending = battleRemovalPrice(adventure, game) !== undefined
-      return note({ ...paid, deck, phase: pending ? 'reward' : 'map',
+      const received = note({ ...paid, ...changeDeck(game, deck, action.replace ?? game.deck.length), phase: pending ? 'reward' : 'map',
         reward: pending ? { ...game.reward, taken: action.card } : null },
         `Nowa karta: ${adventure.cards.find(card => card.id === action.card)!.name}`)
+      return !pending && !game.reward?.purchase ? afterBattleReward(adventure, received) : received
     }
     case 'removeCard': {
       if (game.reward?.kind !== 'cards' || game.reward.removed) return game
@@ -124,11 +129,27 @@ export function act(adventure: Adventure, game: Game, action: Action): Game {
       const deck = deckWithoutCard(adventure, game.deck, action.index)
       if (!deck) return game
       const id = game.deck[action.index]
-      return note({ ...game, deck, gold: game.gold - price, reward: { ...game.reward, removed: id } },
+      return note({ ...game, ...changeDeck(game, deck, action.index, true), gold: game.gold - price, reward: { ...game.reward, removed: id } },
         `Usunięto kartę: ${adventure.cards.find(card => card.id === id)!.name} · −${price} złota`)
     }
-    case 'skipReward':
-      return game.phase === 'reward' ? { ...game, phase: 'map', reward: null } : game
+    case 'upgradeCard': {
+      if (game.phase !== 'reward' || game.reward?.kind !== 'upgrade') return game
+      const offer = upgradeOptions(adventure, game, ownedCards(adventure, game))
+      const copy = offer?.copies.find(copy => copy.key === action.key)
+      const selected = copy?.options.find(option => option.id === action.upgrade)
+      if (!offer?.affordable || !copy || !selected) return game
+      const state = game.deckState ?? newDeckState(game.deck.length)
+      const copies = [...state.copies]
+      const upgrades = [...copy.upgrades, selected.id]
+      copies[copy.index] = { key: copy.key, upgrades }
+      return note({ ...game, deckState: { ...state, copies }, gold: game.gold - offer.price, phase: 'map', reward: null },
+        `${copy.card.name} +${upgrades.length} · ${selected.name}`)
+    }
+    case 'skipReward': {
+      if (game.phase !== 'reward') return game
+      return game.reward?.kind === 'cards' && !game.reward.purchase
+        ? afterBattleReward(adventure, game) : { ...game, phase: 'map', reward: null }
+    }
     case 'acceptQuest':
     case 'npcHeal':
     case 'trap':
@@ -138,7 +159,7 @@ export function act(adventure: Adventure, game: Game, action: Action): Game {
   }
 }
 
-export function observe(adventure: Adventure, game: Game) {
+export function observe(adventure: Adventure, game: Game, previews = true) {
   const here = game.rooms.find(room => room.id === game.roomId)!
   const seen = new Set(game.visited)
   const visible = new Set(game.rooms.filter(room => seen.has(room.id)).flatMap(room => [room.id, ...room.links]))
@@ -163,6 +184,8 @@ export function observe(adventure: Adventure, game: Game) {
     }
   })
   const combat = game.combat
+  const drawableDiscard = combat?.discard.filter(instance =>
+    hasUses(cardForInstance(adventure.cards, combat, instance), instance.used)).length ?? 0
   const incomingWeak = combat ? weakThreat(combat) : false
   const equipment = (adventure.items ?? []).filter(item => game.equipment[item.slot] === item.id)
   const stats = equipmentStats(adventure, game.equipment)
@@ -171,14 +194,16 @@ export function observe(adventure: Adventure, game: Game) {
   const itemReward = adventure.items?.find(item => item.id === itemId)
   const removalPrice = battleRemovalPrice(adventure, game)
   const removalChoices = removalPrice !== undefined && !cardReward?.removed ? removableCards(adventure, game.deck) : []
+  const copies = ownedCards(adventure, game)
   const reward = itemReward ? { kind: 'item' as const, item: itemReward, current: equipment.find(item => item.slot === itemReward.slot) }
     : cardReward ? { kind: 'cards' as const, battleGold: cardReward.battleGold,
       taken: adventure.cards.find(card => card.id === cardReward.taken),
       removed: adventure.cards.find(card => card.id === cardReward.removed),
       removal: removalPrice === undefined ? null : { price: removalPrice, choices: removalChoices, affordable: game.gold >= removalPrice },
-      offers: cardReward.taken ? [] : cardReward.offers.map(id => cardChoices(adventure, game.deck, id)) } : null
+      offers: cardReward.taken ? [] : cardReward.offers.map(id => cardChoices(adventure, game.deck, id)) }
+    : upgradeOptions(adventure, game, copies)
   return {
-    phase: game.phase, hp: game.hp, maxHp: game.maxHp, gold: game.gold, wins: game.wins, deck: game.deck,
+    phase: game.phase, hp: game.hp, maxHp: game.maxHp, gold: game.gold, wins: game.wins, deck: game.deck, copies,
     deckLimit: adventure.rules.deck ? adventure.rules.deck.max : 5,
     battleRules: { energy: adventure.rules.energy, draw: adventure.rules.draw,
       openingDraw: adventure.rules.openingDraw ?? adventure.rules.draw },
@@ -196,20 +221,35 @@ export function observe(adventure: Adventure, game: Game) {
       canOpenChest: here.kind === 'chest' && !!here.loot && !game.resolved.includes(here.id) },
     combat: combat && {
       foes: combat.foes.filter(foe => foe.hp > 0).map(foe => {
-        const base = currentIntent(foe)
-        const intent = base.kind === 'attack' ? { ...base, amount: attackValue(base.amount, foe.effects, combat.effects) } : base
+        const baseIntent = currentIntent(foe)
+        const intent = scaleIntentAttack(baseIntent, amount => attackValue(amount, foe.effects, combat.effects))
         return { key: foe.key, name: foe.enemy.name, art: foe.enemy.art, maxHp: foe.enemy.hp, hp: foe.hp, block: foe.block,
-          intent, secondPhase: foe.secondPhase, effects: foe.effects, canSummon: !foe.summoned && combat.foes.filter(enemy => enemy.hp > 0).length < 3,
+          level: enemyLevel(foe.enemy), intent, baseIntent, secondPhase: foe.secondPhase, effects: foe.effects,
+          canSummon: !foe.summoned && combat.foes.filter(enemy => enemy.hp > 0).length < 3,
         }
       }),
       target: combat.target, effects: combat.effects, counter: combat.counter, turn: combat.turn,
       energy: combat.energy, block: combat.block, drawCount: combat.draw.length, discardCount: combat.discard.length,
+      drawableDiscard,
       focus: { cost: focusCost, state: combat.focus, incomingWeak },
       hand: combat.hand.map(instance => {
-        const card = adventure.cards.find(card => card.id === instance.cardId)!
-        const damage = card.effect === 'attack' ? cardHits(card, combat, stats.attack)
-          .reduce((total, { foe, amount }) => total + Math.min(foe.hp, Math.max(0, amount - (card.piercing ? 0 : foe.block))), 0) : undefined
-        return { ...card, key: instance.key, used: instance.used, damage }
+        const card = cardForInstance(adventure.cards, combat, instance)
+        const events: CombatEvent[] = []
+        let drawable = combat.draw.length + drawableDiscard
+        const preview = previews
+          ? resolveCard(adventure.cards, { hp: game.hp, maxHp: game.maxHp, rng: 0 }, combat,
+            instance.key, stats, noDraw, event => {
+              if (event.kind === 'draw') {
+                const amount = Math.min(drawable, event.requested!)
+                drawable -= amount
+                events.push({ ...event, amount })
+              } else events.push(event)
+            }, false, card)
+          : null
+        const damage = preview && hasStep(card, 'attack') ? events.reduce((total, event) =>
+          total + (event.kind === 'attack' ? event.amount : 0), 0) : undefined
+        return { ...card, key: instance.key, upgrades: combat.variants?.[instance.key]?.upgrades ?? [],
+          used: instance.used, damage, preview: preview ? events : undefined }
       }),
     },
   }

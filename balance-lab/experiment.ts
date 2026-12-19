@@ -1,3 +1,4 @@
+import { intentSteps, scaleIntentAttack } from '../src/engine/effects.ts'
 import type { Adventure, Enemy, Intent, RoomContent } from '../src/engine/types.ts'
 import { neutral, tuneAdventure } from '../src/simulation/tuning.ts'
 import { combatPolicies, defaultCombatPolicy, defaultExpeditionPolicy, expeditionPolicies, strategies,
@@ -58,6 +59,15 @@ export function parameters(adventure: Adventure) {
       help: 'Skaluje zamiary ataku we wszystkich fazach bossa.' },
     healing: { section: 'Pozostałe', label: 'Mnożnik skuteczności leczenia', ...multiplier,
       help: 'Skaluje leczenie bohatera z kart, odpoczynku, skrzyń, NPC, wydarzeń i sklepu.' },
+    upgradesEnabled: { section: 'Ulepszenia kart', label: 'Ulepszenia kart włączone',
+      ...absolute(adventure.upgrades && Number(adventure.upgrades.enabled !== false), 0, 1),
+      help: 'Wyłącza pojawianie się okazji do ulepszenia.' },
+    upgradeLimit: { section: 'Ulepszenia kart', label: 'Limit ulepszeń jednej kopii',
+      ...absolute(adventure.upgrades?.limit, 0, 6), help: 'Limit zero wyłącza oferty przy zachowaniu tego samego harmonogramu pomiaru.' },
+    upgradeFrequency: { section: 'Ulepszenia kart', label: 'Zwycięstwa między okazjami do ulepszeń',
+      ...absolute(adventure.upgrades?.everyWins, 1, 30), help: 'Liczba zwykłych zwycięstw przypadająca na okazję.' },
+    upgradePrice: { section: 'Ulepszenia kart', label: 'Mnożnik ceny ulepszeń', ...multiplier,
+      defaultValue: adventure.upgrades?.price ? 1 : undefined, help: 'Skaluje cenę w złocie i zaokrągla do pełnych monet.' },
   }
 }
 
@@ -134,8 +144,7 @@ const scaled = (value: number, factor: number) => value === 0 ? 0 : Math.max(1, 
 function scaleEnemy(enemy: Enemy, hpFactor: number, attackFactor: number): Enemy {
   if (hpFactor === 1 && attackFactor === 1) return enemy
   const hp = scaled(enemy.hp, hpFactor)
-  const scaleAttack = (intent: Intent) => intent.kind === 'attack'
-    ? { ...intent, amount: scaled(intent.amount, attackFactor) } : intent
+  const scaleAttack = (intent: Intent) => scaleIntentAttack(intent, amount => scaled(amount, attackFactor))
   return { ...enemy, hp, intents: enemy.intents.map(scaleAttack),
     ...(enemy.phase && { phase: { atHp: hpFactor === 1 ? enemy.phase.atHp
       : Math.min(Math.max(1, hp - 1), scaled(enemy.phase.atHp, hpFactor)),
@@ -164,7 +173,7 @@ export function applyOverrides(base: Adventure, overrides: Overrides): Adventure
   const ordinaryIds = new Set([...mapRooms, ...(expedition?.story?.chapters.map(chapter => chapter.room) ?? [])]
     .filter(room => room.kind !== 'boss').flatMap(enemyIds))
   for (const enemy of tuned.enemies) for (const intent of [...enemy.intents, ...(enemy.phase?.intents ?? [])]) {
-    if (intent.kind === 'summon') ordinaryIds.add(intent.enemy)
+    for (const step of intentSteps(intent)) if (step.kind === 'summon') ordinaryIds.add(step.enemy)
   }
   if ((ordinaryHp !== bossHp || ordinaryAttack !== bossAttack)
       && [...bossIds].some(id => ordinaryIds.has(id))) {
@@ -173,6 +182,12 @@ export function applyOverrides(base: Adventure, overrides: Overrides): Adventure
   const enemies = tuned.enemies.map(enemy => bossIds.has(enemy.id)
     ? scaleEnemy(enemy, bossHp, bossAttack) : scaleEnemy(enemy, ordinaryHp, ordinaryAttack))
   return { ...tuned, version: base.version, rules, enemies,
+    ...(tuned.upgrades && { upgrades: { ...tuned.upgrades,
+      enabled: overrides.upgradesEnabled === undefined ? tuned.upgrades.enabled : overrides.upgradesEnabled === 1,
+      limit: overrides.upgradeLimit ?? tuned.upgrades.limit,
+      everyWins: overrides.upgradeFrequency ?? tuned.upgrades.everyWins,
+      price: Math.round(tuned.upgrades.price * (overrides.upgradePrice ?? 1)),
+    } }),
     ...(expedition && merchant && { expedition: { ...expedition, merchant: { ...merchant,
       stock: merchant.stock.map(offer => ({ ...offer, price: offer.kind === 'heal' ? overrides.healCost ?? offer.price
         : offer.kind === 'remove' ? overrides.shopRemoveCost ?? offer.price : offer.price })),

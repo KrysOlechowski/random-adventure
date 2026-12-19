@@ -1,4 +1,4 @@
-import { applyStatus } from '../engine/effects.ts'
+import { applyStatus, cardSteps, hasStep } from '../engine/effects.ts'
 import type { Card } from '../engine/types.ts'
 import type { ChoiceContext } from './types.ts'
 
@@ -53,26 +53,38 @@ function expectedCheapPair(values: number[], hand: number) {
 
 export function deckValue(deck: readonly Card[], { rules, attack, defense, hp, maxHp }: Context): DeckValue {
   const hpRatio = hp / Math.max(1, maxHp)
-  const attackDensity = deck.filter(card => card.effect === 'attack' && card.cost <= rules.energy).length / Math.max(1, deck.length)
+  const attackDensity = deck.filter(card => hasStep(card, 'attack') && card.cost <= rules.energy).length / Math.max(1, deck.length)
   const cards: CardPotential[] = deck.map(card => {
-    const effect = card.status && applyStatus({}, card.status, card.amount, card.duration ?? 1)[card.status]
-    const duration = Math.min(2.4, effect ? effect.turns : 1)
-    const amount = effect ? effect.amount : card.amount
-    const attacks = card.effect === 'attack'
-    const area = card.target === 'all' ? 1.35 : 1
+    const potential = { cost: card.cost, attack: 0, guard: 0, heal: 0, energy: 0, draw: 0 }
     const repeat = limited(card)
-    return {
-      cost: card.cost,
-      attack: repeat * (attacks ? area * (card.amount * (card.hits ?? 1) + attack + (card.piercing ? 1.25 : 0))
-        : card.status === 'poison' ? amount * duration * .88 * area
-        : card.status === 'exposed' || card.status === 'might' ? amount * (duration + .5) * attackDensity
-        : 0) + repeat * (card.effect === 'counter' ? card.amount : card.riposte ?? 0) * .72,
-      guard: repeat * (card.effect === 'block' ? card.amount + defense : attacks && card.guard ? card.guard + defense
-        : card.status === 'weak' ? amount * duration * area * .62 : 0),
-      heal: card.effect === 'heal' ? repeat * Math.min(card.amount, maxHp - hp + maxHp * .16) : 0,
-      energy: card.effect === 'energy' ? repeat * Math.max(0, card.amount - card.cost) : 0,
-      draw: card.effect === 'draw' ? repeat * card.amount : 0,
+    for (const step of cardSteps(card)) {
+      const area = step.target === 'all' ? 1.35 : 1
+      switch (step.kind) {
+        case 'attack': potential.attack += area * (step.amount * (step.hits ?? 1) + attack + (step.piercing ? 1.25 : 0)); break
+        case 'breakBlock': potential.attack += area * step.amount * .42; break
+        case 'counter': potential.attack += step.amount * .72; break
+        case 'block': potential.guard += step.amount + defense; break
+        case 'heal': potential.heal += step.amount; break
+        case 'energy': potential.energy += Math.max(0, step.amount - card.cost); break
+        case 'draw': potential.draw += step.amount; break
+        case 'cleanse': potential.guard += 2.2; break
+        case 'status': {
+          const effect = applyStatus({}, step.status, step.amount, step.duration)[step.status]!
+          const duration = Math.min(2.4, effect.turns)
+          switch (step.status) {
+            case 'poison': potential.attack += effect.amount * duration * .88 * area; break
+            case 'exposed':
+            case 'might': potential.attack += effect.amount * (duration + .5) * attackDensity * area; break
+            case 'weak': potential.guard += effect.amount * duration * area * .62; break
+            case 'regeneration': potential.heal += effect.amount * duration * .78; break
+          }
+          break
+        }
+      }
     }
+    return { cost: card.cost, attack: potential.attack * repeat, guard: potential.guard * repeat,
+      heal: repeat * Math.min(potential.heal, maxHp - hp + maxHp * .16),
+      energy: potential.energy * repeat, draw: potential.draw * repeat }
   })
 
   function handValues(hand: number) {

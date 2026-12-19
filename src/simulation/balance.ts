@@ -1,4 +1,5 @@
 import { buildLayout } from '../generator/layout.ts'
+import { rulesVersion } from '../engine/replay.ts'
 import type { Adventure } from '../engine/types.ts'
 import { resourceRisks } from '../validation/rewards.ts'
 import { fixedDeckSize, run, scenarios } from './run.ts'
@@ -183,6 +184,7 @@ export function balance(adventure: Adventure, settings: BalanceSettings) {
   }))
   const report = {
     status: unresolved.length ? 'FAIL' : 'PASS',
+    engineVersion: rulesVersion,
     adventure: { id: candidate.id, sourceVersion: adventure.version, version: candidate.version },
     simulations: trainCount + evaluated.length + benchmark.reduce((sum, entry) => sum + entry.runs.length, 0),
     sample: { training: trainCount, holdout: evaluated.length, competentHoldout: holdoutCompetent.length,

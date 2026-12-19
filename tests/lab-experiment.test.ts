@@ -10,7 +10,7 @@ import { defaultAdventure } from '../src/worlds'
 import { fixedAdventure } from './fixtures/adventure'
 
 const payload = {
-  adventure: 'sluice-below@2', trials: 4, seed: 830500, name: '', compare: true,
+  adventure: `${defaultAdventure.id}@${defaultAdventure.version}`, trials: 4, seed: 830500, name: '', compare: true,
   strategy: 'balanced', combatPolicy: 'auto', expeditionPolicy: 'auto', overrides: {},
 }
 const seeds = { map: 45, combat: 17 }

@@ -238,10 +238,13 @@ export function Experiments({ onOpen, onSaved, draft, repeated }: {
                 <label htmlFor={'parameter-' + key}>{spec.label}</label>
                 {spec.defaultValue === undefined ? <small>Niedostępny w konfiguracji wyprawy.</small> : <>
                   <div className="parameter-controls">
-                    <input type="range" min={spec.min} max={spec.max} step={spec.step} value={rangeValue}
-                      aria-label={spec.label + ' — suwak'} onChange={event => setValues({ ...values, [key]: event.target.value })} />
-                    <input id={'parameter-' + key} type="number" required min={spec.min} max={spec.max} step={spec.step}
-                      value={value} onChange={event => setValues({ ...values, [key]: event.target.value })} />
+                    {key === 'upgradesEnabled' ? <input id={'parameter-' + key} type="checkbox" checked={value === '1'}
+                      onChange={event => setValues({ ...values, [key]: event.target.checked ? '1' : '0' })} /> : <>
+                      <input type="range" min={spec.min} max={spec.max} step={spec.step} value={rangeValue}
+                        aria-label={spec.label + ' — suwak'} onChange={event => setValues({ ...values, [key]: event.target.value })} />
+                      <input id={'parameter-' + key} type="number" required min={spec.min} max={spec.max} step={spec.step}
+                        value={value} onChange={event => setValues({ ...values, [key]: event.target.value })} />
+                    </>}
                     <button className="icon-button" type="button" disabled={values[key] === undefined} onClick={() => resetParameter(key)}
                       title={'Przywróć: ' + spec.label} aria-label={'Przywróć: ' + spec.label}><RotateCcw size={14} /></button>
                   </div>

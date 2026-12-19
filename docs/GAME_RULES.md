@@ -10,24 +10,61 @@ Zagrożenie rośnie przy pierwszym wejściu do komnaty po rozpoczęciu lochu. Pr
 
 ## Walka i talia
 
-W nowej wyprawie talia startowa zawiera pięć kart. Bohater ma 40 PŻ i 2 energii na turę. Otwiera walkę z pięcioma kartami, a w następnych turach dobiera do pięciu. Kliknięcie przeciwnika wybiera cel ataku. Karta pokazuje przewidywaną utratę PŻ celu po uwzględnieniu obrony i aktywnych efektów. Atak obszarowy sumuje tę wartość dla wszystkich celów. Po pokonaniu wroga cel przesuwa się na pierwszego żyjącego wroga. W walce może brać udział od jednego do trzech przeciwników, każdy z własnym widocznym zamiarem. Po zakończeniu tury wrogowie działają kolejno, a obrona bohatera pochłania obrażenia aż do wyczerpania. Przywołany pomocnik zaczyna działać w kolejnej turze. Przeciwnik przywołuje najwyżej raz w walce.
+W nowej wyprawie bohater ma 40 PŻ, pięć kart startowych i 2 energii na turę. Otwiera walkę z pięcioma kartami i w kolejnych turach dobiera po pięć. Kliknięcie wroga wybiera cel. Atak na wszystkich obejmuje każdego żyjącego wroga w kolejności widocznej w walce. Po śmierci wybranego wroga gra zaznacza pierwszego żyjącego.
 
-Zagranie karty wydaje energię i odrzuca ją. Po wyczerpaniu stosu dobierania silnik tasuje dostępne odrzucone karty. Karty z limitem użyć pozostają w odrzuconych po wyczerpaniu i odzyskują limit w kolejnej walce. Kontratak działa do końca najbliższej tury wrogów i uderza każdego wroga, który zaatakuje bohatera. Obrona bohatera spada na początku jego tury. Obrona przeciwnika znika przed jego kolejną akcją. Zdrowie utrzymuje się po walce.
+Karta wydaje energię przed wykonaniem efektów w podanej kolejności. Kolejne efekty na pojedynczy cel pozostają przy wybranym wrogu. Jeśli zginął, pomijają go. Karta trafia do odrzuconych po wykonaniu efektów. Po wyczerpaniu stosu dobierania gra tasuje odrzucone karty z pozostałymi użyciami. Limity użyć, energia, obrona, kontra i statusy zaczynają się od nowa w kolejnej walce. Po wygranej bohater zachowuje bieżące PŻ, a złoto trafia do sakiewki.
 
-Złoto trafia do sakiewki po wygranej. Po zwykłej walce możesz dodać jedną z trzech kart i osobno usunąć jedną kartę z talii za 9 złota. Obie czynności są opcjonalne. Talia ma co najmniej trzy karty, w tym atak i obronę, i może rosnąć w miarę dobierania nagród. Nagroda i podgląd talii pokazują liczbę kart oraz limit, jeśli obowiązuje w starszym zapisie. Śmierć kończy rozgrywkę, a pokonanie bossa daje zwycięstwo.
+Po zwykłej walce można dodać jedną z trzech kart i osobno usunąć jedną kartę za 9 złota. Talia ma co najmniej trzy karty, w tym atak i obronę. Starsze wyprawy korzystają z zapisanej wersji konfiguracji.
+
+### Ulepszanie kart
+
+Po zwykłym zwycięstwie i rozstrzygnięciu nagrody karcianej pojawia się osobna oferta ulepszenia. W stacji pomp można zatwierdzić jedno za 2 złota albo pominąć okazję. Wybierz kopię z talii, porównaj jej aktualne działanie z wynikiem i zatwierdź wybraną opcję. Powrót do wyboru kart lub odświeżenie gry zachowuje tę samą ofertę. Opłata następuje przy zatwierdzeniu.
+
+Domyślny limit to trzy ulepszenia na kopię. Oznaczenie +1, +2 lub +3 widać w talii i w walce. Każda kopia zachowuje własne koszty, efekty i ulepszenia podczas dobierania, tasowania, kolejnych walk i wznowienia gry. Nowa wyprawa zaczyna się z kartami bazowymi. Usunięcie lub wymiana karty usuwa jej ulepszenia razem z kopią.
+
+Oferta obejmuje do trzech zgodnych opcji na kopię. Biblioteka pozwala zwiększyć obrażenia, obronę, leczenie, siłę lub czas statusu i dodać przebicie, kruszenie obrony, trafienie, kontrę, Regenerację, Oczyszczenie, Osłabienie, Truciznę lub dobranie. Wybrane karty mogą kosztować mniej energii. Aktualny opis i podgląd rozliczają także wyposażenie.
+
+- Zwiększanie obrażeń działa słabiej na ciosy obszarowe, serie i ciężkie uderzenia. Karta z bazowym atakiem o sile co najmniej 11 przyjmuje najwyżej jedno ulepszenie zwiększające jego siłę lub zmieniające sposób trafienia. Dołożonych negatywnych statusów takich kart nie można dodatkowo wzmacniać ani wydłużać.
+- Osobne trafienie można dołożyć do słabego ataku na pojedynczy cel. Seria kończy się na trzech trafieniach. Ulepszona seria ma najwyżej 3 bazowe obrażenia na cios i wyklucza przebicie oraz obniżkę kosztu.
+- Koszt można zmniejszyć do co najmniej 1 na karcie o ograniczonej łącznej sile. Dodatkowe dobieranie jest dostępne dla zgodnej karty z jednym użyciem na walkę. Dodanie doboru wyklucza obniżkę kosztu i łączenie z generowaniem energii.
+- Większość zmian właściwości występuje najwyżej raz. Podstawowe wzmocnienia mogą się powtarzać zgodnie z konfiguracją. Grupy kompatybilności rozdzielają wzajemnie wykluczające się dodatki.
+
+### Ataki, obrona i zamiary
+
+- Każde zwykłe trafienie zużywa obronę, a nadwyżka odejmuje PŻ. Przebicie odejmuje PŻ i zostawia obronę. Niszczenie obrony odejmuje ją do zera. Jeśli występuje przed atakiem na tej samej karcie, atak użyje już zmniejszonej obrony.
+- Zapis `2 × 3` oznacza dwa osobne trafienia po 3. Siła, Osłabienie i Podatność działają na każde trafienie. Premia wyposażenia do ataku trafia w pierwszy cios każdego efektu ataku i każdego celu. W starszych kartach z polem `hits` suma bazowa pozostaje pojedynczym trafieniem.
+- Obrona bohatera utrzymuje się przez fazę wrogów. Wrogowie działają kolejno, tracąc starą obronę przed własnym zamiarem. Premia wyposażenia do obrony zwiększa każdy efekt obrony karty.
+- Kontra odpowiada raz na każdego wroga po jego pełnym zamiarze z atakiem, o ile bohater przeżył. Działa również po całkowicie zablokowanym ataku. Obrażenia kontry zużywają obronę wroga i nie korzystają z modyfikatorów ataku. Kontra znika na początku tury bohatera.
+- Zabicie wroga lub bohatera rozstrzyga się po każdym trafieniu i efekcie okresowym. Martwy wróg nie działa. Śmierć bohatera kończy wyprawę, a śmierć ostatniego wroga natychmiast kończy walkę przed dalszymi efektami i dobieraniem. Jeśli Trucizna przesuwa bossa do kolejnej fazy na początku jego tury, boss kończy już zapowiedziany zamiar. W innych przypadkach zmiana fazy od razu aktualizuje zapowiedź. Przywołany pomocnik działa od następnej tury. Wróg przywołuje najwyżej raz w walce.
+- Podgląd kart rozlicza bieżący stan, wyposażenie i wybrany cel. Przy dobieraniu pokazuje liczbę kart, zachowując ich tożsamość i kolejność w tajemnicy.
+
+### Czas działania efektów
+
+| Efekt | Działanie | Limit siły |
+| --- | --- | --- |
+| Trucizna | Odejmuje PŻ na początku tury celu i omija obronę. | 8 |
+| Regeneracja | Przywraca PŻ do maksimum na początku tury celu, po Truciźnie i tylko żyjącej postaci. | 6 |
+| Osłabienie | Odejmuje obrażenia od każdego ataku celu, do zera. | 4 |
+| Podatność | Dodaje obrażenia do każdego ataku trafiającego cel. | 4 |
+| Siła | Dodaje obrażenia do każdego ataku celu. | 4 |
+
+Na początku akcji pojedynczego wroga silnik rozlicza jego Truciznę, Regenerację i odlicza ich czas. Bohater rozlicza je po fazie wrogów, przed dobraniem ręki. Trucizna nałożona w fazie wrogów może więc zadziałać od razu po ich akcjach. Osłabienie, Podatność i Siła tracą turę po akcji właściciela. U bohatera dzieje się to pod koniec fazy wrogów, a statusy właśnie nałożone lub odnowione zachowują czas do następnej tury. Tak samo działa odnowienie własnego statusu przez wroga w trakcie jego zamiaru. Ponowne nałożenie dodaje siłę do limitu i pozostawia dłuższy z obu czasów, maksymalnie trzy tury.
+
+Oczyszczenie usuwa Truciznę, Osłabienie i Podatność. Skupienie kosztuje 1 energię raz na walkę. Usuwa bieżące Osłabienie i powstrzymuje pierwsze zapowiedziane Osłabienie w najbliższej fazie wrogów. Przycisk pojawia się przy zapowiedzi albo aktywnym efekcie. Pozostałe efekty wygasają z końcem walki.
+
+### Poziomy przeciwników
+
+1. **Słaby** · Chwytak serwisowy z podwójnym atakiem.
+2. **Zwykły** · Mierniczy ciśnienia nakłada Truciznę.
+3. **Silny** · Automat rewizyjny łączy obronę z Regeneracją.
+4. **Elitarny** · Zamykacz grodzi buduje dużą obronę i nakłada Osłabienie.
+5. **Boss** · Regulator Nurtu nakłada Podatność i przywołuje pomoc w drugiej fazie.
+
+Każdy typ wroga ma osobno ustawione PŻ, złoto i zamiary. Poziom określa jego rolę i jest dostępny przy doborze spotkań. Premie Zagrożenia nadal wynikają z odkrytych komnat. Na obronę można odpowiedzieć przebiciem, Trucizną, niszczeniem bloku lub wstrzymaniem ataku do zmiany zamiaru. Blok pochłania kolejne trafienia serii, a Osłabienie zmniejsza każde z nich. Truciznę można przerwać Oczyszczeniem, wyprzedzić pokonując źródło lub pokryć leczeniem. Przeciw Regeneracji sprawdza się skupienie ataków na celu i śmiertelny cios przed kolejnym taktem.
 
 ## Wyposażenie
 
 Otwarta skrzynia przyznaje złoto lub leczenie, jeśli zawiera te nagrody. Znaleziony przedmiot jest porównywany z przedmiotem w jego slocie. Możesz go założyć i porzucić poprzedni albo zostawić znalezisko. Dostępne sloty to broń, tarcza, pancerz i amulet. Zmiana maksymalnych PŻ koryguje bieżące PŻ o tę samą różnicę w granicach od 1 do nowego maksimum.
-
-Premia do obrony podnosi wartość bloku z kart, także tych łączących cios z osłoną. Karta ataku najpierw sumuje podstawowe obrażenia trafień, potem dodaje premię wyposażenia i efektów raz na cel. Atak obszarowy stosuje tę regułę oddzielnie dla każdego żyjącego celu. Przebijające ciosy omijają blok i go nie zużywają. Karty z kontrą chronią bohatera i odpowiadają na ataki w tej samej turze przeciwników.
-
-## Efekty
-
-- **Trucizna** zadaje obrażenia na początku tury celu i omija obronę. Ma limit siły 8.
-- **Osłabienie** zmniejsza obrażenia zadawane atakiem, **Podatność** zwiększa obrażenia odbierane od ataku, a **Siła** wzmacnia ataki. Limit każdego z tych efektów wynosi 4.
-- **Skupienie** kosztuje 1 energię i działa raz na walkę. Usuwa aktywne Osłabienie i powstrzymuje pierwsze zapowiedziane Osłabienie w najbliższej turze wrogów. Przycisk pojawia się przy zapowiedzi albo przy aktywnym efekcie. Zdolność działa też we wznowionych zapisach.
-- Ponowne nałożenie zwiększa siłę i odnawia krótszy czas do dłuższej z obu wartości. Czas wynosi maksymalnie trzy tury. Trucizna traci turę przy zadaniu obrażeń, pozostałe efekty tracą turę po wymianie akcji. Efekt nałożony przez wroga w jego turze zachowuje czas do kolejnej wymiany akcji.
 
 ## NPC, misje i finał
 

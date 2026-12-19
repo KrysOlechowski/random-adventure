@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { ExperimentComparison } from './experiments'
 import { statusLabels, strategyDescriptions, type Comparison, type ExperimentStatus } from './experiment'
+import { statusLabels as combatStatusLabels } from '../src/engine/effects'
+import type { Status } from '../src/engine/types'
 import type { Strategy } from '../src/simulation/types'
 import { fields, list, number, string, type Fields, type Group, type Report, type RunAnalysis } from './report'
 
@@ -26,11 +28,86 @@ function Panel({ title, note, children }: { title: string; note?: string; childr
   return <section className="panel"><h2>{title}</h2>{note && <p className="panel-note">{note}</p>}{children}</section>
 }
 
+function CombatMeasurements({ effects, levels }: { effects: unknown; levels: unknown }) {
+  const effectNames: Record<string, string> = { attack: 'Trafienie', poison: 'Trafienie Trucizny', regeneration: 'Takt Regeneracji',
+    block: 'Obrona', breakBlock: 'Niszczenie obrony', counter: 'Kontra', heal: 'Leczenie',
+    cleanse: 'Oczyszczenie', draw: 'Dobranie', energy: 'Energia' }
+  const effectsRows = sorted(effects)
+  const levelRows = sorted(levels)
+  return <>
+    {effectsRows.length > 0 && <Panel title="Efekty bojowe" note="Łączna wywołana zmiana. Dla statusów jest to przyrost siły, a dla trafień i taktu Trucizny faktyczna utrata PŻ.">
+      <Table columns={['Źródło', 'Efekt', 'Wystąpienia', 'Łączna zmiana', 'Pochłonięte przez obronę']} rows={effectsRows.map(([key, value]) => {
+        const [side, kind, status] = key.split(':')
+        const row = fields(value)
+        const label = kind === 'status' ? 'Nałożenie · ' + (combatStatusLabels[status as Status] ?? status) : effectNames[kind] ?? kind
+        return [side === 'hero' ? 'Bohater' : 'Wrogowie', label, format(row.occurrences), format(row.amount), format(row.blocked)]
+      })} />
+    </Panel>}
+    {levelRows.length > 0 && <Panel title="Spotkania według poziomu" note="Klasyfikacja według najwyższego poziomu w początkowej grupie. Szczegóły składu są w tabeli spotkań.">
+      <Table columns={['Najwyższy poziom', 'Walki', 'Wygrane', 'Śr. utrata PŻ', 'Śr. tury']} rows={levelRows.map(([level, value]) => {
+        const row = fields(value)
+        return [level, format(row.fights), pct(row.winRate), format(row.averageHpLost), format(row.averageTurns)]
+      })} />
+    </Panel>}
+  </>
+}
+
+function CardPlays({ cards, cardName, runs }: {
+  cards?: RunAnalysis['stats']['cards']; cardName: (id: string) => string; runs: number
+}) {
+  const rows = Object.entries(cards ?? {}).sort(([, a], [, b]) => b.uses - a.uses)
+  const uses = rows.reduce((sum, [, card]) => sum + card.uses, 0)
+  return <Table columns={['Karta', 'Zagrania', 'W ręce', 'Grywalna', '% obecności', '% grywalnych', 'Obr. / użycie', 'Wyprawy']} rows={
+    rows.map(([id, card]) => [cardName(id), format(card.uses), format(card.available), format(card.playable),
+      pct(card.playRate), pct(card.playableRate), format(card.damagePerUse), ratio(card.runsUsing, runs)])
+  } empty={uses ? undefined : 'Brak zarejestrowanych zagrań'} />
+}
 function Table({ columns, rows, empty = missing }: { columns: string[]; rows: ReactNode[][]; empty?: string }) {
   if (!rows.length) return <p className="empty">{empty}</p>
   return <div className="table-scroll"><table><thead><tr>{columns.map(column => <th scope="col" key={column}>{column}</th>)}</tr></thead>
     <tbody>{rows.map((row, index) => <tr key={index}>{row.map((cell, col) => col === 0
       ? <th scope="row" key={col}>{cell}</th> : <td key={col}>{cell}</td>)}</tr>)}</tbody></table></div>
+}
+
+function Upgrades({ data, cardName, names }: {
+  data: RunAnalysis['stats']['upgrades']; cardName: (id: string) => string; names?: unknown
+}) {
+  if (!data) return null
+  const labels = new Map(list(names).map(entry => [fields(entry).id, fields(entry).name]))
+  const upgradeName = (id: string) => string(labels.get(id)) ?? id
+  const byCount = (value: Record<string, number>) => Object.entries(value).sort(([, a], [, b]) => b - a)
+  return <>
+    <Panel title="Ulepszenia kart">
+      <Measures rows={[
+        ['Okazje z harmonogramu', data.scheduled],
+        ['Dostępne oferty', data.offered],
+        ['Oferty w budżecie', data.affordable],
+        ['Wykorzystane ulepszenia', data.applied],
+        ['Złoto wydane na ulepszenia', data.spent],
+        ['Udział ulepszeń na najczęściej ulepszanej kopii', data.runsApplying ? pct(data.largestCopyShare) : undefined,
+          data.runsApplying + ' wypraw z co najmniej jednym ulepszeniem'],
+        ['Zagrania ulepszonych kart', ratio(data.played, data.appearances), pct(data.playRate) + ' pojawień w ręce'],
+        ['Udział ulepszonych kart w zagraniach', pct(data.playedShare)],
+      ]} />
+    </Panel>
+    <div className="two">
+      <Panel title="Ulepszane karty">
+        <Table columns={['Definicja karty', 'Ulepszenia']} rows={byCount(data.byCard).map(([id, count]) => [cardName(id), format(count)])} />
+      </Panel>
+      <Panel title="Rodzaje ulepszeń">
+        <Table columns={['Ulepszenie', 'Użycia']} rows={byCount(data.byUpgrade).map(([id, count]) => [upgradeName(id), format(count)])} />
+      </Panel>
+    </div>
+    <Panel title="Liczba ulepszeń na kopii na koniec wyprawy">
+      <Table columns={['Ulepszenia', 'Kopie']} rows={sorted(data.levels).map(([level, count]) => [level, format(count)])} />
+    </Panel>
+    <Panel title="Kombinacje ulepszeń" note="Definicja karty i zestaw ulepszeń opisują wariant kopii.">
+      <Table columns={['Karta', 'Ulepszenia', 'Kopie na końcu', 'W ręce', 'Zagrania', '% obecności']}
+        rows={[...data.combinations].sort((a, b) => b.copies - a.copies || b.uses - a.uses).map(row =>
+          [cardName(row.card), row.upgrades.map(upgradeName).join(' · '), format(row.copies), format(row.available),
+            format(row.uses), pct(row.playRate)])} />
+    </Panel>
+  </>
 }
 
 function Measures({ rows }: { rows: [string, unknown, string?][] }) {
@@ -182,6 +259,7 @@ function Quality({ report, group, runs, tab }: Props & { report: Extract<Report,
         return [id, format(row.fights), pct(row.winRate), format(row.averageHpLost), format(row.averageTurns)]
       })} />
     </Panel>
+    <CombatMeasurements effects={series.effects ?? runs?.stats.effects} levels={series.enemyLevels ?? runs?.stats.enemyLevels} />
     <div className="two">
       <Panel title="Przyczyny porażek" note={format(group.defeats) + ' porażek w serii'}>
         <Table columns={['Przyczyna', 'Porażki']} rows={sorted(runs?.stats.deaths).map(([id, count]) => [id, ratio(count, group.defeats)])}
@@ -223,11 +301,12 @@ function Quality({ report, group, runs, tab }: Props & { report: Extract<Report,
             ] as [string, unknown, string?][] : []),
           ]} />
         </Panel>
-        <Panel title="Najczęstsze zagrania" note={format(uses) + ' zagrań w ' + format(n) + ' ukończonych wyprawach'}>
-          <Table columns={['Karta', 'Zagrania', 'Udział', 'Wyprawy']} rows={cards.map(([id, card]) =>
-            [cardName(id), format(card.uses), pct(divide(card.uses, uses)), ratio(card.runsUsing, n)])} />
-        </Panel>
       </div>
+      <Panel title="Zagrania względem dostępności" note="Kopia liczy się raz na pojawienie w ręce. Grywalna kopia była dostępna przy wystarczającej energii.">
+        <CardPlays cards={runs?.stats.cards} cardName={cardName} runs={n} />
+      </Panel>
+      <Upgrades data={runs?.stats.upgrades} cardName={cardName}
+        names={fields(fields(fields(data.experiment).effective).upgrades).pool} />
       {!interactive && (isProduction ? <PairTable title="Polityka darmowych nagród" base="competent" pairs={['take-more', 'skip-free'].map(id => [id, pairs[id]])} /> : <>
         <Groups report={report} group={group} title="Syntetyczne warianty talii" names={name => /^(fixed|controlled|starter)-/.test(name)} />
         <PairTable title="Stały rozmiar talii" base="fixed-5" pairs={sorted(data.fixedPairsWithFive).map(([size, row]) => ['fixed-' + size, row])} />
@@ -383,6 +462,7 @@ function Balance({ report, tab }: Props & { report: Extract<Report, { kind: 'bal
           empty={details && defeats === 0 ? 'Brak porażek w próbie.' : missing} />
       </Panel>
     </div>
+    <CombatMeasurements effects={details?.effects} levels={details?.enemyLevels} />
     {strategies}
   </>
   if (tab === 'Karty i talie') return <>
@@ -394,10 +474,12 @@ function Balance({ report, tab }: Props & { report: Extract<Report, { kind: 'bal
       })} />
     </Panel>
     <Panel title="Zagrania w próbie holdout" note={'Ukończone wyprawy · n = ' + format(n)}>
-      <Table columns={['Karta', 'Zagrania', 'Wyprawy']} rows={Object.entries(details?.cards ?? {}).sort(([, a], [, b]) => b.uses - a.uses)
-        .map(([id, row]) => [cardName(id), format(row.uses), ratio(row.runsUsing, n)])} />
+      <CardPlays cards={details?.cards} cardName={cardName} runs={n ?? 0} />
     </Panel>
-    <p className="notice">Brak danych o decyzjach dotyczących nagród i rozkładzie końcowych talii.</p>
+    <Upgrades data={details?.upgrades} cardName={cardName} />
+    {Boolean(details?.cardRewards?.offered) && <p className="notice">
+      Pominięte darmowe nagrody karciane · {pct(details?.cardRewards.skipRate)} z {format(details?.cardRewards.offered)} ofert.
+    </p>}
   </>
   if (tab === 'Ekonomia') return <Panel title="Złoto i zakupy w próbie holdout" note={'Średnie na ukończoną wyprawę · n = ' + format(n)}>
     <Measures rows={[

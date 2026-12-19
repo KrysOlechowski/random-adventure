@@ -1,10 +1,12 @@
+import { cardForInstance } from '../src/engine/combat.ts'
+import { cardSteps, hasStep, intentSteps } from '../src/engine/effects.ts'
 import { act, observe } from '../src/engine/game.ts'
 import { shuffle } from '../src/engine/random.ts'
 import { makeBot } from '../src/simulation/bot.ts'
 import { createCombatAudit } from '../src/simulation/diagnostics/combat.ts'
 import { phaseChanged } from '../src/simulation/diagnostics/combat-state.ts'
 import { dominatedExpeditionChoice } from '../src/simulation/diagnostics/expedition.ts'
-import { fightStats, headline, round, unexpected } from '../src/simulation/statistics.ts'
+import { fightStats, headline, round, summarize, unexpected } from '../src/simulation/statistics.ts'
 import { routesFrom } from '../src/generator/paths.ts'
 
 export function increment(target, key, amount = 1) {
@@ -31,8 +33,10 @@ export function describeRuns(rows) {
   const compositions = {}
   for (const row of rows.filter(row => ['win', 'defeat'].includes(row.result.outcome)))
     increment(compositions, [...row.deck].sort().join('+'))
+  const completed = summarize(technical)
+  const { effects, enemyLevels, cardRewards } = completed
   return {
-    all: headline(results), completed: headline(technical), anomalies: unexpected(results).map(({ scenario, outcome, cause }) =>
+    all: headline(results), completed: headline(technical), effects, enemyLevels, cardRewards, anomalies: unexpected(results).map(({ scenario, outcome, cause }) =>
       ({ scenario, outcome, cause })), counts: { wins: technical.filter(row => row.outcome === 'win').length,
       defeats: technical.filter(row => row.outcome === 'defeat').length, completed: technical.length },
     distributions: {
@@ -86,7 +90,7 @@ export function qualityIndex(report) {
       })
     }
   }
-  return { schemaVersion: report.schemaVersion, adventure: report.adventure, seeds: report.seeds,
+  return { schemaVersion: report.schemaVersion, engineVersion: report.engineVersion, adventure: report.adventure, seeds: report.seeds,
     elapsedMs: report.elapsedMs, runCount: report.runCount, groups, details: 'summary.json' }
 }
 
@@ -113,7 +117,7 @@ function suggestions(config, scenario, state) {
   let decision
   const choose = makeBot(scenario.strategy, scenario.bot, { combatPolicy: 'planner', expeditionPolicy: 'competent',
     onExpeditionDecision: value => { decision = value } })
-  choose({ view, deck: state.deck.map(id => config.cards.find(card => card.id === id)), starters: [] })
+  choose({ view, deck: view.copies.map(copy => copy.card), starters: [] })
   return decision
 }
 
@@ -150,7 +154,6 @@ export function chooseExperiment(mode, view, { selected, options }) {
 }
 
 function whatCanBeDrawn(config, scenario, state, selected, alternate) {
-  const cards = new Map(config.cards.map(card => [card.id, card]))
   const expectedView = JSON.stringify(observe(config, state))
   const combat = state.combat
   const counts = { samples: 12, selected: { win: 0, survive: 0, lose: 0, incomplete: 0 },
@@ -165,7 +168,7 @@ function whatCanBeDrawn(config, scenario, state, selected, alternate) {
       let played = 1
       while (game !== snapshot && game.combat?.turn === combat.turn && played < 48) {
         const view = observe(config, game)
-        const action = bot({ view, deck: view.deck.map(id => cards.get(id)), starters: [] })
+        const action = bot({ view, deck: view.copies.map(copy => copy.card), starters: [] })
         if (!action) break
         const after = act(config, game, action)
         if (after === game) break
@@ -181,7 +184,6 @@ function whatCanBeDrawn(config, scenario, state, selected, alternate) {
 }
 
 function combatObservation(config, scenario, recorder, audit, sample, onExample) {
-  const cards = new Map(config.cards.map(card => [card.id, card]))
   const counters = recorder.counters
   const counts = recorder.combat
   let window
@@ -221,15 +223,16 @@ function combatObservation(config, scenario, recorder, audit, sample, onExample)
       const view = observe(config, before)
       const available = view.combat.hand.filter(card => (card.uses === undefined || card.used < card.uses) && card.cost <= combat.energy)
       increment(counters, 'startHands')
-      if (available.some(card => card.effect === 'attack' || card.status === 'poison')) increment(counters, 'handWithOffense')
-      if (view.combat.foes.some(foe => foe.intent.kind === 'attack' && foe.intent.amount > combat.block)) {
+      if (available.some(card => hasStep(card, 'attack') || cardSteps(card).some(step => step.kind === 'status' && step.status === 'poison'))) increment(counters, 'handWithOffense')
+      if (view.combat.foes.some(foe => intentSteps(foe.intent).reduce((sum, step) =>
+        sum + (step.kind === 'attack' ? step.amount * (step.hits ?? 1) : 0), 0) > combat.block)) {
         increment(counters, 'handsFacingAttack')
-        if (available.some(card => card.effect === 'block' || card.guard || card.status === 'weak'))
+        if (available.some(card => hasStep(card, 'block') || cardSteps(card).some(step => step.kind === 'status' && step.status === 'weak')))
           increment(counters, 'handWithProtection')
       }
       if (before.hp < before.maxHp) {
         increment(counters, 'woundedHands')
-        if (available.some(card => card.effect === 'heal')) increment(counters, 'handWithHealing')
+        if (available.some(card => hasStep(card, 'heal') || cardSteps(card).some(step => step.kind === 'status' && step.status === 'regeneration'))) increment(counters, 'handWithHealing')
       }
     }
     previousCombat = combat
@@ -245,17 +248,18 @@ function combatObservation(config, scenario, recorder, audit, sample, onExample)
     if (!audit) return
     window ??= { game: before, step }
     plays.push(action)
-    const realDraw = played && cards.get(played.cardId).effect === 'draw'
-      && after.combat?.turn === combat.turn && after.combat.hand.length >= combat.hand.length
+    const realDraw = played && hasStep(cardForInstance(config.cards, combat, played), 'draw')
+      && after.combat?.turn === combat.turn && after.combat.hand.some(card =>
+        !combat.hand.some(previous => previous.key === card.key && previous.used === card.used))
     const switchPhase = after.combat && phaseChanged(combat, after.combat)
     if (sample && recorder.samples.length < 2) {
       const offered = combat.hand.find(card => {
-        const definition = cards.get(card.cardId)
-        return definition.effect === 'draw' && card.used < definition.uses && definition.cost <= combat.energy
+        const definition = cardForInstance(config.cards, combat, card)
+        return hasStep(definition, 'draw') && (definition.uses === undefined || card.used < definition.uses) && definition.cost <= combat.energy
       })
       const label = realDraw ? 'tookDraw' : 'declinedDraw'
       const hasDrawSource = combat.draw.length > 0 || combat.discard.some(card => {
-        const definition = cards.get(card.cardId)
+        const definition = cardForInstance(config.cards, combat, card)
         return definition.uses === undefined || card.used < definition.uses
       })
       if (offered && hasDrawSource && !recorder.samples.some(entry => entry.label === label)
