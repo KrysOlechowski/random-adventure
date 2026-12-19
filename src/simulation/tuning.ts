@@ -57,7 +57,7 @@ export function tuneAdventure(base: Adventure, tuning: Tuning): Adventure {
       }
     }),
     cards: base.cards.map(card => card.effect === 'sequence' ? { ...card, effects: card.effects.map(step => {
-      if (step.kind === 'cleanse' || step.kind === 'draw' || step.kind === 'energy') return step
+      if ('chance' in step || step.kind === 'cleanse' || step.kind === 'draw' || step.kind === 'energy') return step
       const scalar = step.kind === 'heal' || step.kind === 'status' && step.status === 'regeneration' ? tuning.healing : tuning.cards
       return { ...step, amount: size(step.amount, scalar) }
     }) } : {

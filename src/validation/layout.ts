@@ -1,3 +1,4 @@
+import { intentSteps } from '../engine/effects.ts'
 import type { Adventure, BudgetKind, Generation, Room, RoomKind, RoomRange } from '../engine/types.ts'
 
 import { validateExpedition } from './expedition.ts'
@@ -78,6 +79,22 @@ export function validateLayout(adventure: Adventure, rooms: readonly Room[]): st
         errors.push(`Nieprawidłowi przeciwnicy lub nagroda: ${room.id}`)
       }
     } else if (room.enemy || room.enemies) errors.push(`Przeciwnik poza komnatą walki: ${room.id}`)
+    if (room.objective) {
+      const goal = room.objective
+      const ids = room.enemies ?? (room.enemy ? [room.enemy] : [])
+      const positive = (value: number) => Number.isSafeInteger(value) && value > 0
+      const intents = (id: string) => {
+        const enemy = enemies.get(id)
+        return [...(enemy?.intents ?? []), ...(enemy?.phase?.intents ?? [])]
+      }
+      if (!['battle', 'boss'].includes(room.kind) || !goal.name?.trim() || !goal.success?.trim() || !goal.failure?.trim()
+          || !positive(goal.turns) || !positive(goal.gold) || !['protect', 'defeat', 'prevent'].includes(goal.kind)
+          || (goal.kind === 'protect' ? (!positive(goal.hp) || !['npc', 'object'].includes(goal.subject)
+            || !ids.some(id => intents(id).some(intent => intentSteps(intent).some(step => step.target === 'objective'))))
+            : !ids.includes(goal.enemy) || goal.kind === 'prevent' && !intents(goal.enemy).some(intent => intent.special === goal.special))) {
+        errors.push(`Nieprawidłowy cel walki: ${room.id}`)
+      }
+    }
     if (room.kind === 'chest') {
       const { item, gold = 0, heal = 0 } = room.loot ?? {}
       if ((!item && !gold && !heal) || (item && !items.has(item)) || ![gold, heal].every(value => Number.isSafeInteger(value) && value >= 0)) {

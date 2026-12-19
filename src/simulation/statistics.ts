@@ -151,6 +151,20 @@ export function summarize(runs: Run[]) {
   }
   const cardRewards = runs.reduce((sum, run) => sum + (run.offeredCardRewards ?? 0), 0)
   const upgrades = upgradeStats(runs)
+  const objectives: Record<string, { kind: NonNullable<Fight['objective']>['kind']; offered: number; successes: number }> = {}
+  for (const fight of fights) if (fight.objective) {
+    const { name, kind, success } = fight.objective
+    const row = objectives[name] ??= { kind, offered: 0, successes: 0 }
+    row.offered++
+    row.successes += Number(success)
+  }
+  const controls: Record<string, { attempts: number; successes: number; expected: number }> = {}
+  for (const run of runs) for (const [kind, control] of Object.entries(run.controls ?? {})) {
+    const row = controls[kind] ??= { attempts: 0, successes: 0, expected: 0 }
+    row.attempts += control.attempts
+    row.successes += control.successes
+    row.expected += control.expected
+  }
   const progression = runs.flatMap(run => run.progression ? [run.progression] : [])
   const sacrifices: Record<string, number> = {}
   for (const run of progression) for (const [id, count] of Object.entries(run.sacrifices)) {
@@ -184,6 +198,7 @@ export function summarize(runs: Run[]) {
     cardRewards: { offered: cardRewards, skipRate: share(runs.reduce((sum, run) =>
       sum + (run.offeredCardRewards === undefined ? 0 : run.skippedRewards.card), 0), cardRewards) },
     ...(upgrades && { upgrades }),
+    ...((Object.keys(objectives).length || Object.keys(controls).length) && { tactics: { objectives, controls } }),
     ...(progression.length > 0 && { progression: {
       finalEnergy: counts(progression.map(run => String(run.baseEnergy))), sacrifices,
     } }),

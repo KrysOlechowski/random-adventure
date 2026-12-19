@@ -57,17 +57,22 @@ export type Card = LegacyCard & { effects?: never } | CardIdentity & {
   piercing?: never
 }
 
+export type ControlKind = 'interrupt' | 'stun' | 'redirect'
+export type ControlStep = { kind: ControlKind; target: 'target'; chance: number }
+
 export type CombatStep =
-  | { kind: 'attack'; target: 'target' | 'all' | 'hero'; amount: number; hits?: number; piercing?: true }
+  | ControlStep
+  | { kind: 'attack'; target: 'target' | 'all' | 'hero' | 'objective'; amount: number; hits?: number; piercing?: true }
   | { kind: 'breakBlock'; target: 'target' | 'all' | 'hero'; amount: number }
-  | { kind: 'status'; target: 'target' | 'all' | 'self' | 'hero'; status: Status; amount: number; duration: number }
+  | { kind: 'status'; target: 'target' | 'all' | 'self' | 'hero' | 'ally'; status: Status; amount: number; duration: number }
   | { kind: 'heal'; target: 'self' | 'injured'; amount: number }
-  | { kind: 'block' | 'counter' | 'draw' | 'energy'; target: 'self'; amount: number }
+  | { kind: 'block'; target: 'self' | 'ally'; amount: number }
+  | { kind: 'counter' | 'draw' | 'energy'; target: 'self'; amount: number }
   | { kind: 'cleanse'; target: 'self' }
   | { kind: 'summon'; target: 'self'; enemy: string }
 
 export type CardStep = Exclude<CombatStep, { kind: 'summon' }> & { target: 'self' | 'target' | 'all' }
-export type EnemyStep = CombatStep & { target: 'self' | 'hero' | 'injured' }
+export type EnemyStep = CombatStep & { target: 'self' | 'hero' | 'injured' | 'ally' | 'objective' }
 
 export type UpgradeOperation =
   | { kind: 'amount'; effect: 'attack' | 'block' | 'heal' | 'status'; amount: number }
@@ -100,11 +105,11 @@ export interface Starter {
   cards: string[]
 }
 
-export type Intent =
+export type Intent = { special?: string; prepares?: string; uses?: number; fallbackAttack?: number } & (
   | { kind: 'attack' | 'block' | 'heal'; amount: number }
   | { kind: 'status'; amount: number; status: Status; duration: number; target: 'hero' | 'self' }
   | { kind: 'summon'; enemy: string }
-  | { kind: 'sequence'; effects: EnemyStep[] }
+  | { kind: 'sequence'; effects: EnemyStep[] })
 
 export type EnemyLevel = 1 | 2 | 3 | 4 | 5
 
@@ -190,12 +195,25 @@ export interface WorldState {
   storyChoices?: Partial<Record<string, string>>
 }
 
+export type BattleObjective = { name: string; turns: number; gold: number; success: string; failure: string } & (
+  | { kind: 'protect'; subject: 'npc' | 'object'; hp: number }
+  | { kind: 'defeat'; enemy: string }
+  | { kind: 'prevent'; enemy: string; special: string }
+)
+
+export interface ObjectiveState {
+  goal: BattleObjective
+  status: 'active' | 'success' | 'failure'
+  hp?: number
+}
+
 export interface RoomContent {
   kind: RoomKind
   name: string
   description: string
   enemy?: string
   enemies?: string[]
+  objective?: BattleObjective
   loot?: Loot
   heal?: number
   npc?: Npc
@@ -269,6 +287,9 @@ export interface Fighter {
   intentIndex: number
   secondPhase: boolean
   summoned: boolean
+  intentUses?: Record<string, number>
+  control?: ControlKind
+  controlUsed?: true
   effects: Statuses
 }
 
@@ -279,6 +300,7 @@ export interface Combat {
   effects: Statuses
   counter: number
   sacrificed?: true
+  objective?: ObjectiveState
   focus?: 'prepared' | 'spent'
   turn: number
   energy: number
@@ -315,6 +337,7 @@ export interface Game {
   equipment: Equipment
   reward: Reward | null
   world?: WorldState
+  objectives?: Record<string, 'success' | 'failure'>
   log: string[]
 }
 

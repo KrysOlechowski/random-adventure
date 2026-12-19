@@ -113,7 +113,7 @@ describe('złożone efekty walki', () => {
     initial.combat.effects = { poison: { amount: 2, turns: 2 }, exposed: { amount: 2, turns: 1 }, weak: { amount: 3, turns: 1 },
       might: { amount: 1, turns: 2 }, regeneration: { amount: 1, turns: 1 } }
     const display = observe(definition, initial).combat?.hand[0].preview
-    expect(display).toMatchObject([{ kind: 'cleanse', amount: 3 }, { kind: 'block', amount: 8 }])
+    expect(display).toMatchObject([{ kind: 'cleanse', amount: 3 }, { kind: 'block', amount: 8 }, { kind: 'redirect', chance: 0 }])
     const after = play(initial)
     expect(after.combat?.effects).toEqual({ might: { amount: 1, turns: 2 }, regeneration: { amount: 1, turns: 1 } })
     expect(after.combat?.block).toBe(8)

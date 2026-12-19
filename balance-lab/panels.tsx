@@ -1,3 +1,4 @@
+import { controlNames } from '../src/engine/combat'
 import type { ReactNode } from 'react'
 import { ExperimentComparison } from './experiments'
 import { statusLabels, strategyDescriptions, type Comparison, type ExperimentStatus } from './experiment'
@@ -28,10 +29,22 @@ function Panel({ title, note, children }: { title: string; note?: string; childr
   return <section className="panel"><h2>{title}</h2>{note && <p className="panel-note">{note}</p>}{children}</section>
 }
 
+function Tactics({ data }: { data: RunAnalysis['stats']['tactics'] }) {
+  if (!data) return null
+  return <Panel title="Cele walk i zakłócenia">
+    <Table columns={['Cel poboczny', 'Sukcesy', 'Spotkania']}
+      rows={Object.entries(data.objectives).map(([name, row]) => [name, row.successes, row.offered])} />
+    <Table columns={['Efekt', 'Udane', 'Próby', 'Średnia szansa']}
+      rows={Object.entries(data.controls).map(([kind, row]) =>
+            [controlNames[kind as keyof typeof controlNames], row.successes, row.attempts, pct(row.expected / row.attempts)])} />
+  </Panel>
+}
+
 function CombatMeasurements({ effects, levels }: { effects: unknown; levels: unknown }) {
   const effectNames: Record<string, string> = { attack: 'Trafienie', poison: 'Trafienie Trucizny', regeneration: 'Takt Regeneracji',
     block: 'Obrona', breakBlock: 'Niszczenie obrony', counter: 'Kontra', heal: 'Leczenie',
-    cleanse: 'Oczyszczenie', draw: 'Dobranie', energy: 'Energia' }
+    cleanse: 'Oczyszczenie', draw: 'Dobranie', energy: 'Energia', support: 'Wsparcie sojusznika',
+    summon: 'Przywołanie', objective: 'Uszkodzenie celu pobocznego', redirectHit: 'Przekierowane trafienie' }
   const effectsRows = sorted(effects)
   const levelRows = sorted(levels)
   return <>
@@ -259,6 +272,7 @@ function Quality({ report, group, runs, tab }: Props & { report: Extract<Report,
         return [id, format(row.fights), pct(row.winRate), format(row.averageHpLost), format(row.averageTurns)]
       })} />
     </Panel>
+    <Tactics data={runs?.stats.tactics} />
     <CombatMeasurements effects={series.effects ?? runs?.stats.effects} levels={series.enemyLevels ?? runs?.stats.enemyLevels} />
     <div className="two">
       <Panel title="Przyczyny porażek" note={format(group.defeats) + ' porażek w serii'}>
@@ -486,6 +500,7 @@ function Balance({ report, tab }: Props & { report: Extract<Report, { kind: 'bal
     <Panel title="Zagrania w próbie holdout" note={'Ukończone wyprawy · n = ' + format(n)}>
       <CardPlays cards={details?.cards} cardName={cardName} runs={n ?? 0} />
     </Panel>
+    <Tactics data={details?.tactics} />
     <Upgrades data={details?.upgrades} cardName={cardName} />
     {Boolean(details?.cardRewards?.offered) && <p className="notice">
       Pominięte darmowe nagrody karciane · {pct(details?.cardRewards.skipRate)} z {format(details?.cardRewards.offered)} ofert.

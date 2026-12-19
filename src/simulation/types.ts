@@ -1,5 +1,5 @@
 import type { GameView } from '../engine/game.ts'
-import type { Action, Card, EnemyLevel, Seeds } from '../engine/types.ts'
+import type { Action, BattleObjective, Card, ControlKind, EnemyLevel, Seeds } from '../engine/types.ts'
 
 export const strategies = ['balanced', 'offense', 'defense', 'explore', 'rush', 'cautious', 'random'] as const
 export type Strategy = typeof strategies[number]
@@ -54,6 +54,7 @@ export interface Fight {
   modifiers: string[]
   deckSize: number
   threat: number
+  objective?: { kind: BattleObjective['kind']; name: string; success: boolean }
   hpAfter?: number
 }
 
@@ -119,6 +120,7 @@ export interface Run {
   loot: { card: number; item: number; chest: number }
   skippedRewards: { total: number; card: number; item: number; purchase: number }
   offeredCardRewards: number
+  controls?: Partial<Record<ControlKind, { attempts: number; successes: number; expected: number }>>
   progression?: { baseEnergy: number; sacrifices: Record<string, number> }
   upgrades?: UpgradeUse
 }

@@ -1,5 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import sluiceDefinition from '../adventures/sluice-below.json' with { type: 'json' }
+import sluice5CDefinition from '../adventures/legacy/sluice-below-v5.json' with { type: 'json' }
 import sluice5BDefinition from '../adventures/legacy/sluice-below-v4.json' with { type: 'json' }
 import oldSluiceDefinition from '../adventures/legacy/sluice-below-v1.json' with { type: 'json' }
 import { act, createGame, observe } from '../src/engine/game'
@@ -12,6 +13,7 @@ import type { Scenario, TraceEntry } from '../src/simulation/types'
 
 const seeds = { map: 45, combat: 17 }
 const sluiceAdventure = sluiceDefinition as unknown as Adventure
+const sluice5C = sluice5CDefinition as unknown as Adventure
 const sluice5B = sluice5BDefinition as unknown as Adventure
 
 async function fixedSeeds(page: Page, chosen = seeds) {
@@ -47,6 +49,12 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
   let game = createGame(adventure, { map: scenario.map, combat: scenario.combat })
   for (const { action } of trace) {
     const view = observe(adventure, game)
+    if (view.combat && view.objective?.status === 'active') {
+      const goal = page.getByRole('region', { name: 'Cel poboczny' })
+      await expect(goal).toContainText(view.objective.goal.name)
+      await expect(goal).toContainText(`Pozostałe tury: ${view.objective.remaining}`)
+      await expect(goal).toContainText(view.objective.goal.failure)
+    }
     switch (action.type) {
       case 'start': {
         const starter = adventure.starters.find(starter => starter.id === action.starter)!
@@ -91,6 +99,9 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
         const index = view.combat!.hand.findIndex(card => card.key === action.key)
         const card = view.combat!.hand[index]
         const control = page.getByLabel('Karty na ręce').locator('button[data-card]').nth(index)
+        for (const effect of card.control) if (effect.chance) {
+          await expect(control).toContainText(`${effect.chance}%`)
+        }
         if (card.upgrades.length) {
           highestUpgradePlayed = Math.max(highestUpgradePlayed, card.upgrades.length)
           await expect(control).toContainText('+' + card.upgrades.length)
@@ -214,6 +225,13 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
         throw new Error(`Brak obsługi akcji w scenariuszu: ${JSON.stringify(action)}`)
     }
     game = act(adventure, game, action)
+    if (view.objective?.status === 'active') {
+      const objective = observe(adventure, game, false).objective
+      if (objective && objective.status !== 'active') {
+        const goal = page.getByRole('region', { name: 'Cel poboczny' })
+        await expect(goal.getByRole('status')).toContainText(objective.status === 'success' ? 'Sukces' : 'Porażka')
+      }
+    }
     if (game.combat && !reloaded) {
       await page.reload()
       await expect(page.getByRole('heading', { name: adventure.title })).toBeVisible()
@@ -259,10 +277,18 @@ test('prowadzi od pierwszego rozdziału przez ulepszenie karty do zakończenia w
 
 test('rozgrywa 5C od dwóch energii do finału z nagrodami i poświęceniem', async ({ page }, info) => {
   const scenario = { map: 832003, combat: 2377819730, bot: 1577372085, strategy: 'balanced' } as const
-  await fixedSeeds(page, scenario)
+  await saveInBrowser(page, createGame(sluice5C, scenario))
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto('/')
   await expect(page.getByText('Energia na turę', { exact: true }).locator('..')).toContainText('2')
+  await replay(page, sluice5C, scenario, info)
+})
+
+test('rozgrywa 5D i pokazuje zamiary, szanse zakłóceń oraz wyniki celu', async ({ page }, info) => {
+  const scenario = { map: 835002, combat: 2377820651, bot: 2116652875, strategy: 'balanced' } as const
+  await fixedSeeds(page, scenario)
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto('/')
   await replay(page, sluiceAdventure, scenario, info)
 })
 
@@ -330,12 +356,12 @@ test('na podanych seedach dodaje Pęknięty manometr bez wymiany i wznawia decyz
 })
 
 test('podpowiedzi i przygotowane Skupienie zachowują się podczas walki i po odświeżeniu', async ({ page }) => {
-  const started = act(sluiceAdventure, createGame(sluiceAdventure, seeds), { type: 'start', starter: 'mechanic' })
+  const started = act(sluice5C, createGame(sluice5C, seeds), { type: 'start', starter: 'mechanic' })
   const room = started.rooms.find(room => room.enemies?.includes('seal'))!
-  const fighting = act(sluiceAdventure, { ...started, roomId: room.links[0], resolved: [...started.resolved, room.links[0]] },
+  const fighting = act(sluice5C, { ...started, roomId: room.links[0], resolved: [...started.resolved, room.links[0]] },
     { type: 'move', room: room.id })
   const combat = fighting.combat!
-  const support = sluiceAdventure.enemies.find(enemy => enemy.id === 'clamp')!
+  const support = sluice5C.enemies.find(enemy => enemy.id === 'clamp')!
   const warned = { ...fighting, combat: { ...combat, foes: [
     { ...combat.foes[0], intentIndex: 2 },
     { key: 1, enemy: support, hp: support.hp, block: 0, intentIndex: 1, secondPhase: false, summoned: false, effects: {} },

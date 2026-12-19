@@ -15,21 +15,24 @@ export function resourceRisks(adventure: Adventure): string[] {
 }
 
 function validStep(step: CombatStep, side: 'hero' | 'enemy'): boolean {
-  if (!step || !(side === 'hero' ? ['self', 'target', 'all'] : ['self', 'hero', 'injured']).includes(step.target)) return false
+  if (!step || !(side === 'hero' ? ['self', 'target', 'all'] : ['self', 'hero', 'injured', 'ally', 'objective']).includes(step.target)) return false
   const opponent = side === 'hero' ? step.target === 'target' || step.target === 'all' : step.target === 'hero'
   switch (step.kind) {
-    case 'attack': return opponent && positive(step.amount)
+    case 'attack': return (opponent || step.target === 'objective' && side === 'enemy') && positive(step.amount)
       && (step.hits === undefined || positive(step.hits) && step.hits <= 8)
       && (step.piercing === undefined || step.piercing === true)
     case 'breakBlock': return opponent && positive(step.amount)
-    case 'status': return (opponent || step.target === 'self') && positive(step.amount)
+    case 'status': return (opponent || step.target === 'self' || step.target === 'ally' && step.status === 'might') && positive(step.amount)
       && positive(step.duration) && statuses.has(step.status)
     case 'heal': return (step.target === 'self' || step.target === 'injured') && positive(step.amount)
-    case 'block': return step.target === 'self' && positive(step.amount)
+    case 'block': return (step.target === 'self' || step.target === 'ally') && positive(step.amount)
     case 'cleanse': return step.target === 'self'
     case 'draw':
     case 'energy':
     case 'counter': return side === 'hero' && step.target === 'self' && positive(step.amount)
+    case 'interrupt':
+    case 'stun':
+    case 'redirect': return side === 'hero' && step.target === 'target' && positive(step.chance) && step.chance <= 100
     case 'summon': return side === 'enemy' && step.target === 'self' && !!step.enemy
   }
   return false
@@ -65,9 +68,9 @@ export function assertRewards(adventure: Adventure) {
     const invalidSequence = card.effect === 'sequence' && (!Array.isArray(card.effects) || !card.effects.length
       || [card.amount, card.hits, card.piercing, card.guard, card.riposte, card.target, card.status, card.duration]
         .some(value => value !== undefined)
-      || !card.effects.every(step => validStep(step, 'hero')))
+      || !card.effects.every(step => validStep(step, 'hero')) || card.effects.filter(step => 'chance' in step).length > 1)
     const invalidSacrifice = card.sacrifice !== undefined && (!card.rarity || !['rare', 'epic', 'legendary'].includes(card.rarity)
-      || !Array.isArray(card.sacrifice) || !card.sacrifice.length || !card.sacrifice.every(step => validStep(step, 'hero')))
+      || !Array.isArray(card.sacrifice) || !card.sacrifice.length || !card.sacrifice.every(step => validStep(step, 'hero')) || card.sacrifice.some(step => 'chance' in step))
     if (invalidLegacy || invalidSequence || invalidSacrifice || !Number.isSafeInteger(card.cost) || card.cost < 0
         || (card.uses !== undefined && !positive(card.uses)) || (card.rarity && !rarities.has(card.rarity))) {
       throw new Error(`Nieprawidłowy efekt lub koszt karty: ${card.id}`)
@@ -103,7 +106,10 @@ export function assertRewards(adventure: Adventure) {
       throw new Error(`Brak cyklu zamiarów przeciwnika: ${enemy.id}`)
     }
     for (const intent of cycles(enemy)) {
-      if (intent.kind === 'sequence' && (!Array.isArray(intent.effects) || !intent.effects.length)
+      if ((intent.uses !== undefined && !positive(intent.uses))
+          || (intent.fallbackAttack !== undefined && (!intent.uses || !positive(intent.fallbackAttack)))
+          || (intent.special !== undefined && !intent.special.trim()) || (intent.prepares !== undefined && !intent.prepares.trim())
+          || intent.kind === 'sequence' && (!Array.isArray(intent.effects) || !intent.effects.length)
           || !intentSteps(intent)?.every(step => validStep(step, 'enemy')
             && (step.kind !== 'summon' || enemies.has(step.enemy) && !summoners.has(step.enemy)))) {
         throw new Error(`Nieprawidłowy zamiar przeciwnika: ${enemy.id}`)

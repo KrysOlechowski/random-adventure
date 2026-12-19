@@ -1,19 +1,49 @@
-import { ageStatuses, applyStatus, attackValue, cardSteps, intentSteps, negativeStatuses, statusLabels } from './effects.ts'
-import { shuffle } from './random.ts'
+import { ageStatuses, applyStatus, attackValue, cardSteps, enemyLevel, intentSteps, negativeStatuses, statusLabels } from './effects.ts'
+import { next as randomNext, shuffle } from './random.ts'
 import { equipmentStats } from './rewards.ts'
 import { scaleEnemy, threatAt } from './threat.ts'
+import { hurtObjective, performSpecial, resolveObjective, startObjective } from './objectives.ts'
 import { ownedCards } from './upgrades.ts'
-import type { Adventure, Card, CardInstance, Combat, CombatStep, Enemy, Fighter, Game, Room, Status } from './types.ts'
+import type { Adventure, Card, CardInstance, Combat, CombatStep, ControlStep, Enemy, Fighter, Intent, Game, Room, Status } from './types.ts'
 
 export const focusCost = 1
+export const controlNames = { interrupt: 'Przerwanie', stun: 'Ogłuszenie', redirect: 'Przekierowanie' } as const
 
-export function currentIntent(foe: Fighter) {
-  return (foe.secondPhase ? foe.enemy.phase!.intents : foe.enemy.intents)[foe.intentIndex]
+const intentKey = (foe: Fighter) => `${Number(foe.secondPhase)}:${foe.intentIndex}`
+
+export function currentIntent(foe: Fighter): Intent {
+  const intent = (foe.secondPhase ? foe.enemy.phase!.intents : foe.enemy.intents)[foe.intentIndex]
+  return intent.uses !== undefined && (foe.intentUses?.[intentKey(foe)] ?? 0) >= intent.uses
+    ? { kind: 'attack', amount: intent.fallbackAttack ?? 4 } : intent
+}
+
+export function supportedAlly(combat: Pick<Combat, 'foes'>, source: Fighter) {
+  return combat.foes.find(foe => foe.hp > 0 && foe.key !== source.key)
+}
+
+export function controlChance(combat: Combat, foe: Fighter, step: ControlStep) {
+  const intent = currentIntent(foe)
+  const level = enemyLevel(foe.enemy)
+  if (foe.controlUsed || step.kind === 'stun' && level === 5 || step.kind === 'interrupt' && !intent.special
+      || step.kind === 'redirect' && (!supportedAlly(combat, foe)
+        || !intentSteps(intent).some(effect => effect.kind === 'attack' && effect.target === 'hero'))) return 0
+  return Math.max(0, step.chance - (level - 1) * 10)
+}
+
+function protectActive(combat: Combat) {
+  return combat.objective?.status === 'active' && combat.objective.goal.kind === 'protect'
+}
+
+export function announcedIntent(combat: Combat, foe: Fighter): Intent {
+  const intent = currentIntent(foe)
+  if (intent.kind !== 'sequence' || protectActive(combat)) return intent
+  return { ...intent, effects: intent.effects.map(step => step.target === 'objective' ? { ...step, target: 'hero' } : step) }
 }
 
 export function weakThreat(combat: Combat) {
   return combat.foes.some(foe => {
     if (foe.hp <= (foe.effects.poison?.amount ?? 0)) return false
+    if (foe.control === 'stun' || foe.control === 'interrupt' && currentIntent(foe).special) return false
     const intent = currentIntent(foe)
     return intentSteps(intent).some(step => step.kind === 'status' && step.status === 'weak' && step.target === 'hero')
   })
@@ -91,6 +121,7 @@ export function startCombat(adventure: Adventure, game: Game, room: Room,
   const initial: Combat = {
     foes, target: 0, gold: foes.reduce((total, foe) => total + foe.enemy.gold, 0), effects: {}, counter: 0,
     turn: 1, energy: game.baseEnergy ?? adventure.rules.energy, block: modifiers.startBlock, draw: shuffled.items, discard: [], hand: [],
+    ...(room.objective && { objective: startObjective(room.objective) }),
     ...(Object.keys(variants).length && { variants }),
   }
   return drawCards(adventure.cards, initial, shuffled.seed, adventure.rules.openingDraw ?? adventure.rules.draw)
@@ -102,7 +133,7 @@ function nextTarget(combat: Combat): Combat {
 }
 
 export interface CombatEvent {
-  kind: CombatStep['kind'] | 'poison' | 'regeneration'
+  kind: CombatStep['kind'] | 'poison' | 'regeneration' | 'objective' | 'support' | 'redirectHit'
   side: 'hero' | 'enemy'
   amount: number
   status?: Status
@@ -111,6 +142,8 @@ export interface CombatEvent {
   value?: number
   turns?: number
   requested?: number
+  chance?: number
+  redirectTo?: number
 }
 
 type Report = (event: CombatEvent) => void
@@ -126,6 +159,8 @@ function resolveSteps(result: CombatResult, steps: readonly CombatStep[], actor:
   enemies?: readonly Enemy[]
   report?: Report
   messages?: string[]
+  roll?: (chance: number) => boolean
+  cover?: Map<number, number>
 }) {
   const { combat } = result
   const { stats = noEquipment, draw, enemies, report, messages } = options
@@ -146,12 +181,22 @@ function resolveSteps(result: CombatResult, steps: readonly CombatStep[], actor:
     else combat.foes[index] = { ...combat.foes[index], effects }
   }
   let attackedHero = false
+  let redirect = actorIndex >= 0 && combat.foes[actorIndex].control === 'redirect'
 
   for (const step of steps) {
     if (!ongoing(result) || !alive(actorIndex)) break
+    if (step.kind === 'attack' && step.target === 'objective' && protectActive(combat)) {
+      const amount = attackValue(step.amount, statusOf(actorIndex), {}) * (step.hits ?? 1)
+      const damage = hurtObjective(combat, amount)
+      reportEffect('objective', damage, actorIndex)
+      if (damage) messages?.push(`${combat.objective!.goal.name} traci ${damage} wytrzymałości.`)
+      continue
+    }
+    const ally = step.target === 'ally' && supportedAlly(combat, combat.foes[actorIndex])
     const targets = step.target === 'all' ? combat.foes.map((_, index) => index)
       : step.target === 'target' ? (targetIndex < 0 ? [] : [targetIndex])
-      : step.target === 'hero' ? [-1] : step.target === 'injured'
+      : ally ? [combat.foes.indexOf(ally)] : step.target === 'ally' ? []
+      : step.target === 'hero' || step.target === 'objective' ? [-1] : step.target === 'injured'
         ? [combat.foes.reduce((best, foe, index, foes) => foe.hp > 0
           && (best < 0 || foe.enemy.hp - foe.hp > foes[best].enemy.hp - foes[best].hp) ? index : best, -1)]
         : [actorIndex]
@@ -161,6 +206,19 @@ function resolveSteps(result: CombatResult, steps: readonly CombatStep[], actor:
         case 'attack': {
           let damage = 0
           for (let hit = 0; hit < (step.hits ?? 1) && alive(index); hit++) {
+            if (index < 0 && redirect && step.target === 'hero') {
+              redirect = false
+              const ally = supportedAlly(combat, combat.foes[actorIndex])
+              if (ally) {
+                const amount = Math.min(10, attackValue(step.amount, statusOf(actorIndex), ally.effects))
+                const other = combat.foes.indexOf(ally)
+                const wounded = takeDamage(ally, amount, step.piercing)
+                combat.foes[other] = wounded
+                reportEffect('redirectHit', ally.hp - wounded.hp, other, { blocked: ally.block - wounded.block })
+                messages?.push(`${ally.enemy.name} przejmuje przekierowane uderzenie.`)
+                continue
+              }
+            }
             const amount = attackValue(step.amount + (hit === 0 ? stats.attack : 0), statusOf(actorIndex), statusOf(index))
             const oldBlock = blockOf(index)
             const oldHp = index < 0 ? result.hp : combat.foes[index].hp
@@ -170,10 +228,10 @@ function resolveSteps(result: CombatResult, steps: readonly CombatStep[], actor:
             } else combat.foes[index] = takeDamage(combat.foes[index], amount, step.piercing)
             const dealt = oldHp - (index < 0 ? result.hp : combat.foes[index].hp)
             damage += dealt
+            attackedHero ||= index < 0
             reportEffect('attack', dealt, index, { blocked: oldBlock - blockOf(index) })
           }
           if (messages && actor.side === 'hero') messages.push(`Zadajesz ${damage} obrażeń.`)
-          attackedHero ||= index < 0
           break
         }
         case 'breakBlock': {
@@ -185,6 +243,12 @@ function resolveSteps(result: CombatResult, steps: readonly CombatStep[], actor:
         }
         case 'block': {
           const amount = step.amount + stats.defense
+          if (ally) {
+            options.cover!.set(ally.key, (options.cover!.get(ally.key) ?? 0) + amount)
+            reportEffect('support', amount, index)
+            messages?.push(`${ally.enemy.name} otrzymuje ${amount} osłony na następną turę bohatera.`)
+            break
+          }
           putBlock(index, blockOf(index) + amount)
           reportEffect(step.kind, amount, index)
           messages?.push(index < 0 ? `Zyskujesz ${amount} obrony.` : `Wróg zyskuje ${amount} obrony.`)
@@ -200,7 +264,7 @@ function resolveSteps(result: CombatResult, steps: readonly CombatStep[], actor:
           const next = applyStatus(previous, step.status, step.amount, step.duration)
           putStatus(index, next)
           const { amount, turns } = next[step.status]!
-          reportEffect(step.kind, amount - (previous[step.status]?.amount ?? 0), index, { status: step.status, value: amount, turns })
+          reportEffect(ally ? 'support' : step.kind, amount - (previous[step.status]?.amount ?? 0), index, { status: step.status, value: amount, turns })
           messages?.push(`${index < 0 ? 'Bohater' : 'Wróg'} otrzymuje efekt ${statusLabels[step.status]} ${amount} · ${turns} t.`)
           break
         }
@@ -243,12 +307,34 @@ function resolveSteps(result: CombatResult, steps: readonly CombatStep[], actor:
           messages?.push(`Dobierasz ${drawn} kart.`)
           break
         }
+        case 'interrupt':
+        case 'stun':
+        case 'redirect': {
+          const foe = combat.foes[index]
+          const chance = controlChance(combat, foe, step)
+          const ally = step.kind === 'redirect' ? supportedAlly(combat, foe) : undefined
+          let success = false
+          if (chance > 0) {
+            if (options.roll) success = options.roll(chance)
+            else if (chance === 100) success = true
+            else {
+              const [roll, rng] = randomNext(result.rng)
+              result.rng = rng
+              success = roll * 100 < chance
+            }
+            combat.foes[index] = { ...foe, controlUsed: true, ...(success && { control: step.kind }) }
+            messages?.push(`${controlNames[step.kind]} · ${success ? 'powodzenie' : 'niepowodzenie'}.`)
+          }
+          report?.({ kind: step.kind, side: 'hero', target: foe.key, amount: Number(success), chance, redirectTo: ally?.key })
+          break
+        }
         case 'summon': {
           const foe = combat.foes[index]
           if (!foe.summoned && combat.foes.filter(ally => ally.hp > 0).length < 3) {
             const enemy = enemies!.find(enemy => enemy.id === step.enemy)!
             combat.foes.push(makeFighter(enemy, Math.max(...combat.foes.map(ally => ally.key)) + 1))
             combat.foes[index] = { ...foe, summoned: true }
+            reportEffect(step.kind, 1, index)
           }
           break
         }
@@ -270,17 +356,17 @@ export function playCard(adventure: Adventure, game: Game, combat: Combat, key: 
 
 export function sacrificeCard(cards: readonly Card[], hero: Pick<Game, 'hp' | 'maxHp' | 'rng'>, combat: Combat,
   key: number, card: Card, stats: { attack: number; defense: number }, draw: typeof drawCards = drawCards, report?: Report,
-  log = false) {
+  log = false, roll?: (chance: number) => boolean) {
   if (combat.sacrificed || !card.sacrifice) return null
   return resolveCard(cards, hero, combat, key, stats, draw, report, log,
-    { id: card.id, name: card.name, cost: 0, effect: 'sequence', effects: card.sacrifice }, true)
+    { id: card.id, name: card.name, cost: 0, effect: 'sequence', effects: card.sacrifice }, true, roll)
 }
 
 export const noDraw: typeof drawCards = (_cards, combat, rng) => ({ combat, rng })
 
 export function resolveCard(cards: readonly Card[], hero: Pick<Game, 'hp' | 'maxHp' | 'rng'>, combat: Combat,
   key: number, stats: { attack: number; defense: number }, draw: typeof drawCards = drawCards, report?: Report,
-  log = false, definition?: Card, sacrifice = false) {
+  log = false, definition?: Card, sacrifice = false, roll?: (chance: number) => boolean) {
   const instance = combat.hand.find(card => card.key === key)
   if (!instance) return null
   const card = definition ?? cardForInstance(cards, combat, instance)
@@ -290,7 +376,7 @@ export function resolveCard(cards: readonly Card[], hero: Pick<Game, 'hp' | 'max
     foes: [...combat.foes], energy: combat.energy - card.cost, hand: combat.hand.filter(card => card.key !== key) } }
   const messages = log ? [] as string[] : undefined
   resolveSteps(result, cardSteps(card), { side: 'hero' }, hero.maxHp, {
-    stats, report, messages,
+    stats, report, messages, roll,
     draw(count) {
       const drawn = draw(cards, result.combat, result.rng, count)
       Object.assign(result.combat, drawn.combat)
@@ -308,6 +394,7 @@ export function resolveCard(cards: readonly Card[], hero: Pick<Game, 'hp' | 'max
   } else {
     result.combat.discard = [...result.combat.discard, { ...instance, used: instance.used + 1 }]
   }
+  if (result.combat.objective) result.combat.objective = resolveObjective(result.combat, result.hp)
   if (messages && result.combat.foes.some((foe, index) => foe.secondPhase && !combat.foes[index].secondPhase)) {
     messages.push('Wróg zmienia zamiar!')
   }
@@ -319,12 +406,13 @@ export function resolveEnemyPhase(adventure: { enemies: readonly Enemy[]; rules:
   const next = { ...combat, foes: combat.foes.filter(foe => foe.hp > 0) }
   const result = { combat: next, hp, rng: 0 }
   const initial = [...next.foes]
+  const cover = new Map<number, number>()
   const messages = log ? [] as string[] : undefined
   let damage = 0
   let heroPoison = 0
   let heroRegeneration = 0
   const reportEnemy: Report | undefined = log || report ? event => {
-    if (event.side === 'enemy' && event.kind === 'attack') damage += event.amount
+    if (event.side === 'enemy' && event.kind === 'attack' && event.target === undefined) damage += event.amount
     report?.(event)
   } : undefined
 
@@ -348,10 +436,24 @@ export function resolveEnemyPhase(adventure: { enemies: readonly Enemy[]; rules:
     if (!foe.hp) continue
 
     // An announced intent remains in force when poison alone triggers a phase change.
-    resolveSteps(result, intentSteps(currentIntent(original)), { side: 'enemy', index }, maxHp, {
-      enemies: adventure.enemies, report: reportEnemy, messages,
-    })
+    const intent = announcedIntent(next, original)
+    const skipped = original.control === 'stun' || original.control === 'interrupt' && !!intent.special
+    if (skipped) messages?.push(`${original.enemy.name} traci akcję.`)
+    else {
+      performSpecial(next, original, intent)
+      resolveSteps(result, intentSteps(intent), { side: 'enemy', index }, maxHp, {
+        enemies: adventure.enemies, report: reportEnemy, messages, cover,
+      })
+    }
     foe = next.foes[index]
+    if (foe.control) {
+      const { control: _used, ...remaining } = foe
+      foe = remaining
+    }
+    if (intent.uses !== undefined && !skipped) {
+      const key = intentKey(original)
+      foe = { ...foe, intentUses: { ...foe.intentUses, [key]: (foe.intentUses?.[key] ?? 0) + 1 } }
+    }
     const intents = foe.secondPhase ? foe.enemy.phase!.intents : foe.enemy.intents
     next.foes[index] = {
       ...foe, effects: ageStatuses(foe.effects, false, original.effects),
@@ -359,7 +461,8 @@ export function resolveEnemyPhase(adventure: { enemies: readonly Enemy[]; rules:
     }
   }
 
-  const living = next.foes.filter(foe => foe.hp > 0)
+  const living = next.foes.filter(foe => foe.hp > 0).map(foe => cover.has(foe.key)
+    ? { ...foe, block: foe.block + cover.get(foe.key)! } : foe)
   if (result.hp > 0 && living.length) {
     if (next.effects.poison) {
       heroPoison = Math.min(result.hp, next.effects.poison.amount)
@@ -374,6 +477,7 @@ export function resolveEnemyPhase(adventure: { enemies: readonly Enemy[]; rules:
   }
   if (damage || heroPoison) messages?.push(`Otrzymujesz ${damage + heroPoison} obrażeń.`)
   if (heroRegeneration) messages?.push(`Regeneracja: +${heroRegeneration} PŻ.`)
+  if (next.objective) next.objective = resolveObjective(next, result.hp, true)
   const nextTurn = nextTarget({
     ...next, foes: living, effects: ageStatuses(ageStatuses(next.effects, false, combat.effects), true), counter: 0, block: 0,
     ...(next.focus && { focus: 'spent' as const }),

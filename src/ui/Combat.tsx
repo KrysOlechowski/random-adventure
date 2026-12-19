@@ -1,4 +1,5 @@
 import { ArrowRight, Crosshair, Droplets, Heart, Info, Shield, Sword, Swords, Users, Zap } from 'lucide-react'
+import { controlNames } from '../engine/combat'
 import { enemyLevelLabels, intentSteps, statusLabels } from '../engine/effects'
 import type { GameView } from '../engine/game'
 import { Hint } from './Hint'
@@ -9,8 +10,12 @@ type Battle = NonNullable<GameView['combat']>
 type Foe = Battle['foes'][number]
 
 export function attackPreview(card: Battle['hand'][number]) {
-  if (!card.preview?.length) return
-  const changes = []
+  const changes = card.control.map(({ kind, chance, target, ally }) => {
+    const effect = kind === 'redirect' ? `pierwsze uderzenie trafi w ${ally} (do 10 obrażeń)`
+      : kind === 'stun' ? `${target} straci najbliższą akcję` : `${target} straci zapowiedzianą akcję specjalną`
+    return chance ? `${controlNames[kind]} ${chance}% · ${effect}` : `${controlNames[kind]} 0% · efekt niedostępny`
+  })
+  if (!card.preview?.length) return changes.length ? changes.join(' · ') : undefined
   if (card.damage !== undefined) changes.push(`−${card.damage} PŻ wrogów`)
   const absorbed = card.preview.reduce((sum, event) => sum + (event.blocked ?? 0), 0)
   if (absorbed) changes.push(`${absorbed} pochłonięte przez obronę`)
@@ -33,6 +38,17 @@ export function attackPreview(card: Battle['hand'][number]) {
 
 export function EnemyIntent({ foe }: { foe: Foe }) {
   const { intent } = foe
+  if (foe.control === 'stun' || foe.control === 'interrupt' && intent.special) {
+    return <><Zap size={14} /> Akcja odwołana</>
+  }
+  return <>{intent.special && <b>{intent.special}</b>}{intent.prepares && <b>Przygotowanie · {intent.prepares}</b>}
+    {foe.control === 'redirect' && foe.ally && <b>Pierwszy cios → {foe.ally}</b>}
+    <IntentEffects foe={foe} />
+  </>
+}
+
+function IntentEffects({ foe }: { foe: Foe }) {
+  const { intent } = foe
   switch (intent.kind) {
     case 'attack': return <><Sword size={14} /> Atak <b>{intent.amount}</b></>
     case 'block': return <><Shield size={14} /> Obrona <b>{intent.amount}</b></>
@@ -43,13 +59,18 @@ export function EnemyIntent({ foe }: { foe: Foe }) {
       </>
       return <><Droplets size={14} /> {statusLabels[intent.status]} <b>{intent.amount} · {intent.duration} t.</b></>
     }
-    case 'sequence': return <>{intent.effects.map((step, index) => <span key={index}>{stepText(step)}</span>)}</>
+    case 'sequence': return <>{intent.effects.map((step, index) => <span key={index}>
+      {step.kind === 'summon' && !foe.canSummon ? 'Brak wsparcia'
+        : step.target === 'ally' ? foe.ally ? `${stepText(step)} · ${foe.ally}` : 'Brak sojusznika' : stepText(step)}
+    </span>)}</>
     case 'summon': return <><Users size={14} /> {foe.canSummon ? 'Wezwanie pomocy' : 'Brak wsparcia'}</>
   }
 }
 
 function intentDescription(foe: Foe) {
   const { intent } = foe
+  if (foe.control === 'stun' || foe.control === 'interrupt' && intent.special) return 'Przeciwnik pominie tę akcję.'
+  if (foe.control === 'redirect' && foe.ally) return `Pierwsze uderzenie trafi w ${foe.ally}, jeżeli wciąż będzie w walce.`
   switch (intent.kind) {
     case 'attack': return `W turze wrogów zaatakuje bohatera za ${intent.amount}. Obrona pochłania obrażenia.`
     case 'block': return `Zyska ${intent.amount} obrony do początku swojej kolejnej tury.`
@@ -61,17 +82,32 @@ function intentDescription(foe: Foe) {
   }
 }
 
-export function Combat({ combat, stats, log, play, sacrifice, endTurn, target, focus, finale }: {
-  combat: Battle; stats: GameView['stats']; log: string[]; play: (key: number) => void; endTurn: () => void;
+export function ObjectivePanel({ objective }: { objective: NonNullable<GameView['objective']> }) {
+  const { goal, status, remaining, hp, enemyName } = objective
+  const instruction = goal.kind === 'protect' ? `Chroń ${goal.subject === 'npc' ? 'postać' : 'obiekt'}`
+    : goal.kind === 'defeat' ? `Pokonaj: ${enemyName}` : `Powstrzymaj „${goal.special}” · ${enemyName}`
+  return <section className={styles.battleObjective} aria-label="Cel poboczny">
+    <strong>{goal.name}</strong>
+    {status === 'active' ? <>
+      <div>{instruction} · Pozostałe tury: <b>{remaining}</b>{goal.kind === 'protect' && ` · Wytrzymałość ${hp}/${goal.hp}`}</div>
+      <small>Sukces · {goal.success} +{goal.gold} złota za wygraną walkę.</small>
+      <small>Porażka · {goal.failure}</small>
+    </> : <div role="status">{status === 'success' ? `Sukces · ${goal.success}` : `Porażka · ${goal.failure}`}</div>}
+  </section>
+}
+
+export function Combat({ combat, objective, stats, log, play, sacrifice, endTurn, target, focus, finale }: {
+  combat: Battle; objective: GameView['objective']; stats: GameView['stats']; log: string[]; play: (key: number) => void; endTurn: () => void;
   sacrifice: (key: number) => void; target: (key: number) => void; focus: () => void; finale: boolean
 }) {
   const { incomingWeak, state, cost } = combat.focus
   const weak = combat.effects.weak
   const focusDescription = `Kosztuje ${cost} energii. Usuwa aktywne Osłabienie i powstrzymuje pierwsze zapowiedziane Osłabienie w tej turze wrogów. Raz na walkę.`
-  return <div className={styles.combat}>
+  return <div className={styles.combat} data-objective={!!objective}>
     <header className={styles.stageHeader}>
       <div><Swords size={17} /><h2>{finale ? 'Walka finałowa' : 'Walka'}</h2></div><span>Tura <b>{combat.turn}</b></span>
     </header>
+    {objective && <ObjectivePanel objective={objective} />}
     <div className={styles.arena} data-count={combat.foes.length}>
       {combat.foes.map(foe => <article key={foe.key} className={styles.enemy} data-selected={foe.key === combat.target} data-foe={foe.key}>
         <button className={styles.enemyTarget} aria-label={`Cel: ${foe.name}`} aria-pressed={foe.key === combat.target} onClick={() => target(foe.key)} />
@@ -86,6 +122,9 @@ export function Combat({ combat, stats, log, play, sacrifice, endTurn, target, f
             {foe.block > 0 && <Hint className={styles.enemyTag}
               description="Pochłania obrażenia do początku kolejnej tury tego wroga. Trucizna omija obronę.">
               <Shield size={12} /> {foe.block} obrony
+            </Hint>}
+            {foe.controlUsed && <Hint className={styles.enemyTag} description="Każdego wroga można próbować zakłócić raz na walkę.">
+              Próba zakłócenia wykorzystana
             </Hint>}
             {foe.secondPhase && <Hint className={`${styles.enemyTag} ${styles.enraged}`}
               description="Wróg przeszedł do drugiej fazy i używa nowego zestawu zamiarów.">Szał</Hint>}

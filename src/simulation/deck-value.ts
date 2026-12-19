@@ -65,6 +65,9 @@ export function deckValue(deck: readonly Card[], { rules, attack, defense, hp, m
         case 'counter': potential.attack += step.amount * .72; break
         case 'block': potential.guard += step.amount + defense; break
         case 'heal': potential.heal += step.amount; break
+        case 'interrupt':
+        case 'stun':
+        case 'redirect': potential.guard += step.chance * .027; break
         case 'energy': potential.energy += Math.max(0, step.amount - card.cost); break
         case 'draw': potential.draw += step.amount; break
         case 'cleanse': potential.guard += 2.2; break

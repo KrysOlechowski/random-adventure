@@ -63,6 +63,7 @@ test('uruchamia prawdziwe pary z formularza i ponownie otwiera raport', async ({
   expect(await page.getByRole('rowheader').allTextContents()).toContain(adventure.cards.find(card => card.id === 'lever')!.name)
   await page.getByRole('button', { name: 'Walka', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Efekty bojowe' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Cele walk i zakłócenia' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Spotkania według poziomu' })).toBeVisible()
   await page.reload()
   await page.getByRole('combobox', { name: 'Raport' }).selectOption(job.path)

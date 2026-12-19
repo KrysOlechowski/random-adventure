@@ -4,7 +4,7 @@ import { observe, type GameView } from '../engine/game'
 import type { Adventure, Slot } from '../engine/types'
 import { useGame } from '../store'
 import adventures, { getAdventure } from '../worlds'
-import { Combat } from './Combat'
+import { Combat, ObjectivePanel } from './Combat'
 import { DungeonMap } from './Map'
 import { InteractionOptions, QuestList, Shop, StoryJournal, WorldEffects } from './Expedition'
 import { Hint } from './Hint'
@@ -139,7 +139,7 @@ export default function App() {
       </aside>
 
       <section className={styles.stage} aria-label={view.combat ? 'Plansza walki' : 'Plansza wyprawy'}>
-        {view.combat ? <Combat combat={view.combat} finale={view.room.kind === 'boss'} stats={view.stats} log={view.log} play={key => send({ type: 'play', key })}
+        {view.combat ? <Combat combat={view.combat} objective={view.objective} finale={view.room.kind === 'boss'} stats={view.stats} log={view.log} play={key => send({ type: 'play', key })}
           sacrifice={key => { setSacrificeKey(key); open('sacrifice') }}
           target={key => send({ type: 'target', key })} endTurn={() => send({ type: 'endTurn' })} focus={() => send({ type: 'focus' })} />
           : view.reward ? <Rewards key={view.room.id} view={view} adventure={adventure} send={send} />
@@ -156,6 +156,7 @@ export default function App() {
 
       <aside className={`${styles.side} ${styles.roomSide}`} aria-label="Komnata i misja">
         <h2 className={styles.panelTitle}><Crosshair size={15} /> Aktualna komnata</h2>
+        {!view.combat && view.objective && <ObjectivePanel objective={view.objective} />}
         <div className={styles.roomInfo}>
           <div className={styles.roomBadge}><RoomIcon size={20} strokeWidth={1.6} /><span>{roomLabels[view.room.kind]}</span></div>
           <h3>{view.room.name}</h3>

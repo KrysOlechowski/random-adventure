@@ -53,7 +53,7 @@ function signature(game: Game, cards: Map<string, Card>) {
   const pile = (cardsInPile: typeof combat.hand) => cardsInPile.map(({ cardId, key, used }) =>
     [key, cards.get(cardId)?.uses === undefined ? 0 : used])
   return JSON.stringify([game.hp, combat.energy, combat.block, combat.counter, combat.effects, combat.focus,
-    combat.foes.map(foe => [foe.key, foe.hp, foe.block, foe.intentIndex, foe.secondPhase, foe.effects]),
+    combat.foes.map(foe => [foe.key, foe.hp, foe.block, foe.intentIndex, foe.secondPhase, foe.effects, foe.control, foe.controlUsed]),
     pile(combat.hand), pile(combat.draw), pile(combat.discard)])
 }
 
@@ -141,7 +141,17 @@ function consumeMetrics(result: Run, view: GameView, before: Game, after: Game, 
     const combination = played ? before.combat?.variants?.[played.key]?.upgrades : undefined
     if (played && combination?.length) upgradeAppearance(result.upgrades, played.cardId, combination).uses++
   }
-  for (const { kind, side, amount, blocked, status } of events) {
+  for (const { kind, side, amount, blocked, status, chance } of events) {
+    if (kind === 'interrupt' || kind === 'stun' || kind === 'redirect') {
+      if (chance) {
+        const controls = result.controls ??= {}
+        const control = controls[kind] ??= { attempts: 0, successes: 0, expected: 0 }
+        control.attempts++
+        control.successes += amount
+        control.expected += chance / 100
+      }
+      continue
+    }
     const key = side + ':' + (status ? `status:${status}` : kind)
     const effect = result.effects[key] ??= { occurrences: 0, amount: 0, blocked: 0 }
     effect.occurrences++
@@ -291,6 +301,8 @@ export function run(adventure: Adventure, scenario: Scenario, trace?: (entry: Tr
     }
     if (game.combat && fight && !after.combat) {
       fight.won = after.hp > 0
+      const goal = game.combat.objective?.goal
+      if (goal) fight.objective = { kind: goal.kind, name: goal.name, success: after.objectives?.[game.roomId] === 'success' }
       fight.hpAfter = after.hp
       result.fights.push(fight)
       fight = null

@@ -1,5 +1,34 @@
 # Status projektu
 
+## Etap 5D zakończony · taktyka i cele poboczne
+
+„Gdy stanęły pompy” v6 zachowuje talie po 10 kart i ekonomię 5C. Każda talia otrzymała kartę z ogłuszeniem, bo w pierwszej próbie bot ani razu nie zagrał jej z puli nagród. Brama nocnej zmiany wymaga osłony Igi, Hala przekaźnika daje nagrodę za szybkie pokonanie operatora, a Winda konserwacyjna pozwala przerwać uderzenie tłoka. W Korytarzu zaworów nadzorca osłania, wzmacnia i leczy załogę. Liczba użyć leczenia, regeneracji i przywołań jest ograniczona konfiguracją. [Zasady walki](GAME_RULES.md#współpraca-i-zakłócanie)
+
+### Próba kontrolna
+
+32 sparowane wyprawy na seedach mapy `835000–835031` ze strategią `balanced` i polityką `competent` poza walką.
+
+| Miara | 5C | 5D |
+| --- | ---: | ---: |
+| Zwycięstwa planera | 30/32 | 31/32 |
+| Zwycięstwa polityki zachłannej | 12/32 | 29/32 |
+| Tury na walkę planera | 3,62 | 3,83 |
+| Utrata PŻ na walkę planera | 9,51 | 7,34 |
+| Średnie końcowe PŻ planera | 18,66 | 23,09 |
+| Różne zagrane karty na wyprawę | 11,38 | 11,09 |
+| Udział trzech najczęściej granych kart | 43,5% | 45,3% |
+| Mediana czasu 32 wypraw, 6 rozgrzanych prób | 352 ms | 608 ms |
+
+Planer osiągnął 25/32 ochron Igi, 21/32 przerwanych alarmów i 17/32 zatrzymanych uderzeń tłoka. Ogłuszenie powiodło się w 39/62 prób, przekierowanie w 29/47, a przerwanie w 10/13. Łącznie wykonano 122 próby na 1549 zagrań. Planer rozpatrywał średnio 21,17 stanów na decyzję wobec 17,62 w 5C, bez dojścia do limitu i bez anomalii. Rozlicza obie gałęzie jednej niepewnej akcji w sekwencji i po komendzie planuje ponownie z rzeczywistej obserwacji.
+
+Na `832000–832023` wybrano bazowe szanse 100% dla przerwania, 85% dla ogłuszenia i 80% dla przekierowania, przed korektą poziomu. Warianty ze zmianą o −15 lub +15 p.p. dały odpowiednio 20/24 i 24/24 zwycięstw wobec 22/24 w wybranym. Po wyłączeniu zakłóceń przy tych samych spotkaniach zwycięstwa wyniosły 23/24, ochrona Igi spadła z 19 do 13 sukcesów, a zatrzymanie tłoka z 14 do 8. Zakłócenia pomagają w celach i ograniczają obrażenia.
+
+### Weryfikacja
+
+Sparowany benchmark `837000–837023` pokazał, że stałe talie 3–7 kart służą jako próba skrajna. Wymuszają stały rozmiar, przez co pomijają dopływ nowych kart. Ochrona Igi udała się w 0–11/24 prób zależnie od stałego rozmiaru i w 17/24 przy startowej dziesiątce z rozwojem talii. Ograniczony `prepare` dał **FAIL** przy 34,55% zwycięstw w holdoucie dostrajanej konfiguracji i różnicy 37,5 p.p. między rozmiarami. Obowiązywały progi 40–60% i 25 p.p.
+
+Sprawdzono 128 testów Vitest, 23 Playwright w Chrome, oba buildy, 256 seedów mapy, kontrolny scenariusz bota i replaye 5C oraz 5D. Pełna rozgrywka przeglądarkowa na seedzie `835002` obejmowała wszystkie typy dodatkowych celów, odczyt szans, udane i nieudane zakłócenie, wynik celu, zapis oraz finał. Dwa opcjonalne przypadki historycznych raportów 3C pozostają poza standardową próbą.
+
 ## Etap 5C zakończony · energia, nagrody i poświęcenie
 
 „Gdy stanęły pompy” v5 ma trzy talie po 10 kart i dobór 5 kart. Wydarzenia w Dyżurce i Rozdzielni oferują bazową energię 2 → 3 → 4 za 5 i 8 złota. Pierwsze gwarantuje kartę akumulatora. Deszcz ługu trafia do puli nagród za walki. Oznaczoną kopię z ręki można poświęcić raz na walkę po potwierdzeniu. Efekt kosztuje 0 energii, a kopia znika z talii wraz z ulepszeniami. Ulepszenie kosztuje 5 złota co drugie zwykłe zwycięstwo, z limitem dwóch na kopię. Regulator Nurtu ma 98 bazowych PŻ i silniejsze ataki. [Zasady gry](GAME_RULES.md#walka-i-talia)

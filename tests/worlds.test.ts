@@ -1,3 +1,4 @@
+import previousDefinition from '../adventures/legacy/sluice-below-v5.json'
 import definition from '../adventures/sluice-below.json'
 import { searchAdventure } from './fixtures/adventure'
 import { describe, expect, it } from 'vitest'
@@ -64,35 +65,36 @@ describe('konfiguracje wypraw', () => {
   })
 
   it('Skupienie zapobiega Osłabieniu lub usuwa je za energię raz na walkę', () => {
-    const initialized = createGame(pumps, { map: 45, combat: 3 })
-    const started = act(pumps, initialized, { type: 'start', starter: 'mechanic' })
+    const previous = previousDefinition as unknown as Adventure
+    const initialized = createGame(previous, { map: 45, combat: 3 })
+    const started = act(previous, initialized, { type: 'start', starter: 'mechanic' })
     expect(started.deck).toHaveLength(10)
     const room = started.rooms.find(room => room.enemies?.includes('seal'))!
-    const fighting = act(pumps, { ...started, roomId: room.links[0], resolved: [...started.resolved, room.links[0]] },
+    const fighting = act(previous, { ...started, roomId: room.links[0], resolved: [...started.resolved, room.links[0]] },
     { type: 'move', room: room.id })
     expect(fighting.combat!.hand).toHaveLength(5)
-    expect(act(pumps, fighting, { type: 'focus' })).toBe(fighting)
+    expect(act(previous, fighting, { type: 'focus' })).toBe(fighting)
 
-    const warned = act(pumps, act(pumps, fighting, { type: 'endTurn' }), { type: 'endTurn' })
-    expect(observe(pumps, warned).combat?.focus.incomingWeak).toBe(true)
-    const prepared = act(pumps, warned, { type: 'focus' })
+    const warned = act(previous, act(previous, fighting, { type: 'endTurn' }), { type: 'endTurn' })
+    expect(observe(previous, warned).combat?.focus.incomingWeak).toBe(true)
+    const prepared = act(previous, warned, { type: 'focus' })
     expect(prepared.combat).toMatchObject({ energy: 1, focus: 'prepared' })
-    const continued = act(pumps, prepared, { type: 'endTurn' })
+    const continued = act(previous, prepared, { type: 'endTurn' })
     expect(continued.combat?.effects.weak).toBeUndefined()
     expect(continued.combat?.focus).toBe('spent')
     expect(continued.log.at(-1)).toContain('Skupienie powstrzymuje Osłabienie')
-    expect(act(pumps, continued, { type: 'focus' })).toBe(continued)
+    expect(act(previous, continued, { type: 'focus' })).toBe(continued)
 
-    const weakened = act(pumps, warned, { type: 'endTurn' })
+    const weakened = act(previous, warned, { type: 'endTurn' })
     expect(weakened.combat?.effects.weak?.turns).toBe(1)
-    const cleared = act(pumps, weakened, { type: 'focus' })
+    const cleared = act(previous, weakened, { type: 'focus' })
     expect(cleared.combat).toMatchObject({ energy: 1, focus: 'spent' })
     expect(cleared.combat?.effects.weak).toBeUndefined()
     expect(cleared.combat?.effects.poison).toEqual(weakened.combat?.effects.poison)
-    const card = observe(pumps, cleared).combat!.hand.find(card => card.effect === 'attack' && card.cost <= 1)!
-    const before = observe(pumps, weakened).combat!.hand.find(previous => previous.key === card.key)!
+    const card = observe(previous, cleared).combat!.hand.find(card => card.effect === 'attack' && card.cost <= 1)!
+    const before = observe(previous, weakened).combat!.hand.find(previous => previous.key === card.key)!
     expect(card.damage! - before.damage!).toBe(weakened.combat!.effects.weak!.amount)
-    const hit = act(pumps, cleared, { type: 'play', key: card.key })
+    const hit = act(previous, cleared, { type: 'play', key: card.key })
     expect(cleared.combat!.foes[0].hp - hit.combat!.foes[0].hp).toBe(card.damage)
   })
 })

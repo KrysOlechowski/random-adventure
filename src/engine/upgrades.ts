@@ -98,6 +98,9 @@ function allowedCombination(base: Card, card: Card, applied: Upgrade[]) {
       case 'heal': return sum + step.amount
       case 'cleanse': return sum + 2
       case 'draw':
+      case 'interrupt':
+      case 'stun':
+      case 'redirect':
       case 'energy': return Infinity
     }
   }, 0)

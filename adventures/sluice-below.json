@@ -1,6 +1,6 @@
 {
   "id": "sluice-below",
-  "version": 5,
+  "version": 6,
   "title": "Gdy stanęły pompy",
   "subtitle": "Pod zatopioną dzielnicą",
   "objective": "Pokonaj Regulator Nurtu",
@@ -99,10 +99,25 @@
       "id": "hook",
       "name": "Zakotwicz hak",
       "cost": 1,
-      "effect": "attack",
-      "amount": 4,
-      "guard": 3,
-      "rarity": "common"
+      "effect": "sequence",
+      "rarity": "common",
+      "effects": [
+        {
+          "kind": "attack",
+          "target": "target",
+          "amount": 4
+        },
+        {
+          "kind": "block",
+          "target": "self",
+          "amount": 3
+        },
+        {
+          "kind": "interrupt",
+          "target": "target",
+          "chance": 100
+        }
+      ]
     },
     {
       "id": "gauge",
@@ -135,10 +150,22 @@
       "id": "vent",
       "name": "Spuść ciśnienie",
       "cost": 1,
-      "effect": "status",
-      "amount": 4,
-      "status": "weak",
-      "duration": 2
+      "effect": "sequence",
+      "effects": [
+        {
+          "kind": "status",
+          "target": "target",
+          "status": "weak",
+          "amount": 2,
+          "duration": 2
+        },
+        {
+          "kind": "stun",
+          "target": "target",
+          "chance": 85
+        }
+      ],
+      "uses": 1
     },
     {
       "id": "flush",
@@ -278,6 +305,11 @@
           "kind": "block",
           "target": "self",
           "amount": 5
+        },
+        {
+          "kind": "redirect",
+          "target": "target",
+          "chance": 80
         }
       ]
     }
@@ -294,7 +326,7 @@
         "joint",
         "arc",
         "brace",
-        "shear",
+        "vent",
         "return",
         "meter",
         "feed"
@@ -313,7 +345,7 @@
         "shear",
         "feed",
         "return",
-        "flush",
+        "vent",
         "lever"
       ]
     },
@@ -330,7 +362,7 @@
         "shear",
         "arc",
         "rinse",
-        "double",
+        "vent",
         "hook"
       ]
     }
@@ -416,7 +448,9 @@
               "amount": 2,
               "duration": 2
             }
-          ]
+          ],
+          "uses": 2,
+          "fallbackAttack": 10
         },
         {
           "kind": "attack",
@@ -506,6 +540,190 @@
         ]
       },
       "level": 5
+    },
+    {
+      "id": "escort",
+      "name": "Rewizor bramy",
+      "hp": 20,
+      "art": "/assets/sluice-below/inspector.png",
+      "gold": 6,
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "objective",
+              "amount": 7
+            },
+            {
+              "kind": "block",
+              "target": "ally",
+              "amount": 4
+            }
+          ],
+          "uses": 1,
+          "fallbackAttack": 8
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "objective",
+              "amount": 7
+            },
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 5
+            },
+            {
+              "kind": "heal",
+              "target": "injured",
+              "amount": 4
+            }
+          ],
+          "uses": 1,
+          "fallbackAttack": 8
+        },
+        {
+          "kind": "attack",
+          "amount": 11
+        }
+      ],
+      "level": 2
+    },
+    {
+      "id": "relay",
+      "name": "Operator przekaźnika",
+      "hp": 16,
+      "art": "/assets/sluice-below/inspector.png",
+      "gold": 8,
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "status",
+              "target": "ally",
+              "status": "might",
+              "amount": 2,
+              "duration": 2
+            },
+            {
+              "kind": "block",
+              "target": "ally",
+              "amount": 3
+            }
+          ],
+          "uses": 1,
+          "fallbackAttack": 7
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "summon",
+              "target": "self",
+              "enemy": "clamp"
+            },
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 5
+            }
+          ],
+          "uses": 1,
+          "fallbackAttack": 7,
+          "special": "Rozkaz wezwania posiłków"
+        },
+        {
+          "kind": "attack",
+          "amount": 10
+        }
+      ],
+      "level": 3
+    },
+    {
+      "id": "winder",
+      "name": "Automat windy",
+      "hp": 35,
+      "art": "/assets/sluice-below/clamp.png",
+      "gold": 11,
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "status",
+              "target": "self",
+              "status": "might",
+              "amount": 1,
+              "duration": 2
+            },
+            {
+              "kind": "block",
+              "target": "self",
+              "amount": 5
+            }
+          ],
+          "prepares": "Uderzenie tłoka"
+        },
+        {
+          "kind": "attack",
+          "amount": 19,
+          "special": "Uderzenie tłoka"
+        },
+        {
+          "kind": "attack",
+          "amount": 12
+        },
+        {
+          "kind": "block",
+          "amount": 5
+        }
+      ],
+      "level": 4
+    },
+    {
+      "id": "foreman",
+      "name": "Nadzorca obiegu",
+      "hp": 17,
+      "art": "/assets/sluice-below/inspector.png",
+      "gold": 6,
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "status",
+              "target": "ally",
+              "status": "might",
+              "amount": 2,
+              "duration": 2
+            },
+            {
+              "kind": "block",
+              "target": "ally",
+              "amount": 5
+            }
+          ],
+          "uses": 1,
+          "fallbackAttack": 7
+        },
+        {
+          "kind": "heal",
+          "amount": 6,
+          "uses": 1,
+          "fallbackAttack": 7
+        },
+        {
+          "kind": "attack",
+          "amount": 9
+        }
+      ],
+      "level": 2
     }
   ],
   "items": [
@@ -655,9 +873,44 @@
             "name": "Brama nocnej zmiany",
             "description": "Dwa automaty odgradzają przejście. Za nimi wisi tablica z nazwami ulic, którym tej nocy odcięto odpływ.",
             "enemies": [
-              "clamp",
-              "meter"
-            ]
+              "escort",
+              "clamp"
+            ],
+            "objective": {
+              "kind": "protect",
+              "subject": "npc",
+              "name": "Techniczka Iga",
+              "hp": 12,
+              "turns": 2,
+              "gold": 5,
+              "success": "Iga bezpiecznie przechodzi przez bramę.",
+              "failure": "Iga ucieka do dyżurki. Przepada nagroda."
+            }
+          }
+        },
+        {
+          "id": "relay",
+          "slot": 5,
+          "title": "Sygnał w tłoczni",
+          "objective": "Przejdź do rozdzielni przez halę przekaźnika.",
+          "recap": "Droga z tłoczni do rozdzielni jest otwarta.",
+          "room": {
+            "kind": "battle",
+            "name": "Hala przekaźnika",
+            "description": "Operator uruchamia syrenę. Chwytak rusza w stronę przejścia.",
+            "enemies": [
+              "relay",
+              "clamp"
+            ],
+            "objective": {
+              "kind": "defeat",
+              "enemy": "relay",
+              "name": "Przerwij nadawanie alarmu",
+              "turns": 2,
+              "gold": 5,
+              "success": "Sygnał urywa się przed wysłaniem meldunku.",
+              "failure": "Meldunek został wysłany. Przepada nagroda."
+            }
           }
         },
         {
@@ -703,8 +956,18 @@
             "name": "Winda konserwacyjna",
             "description": "Automat blokuje wjazd, opierając obie łapy o poręcz. Za szybą pracuje turbina Regulatora.",
             "enemies": [
-              "seal"
-            ]
+              "winder"
+            ],
+            "objective": {
+              "kind": "prevent",
+              "enemy": "winder",
+              "special": "Uderzenie tłoka",
+              "name": "Zabezpiecz mechanizm windy",
+              "turns": 2,
+              "gold": 6,
+              "success": "Tłok nie uderza w mechanizm.",
+              "failure": "Uderzenie uszkadza mechanizm. Przepada nagroda."
+            }
           }
         }
       ]
@@ -810,7 +1073,7 @@
           "name": "Korytarz zaworów",
           "description": "Mierniczy zatrzymuje się i wybiera cel. Chwytak odpowiada trzaskiem.",
           "enemies": [
-            "meter",
+            "foreman",
             "clamp"
           ]
         },

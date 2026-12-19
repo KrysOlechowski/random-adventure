@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { ChevronLeft, ChevronRight, FastForward, FileUp, Pause, Play, SkipBack, SkipForward } from 'lucide-react'
 import { DungeonMap } from '../src/ui/Map'
-import { EnemyIntent, attackPreview } from '../src/ui/Combat'
+import { EnemyIntent, ObjectivePanel, attackPreview } from '../src/ui/Combat'
 import { CardFace, Effects, Health, itemStats } from '../src/ui/pieces'
 import type { Replay } from '../src/engine/replay'
 import { seedKey } from './history-data'
@@ -75,6 +75,7 @@ function State({ current }: { current: Frame }) {
       <div className="replay-vitals"><strong data-testid="replay-hp">{view.hp} / {view.maxHp} PŻ</strong>
         <span>Zagrożenie {view.threat} · premia PŻ wrogów {view.threatBonus.hpPercent}% · premia ataku +{view.threatBonus.attack}</span></div>
       <Health hp={view.hp} max={view.maxHp} />
+      {view.objective && <ObjectivePanel objective={view.objective} />}
       {fight && <>
         <div className="replay-vitals"><b>{fight.energy} energii · {fight.block} obrony · tura {fight.turn}</b>
           <span>{fight.drawCount} do dobrania · {fight.discardCount} odrzuconych{fight.counter ? ' · ' + fight.counter + ' kontry' : ''}</span></div>

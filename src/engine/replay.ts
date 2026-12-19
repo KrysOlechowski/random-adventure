@@ -3,7 +3,7 @@ import type { Action, Adventure, Game, Seeds } from './types.ts'
 
 const formatVersion = 1
 // Bump when command resolution, generation or RNG changes incompatibly.
-export const rulesVersion = 4
+export const rulesVersion = 5
 
 type ReplayStart = { kind: 'seeds'; seeds: Seeds } | { kind: 'snapshot'; game: Game }
 type ReplaySource = { kind: 'player' | 'diagnostic' }
@@ -66,7 +66,7 @@ function isSeed(value: unknown) {
 export async function replayCommands(data: unknown, through?: number, onStep?: (before: Game, action: Action) => void) {
   const replay = data as Partial<Replay> | null
   if (replay?.formatVersion !== formatVersion) throw new ReplayError(0, 'Nieobsługiwana wersja formatu odtworzenia.')
-  if (replay.rulesVersion !== rulesVersion && replay.rulesVersion !== 3 && replay.rulesVersion !== 2) {
+  if (replay.rulesVersion !== rulesVersion && replay.rulesVersion !== 4 && replay.rulesVersion !== 3 && replay.rulesVersion !== 2) {
     throw new ReplayError(0, 'Nieobsługiwana wersja reguł silnika.')
   }
   const adventure = replay.adventure?.configuration

@@ -1,4 +1,5 @@
 import { Archive, Circle, Crosshair, DoorOpen, Droplets, Flame, Heart, HelpCircle, Layers3, RotateCcw, Shield, Shirt, Skull, Sparkles, Sword, Swords, TriangleAlert, UserRound, Zap, type LucideIcon } from 'lucide-react'
+import { controlNames } from '../engine/combat'
 import { cardSteps, statusLabels } from '../engine/effects'
 import type { Card, CombatStep, Item, Rarity, RoomKind, Slot, Status, Statuses } from '../engine/types'
 import { Hint } from './Hint'
@@ -11,7 +12,7 @@ export const roomLabels: Record<RoomKind, string> = {
   entrance: 'Wejście', battle: 'Walka', rest: 'Odpoczynek', empty: 'Pusta komnata', boss: 'Finał', chest: 'Skrzynia', npc: 'NPC', trap: 'Pułapka', event: 'Wydarzenie',
 }
 const stepIcons: Record<CombatStep['kind'], LucideIcon> = { attack: Sword, breakBlock: Shield, block: Shield, heal: Heart,
-  draw: Layers3, energy: Zap, status: Droplets, counter: RotateCcw, cleanse: Droplets, summon: UserRound }
+  draw: Layers3, energy: Zap, status: Droplets, counter: RotateCcw, cleanse: Droplets, summon: UserRound, stun: Zap, interrupt: Crosshair, redirect: RotateCcw }
 const statusIcons = { poison: Droplets, weak: Sword, exposed: Crosshair, might: Zap, regeneration: Heart }
 
 export function statusDescription(status: Status, amount: number, turns: number) {
@@ -66,16 +67,19 @@ export function stepText(step: CombatStep, stats = { attack: 0, defense: 0 }): s
       const damage = step.hits && step.hits > 1
         ? stats.attack ? `${first} + ${step.hits - 1} × ${step.amount}` : `${step.hits} × ${step.amount}`
         : first
-      return `Atak ${damage}${step.piercing ? ' · omija blok' : ''}${area}`
+      return `Atak ${damage}${step.piercing ? ' · omija blok' : ''}${step.target === 'objective' ? ' · cel poboczny' : area}`
     }
     case 'breakBlock': return `Usuń do ${step.amount} obrony${area}`
-    case 'block': return `${step.amount + stats.defense} obrony`
+    case 'block': return `${step.amount + stats.defense} obrony${step.target === 'ally' ? ' dla sojusznika' : ''}`
     case 'heal': return `+${step.amount} PŻ${step.target === 'injured' ? ' rannemu wrogowi' : ''}`
     case 'draw': return `Dobierz ${step.amount}`
     case 'energy': return `+${step.amount} energii`
     case 'counter': return `${step.amount} kontry`
     case 'cleanse': return 'Oczyszczenie'
-    case 'status': return `${statusLabels[step.status]} ${step.amount} · ${step.duration} t.${step.target === 'self' ? ' · sobie' : area}`
+    case 'status': return `${statusLabels[step.status]} ${step.amount} · ${step.duration} t.${step.target === 'self' ? ' · sobie' : step.target === 'ally' ? ' · sojusznikowi' : area}`
+    case 'interrupt':
+    case 'stun':
+    case 'redirect': return controlNames[step.kind]
     case 'summon': return 'Wezwanie pomocy'
   }
 }

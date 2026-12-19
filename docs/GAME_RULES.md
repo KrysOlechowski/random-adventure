@@ -33,6 +33,16 @@ Oferta obejmuje do trzech zgodnych opcji na kopię. Biblioteka pozwala zwiększy
 
 Przy oznaczonej karcie na ręce wybierz **Poświęć**, sprawdź efekt i zatwierdź decyzję. Poświęcenie kosztuje 0 energii i można je wykonać raz na walkę. Zużyta kopia wraz z ulepszeniami znika do końca wyprawy. Talia musi nadal mieć co najmniej trzy karty, w tym atak i obronę. Akumulator dostajesz w Dyżurce, a Deszcz ługu może pojawić się wśród nagród po walce.
 
+### Współpraca i zakłócanie
+
+Przeciwnicy ogłaszają leczenie, osłanianie, wzmacnianie, posiłki i przygotowanie specjalnych ataków. Osłona sojusznika działa w najbliższej turze bohatera. Leczenie i rozkazy wsparcia w stacji pomp mają ograniczoną liczbę użyć, po której wróg przechodzi do zapowiedzianego ataku zastępczego. Przywołujący wzywa pomoc raz na walkę, jeśli na planszy jest miejsce.
+
+Karta pokazuje szansę i skutek dla wskazanego wroga. **Przerwanie** odwołuje zapowiedzianą akcję specjalną. **Ogłuszenie** odwołuje najbliższą akcję i działa na przeciwników poniżej poziomu 5. **Przekierowanie** zmienia cel pierwszego ciosu na wskazanego sojusznika napastnika i ogranicza ten cios do 10 obrażeń przed obroną. Kolejne ciosy są rozliczane zgodnie z zamiarem. Każdy wróg pozwala na jedną próbę zakłócenia w walce, także jeśli próba się nie powiedzie.
+
+### Cele poboczne
+
+Panel pokazuje termin, zagrożoną postać lub obiekt, zadanie i jego konsekwencje. W Bramie nocnej zmiany trzeba osłonić Igę przez dwie tury wrogów. W Hali przekaźnika trzeba pokonać operatora przed końcem drugiej tury. W Windzie konserwacyjnej można odwołać uderzenie tłoka albo wcześniej pokonać automat. Wygrana walka wypłaca dodatkowe złoto za zrealizowany cel. Gdy Iga ucieknie, walka trwa dalej.
+
 ### Ataki, obrona i zamiary
 
 - Każde zwykłe trafienie zużywa obronę, a nadwyżka odejmuje PŻ. Przebicie odejmuje PŻ i zostawia obronę. Niszczenie obrony odejmuje ją do zera. Jeśli występuje przed atakiem na tej samej karcie, atak użyje już zmniejszonej obrony.

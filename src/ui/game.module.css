@@ -186,6 +186,11 @@
 .stageHeader > span, .combatFooter > span { color: var(--muted); font-size: 12px; }
 .stageHeader b { color: #f0dfc0; }
 .combat { height: 100%; overflow: auto; display: grid; grid-template-rows: auto minmax(166px, 1fr) auto auto auto; }
+.combat[data-objective=true] { grid-template-rows: auto auto minmax(166px, 1fr) auto auto auto; }
+.battleObjective { display: grid; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 12px; }
+.battleObjective strong { color: var(--accent-light); }
+.battleObjective small { color: var(--muted); font-size: 11px; }
+
 .arena {
   min-height: 0;
   display: grid;

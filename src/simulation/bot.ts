@@ -1,6 +1,7 @@
-import { focus, hasUses, noDraw, resolveCard, resolveEnemyPhase, sacrificeCard } from '../engine/combat.ts'
+import { type CombatEvent, focus, hasUses, noDraw, resolveCard, resolveEnemyPhase, sacrificeCard } from '../engine/combat.ts'
 import { cardSteps, hasStep } from '../engine/effects.ts'
 import { next } from '../engine/random.ts'
+import { resolveObjective } from '../engine/objectives.ts'
 import type { Action, Card, Item } from '../engine/types.ts'
 import { makeExpeditionPolicy, type ExpeditionDecision } from './expedition-policy.ts'
 import { estimateCombat, planTurn, statusValue, type TurnPlan } from './turn-planner.ts'
@@ -31,6 +32,9 @@ function cardValue(card: Card, power: Power) {
       case 'counter': return value + power.attack * step.amount * .75 / scale
       case 'status': return value + step.amount * step.duration * area * (step.status === 'poison' ? 1.02 : .61) / scale
       case 'cleanse': return value + power.defense * 2.2 / scale
+      case 'interrupt':
+      case 'stun':
+      case 'redirect': return value + step.chance * .038 / scale
       case 'energy': return value + 2.5 * (step.amount - card.cost)
       case 'draw': return value + 1.6 * step.amount / scale
     }
@@ -64,17 +68,28 @@ function combatAction(view: View, combat: CombatView, power: Power, quietTurns: 
     hp === 0 ? 0 : combat.foes.some(foe => foe.hp > 0) ? 1 : 2
   let best: { rank: number; score: number; action: Action } = { rank: rank(baseline), score: 0, action: { type: 'endTurn' } }
 
-  function consider(after: typeof state, hp: number, cost: number, extra: number, action: Action) {
+  function consider(after: typeof state, hp: number, cost: number, extra: number, action: Action, control?: CombatEvent) {
     const won = after.foes.every(foe => !foe.hp)
     const resolved = won ? { hp, combat: after } : resolveEnemyPhase(forecast, hp, after, view.maxHp)
-    const offense = (baselineThreat - opposition(resolved.combat)) * power.attack
-      + (initialThreat - opposition(after)) * power.attack * .28
-    const protection = (resolved.hp - baseline.hp) * power.defense * risk * 1.45
-    const status = statusValue(baseline.combat.effects, baseline.hp, view.maxHp)
-      - statusValue(resolved.combat.effects, resolved.hp, view.maxHp)
-    const progress = offense > 0 ? 1 + Math.max(0, quietTurns - 2) * .55 : 1
-    const score = offense * progress + protection + status + extra - Math.max(.15, cost - .25) * 1.13
-    const outcome = rank(resolved)
+    const failure = control?.chance && control.chance < 100 && !won ? resolveEnemyPhase(forecast, hp, {
+      ...after, foes: after.foes.map(foe => foe.key === control.target ? { ...foe, control: undefined } : foe),
+    }, view.maxHp) : resolved
+    const chance = (control?.chance ?? 100) / 100
+    function value(result: typeof resolved) {
+      const offense = (baselineThreat - opposition(result.combat)) * power.attack
+        + (initialThreat - opposition(after)) * power.attack * .28
+      const protection = (result.hp - baseline.hp) * power.defense * risk * 1.45
+      const status = statusValue(baseline.combat.effects, baseline.hp, view.maxHp)
+        - statusValue(result.combat.effects, result.hp, view.maxHp)
+      const progress = offense > 0 ? 1 + Math.max(0, quietTurns - 2) * .55 : 1
+      const objective = resolveObjective(result.combat, result.hp)
+      const reward = result.hp && state.objective?.status === 'active' && objective
+        ? objective.goal.gold * (objective.status === 'success' ? .8 : objective.status === 'active' ? .35 : 0) : 0
+      return offense * progress + protection + status + reward
+    }
+    const score = (resolved === failure ? value(resolved) : value(resolved) * chance + value(failure) * (1 - chance))
+      + extra - Math.max(.15, cost - .25) * 1.13
+    const outcome = Math.min(rank(resolved), rank(failure))
     if (outcome > best.rank || outcome === best.rank && score > best.score) best = { rank: outcome, score, action }
   }
 
@@ -85,14 +100,16 @@ function combatAction(view: View, combat: CombatView, power: Power, quietTurns: 
       const targets = steps.some(step => step.target === 'target') ? combat.foes.map(foe => foe.key) : [combat.target]
       for (const target of targets) {
         const aimed = { ...state, target }
+        let control: CombatEvent | undefined
+        const report = steps.some(step => 'chance' in step) ? (event: CombatEvent) => { if (event.chance) control = event } : undefined
         const after = sacrifice ? sacrificeCard(combat.hand, hero, aimed, card.key, card, view.stats, noDraw)!
-          : resolveCard(combat.hand, hero, aimed, card.key, view.stats, noDraw, undefined, false, card)!
+          : resolveCard(combat.hand, hero, aimed, card.key, view.stats, noDraw, report, false, card, false, () => true)!
         const draw = steps.reduce((amount, step) => amount + (step.kind === 'draw' ? step.amount : 0), 0)
         const resource = (after.combat.energy > 0 ? 2.15 * Math.min(draw, combat.drawCount + combat.drawableDiscard) : 0)
           + (after.combat.hand.length ? 3.25 * Math.max(0, after.combat.energy - state.energy) : 0)
         const cost = sacrifice ? view.room.kind === 'boss' ? 2 : 16 : card.cost
         consider(after.combat, after.hp, cost, resource,
-          target === state.target ? { type: sacrifice ? 'sacrifice' : 'play', key: card.key } : { type: 'target', key: target })
+          target === state.target ? { type: sacrifice ? 'sacrifice' : 'play', key: card.key } : { type: 'target', key: target }, control)
       }
     }
   }
