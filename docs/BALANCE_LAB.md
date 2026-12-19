@@ -25,6 +25,16 @@ Jednocześnie działa jedno zadanie na serwer. Limit wynosi 512 wypraw na warian
 
 Każde zadanie zapisuje `reports/experiments/<id>/summary.json` z datą, statusem, zmienionymi parametrami, efektywną konfiguracją, politykami, seedami i agregatami. Jeśli wybrano porównanie, zapis obejmuje także konfigurację bazową. Do histogramów i tabel panel korzysta z gotowych agregatów. Nie powstają pełne dzienniki komend. Raporty eksperymentów są ignorowane przez Git. Data starszego raportu zastępczo pochodzi z czasu modyfikacji pliku.
 
+## Historia i porównania
+
+Zakładka **Historia** pokazuje lokalne eksperymenty, w tym anulowane i przerwane. Możesz wyszukiwać po nazwie, notatce, wyprawie, strategii lub parametrze, filtrować po statusie i wersji wyprawy oraz zmieniać kolejność listy. **Użyj konfiguracji** wypełnia formularz do edycji. **Ponów na tych samych seedach** uruchamia zapisane warianty i zapisuje osobny raport z odnośnikiem do źródła. Powtórzenie używa aktualnie uruchomionego silnika i zapisanej konfiguracji. W starszych raportach 4B bez jawnej listy seedów powtórzenie korzysta z zapisanego początku zakresu i generatora scenariuszy.
+
+Wybierz od dwóch do pięciu wpisów, kliknij **Porównaj wybrane** i wskaż punkt odniesienia. Tabela dotyczy serii eksperymentalnych. Wygrywalność i odsetek osiągnięcia limitu planera mają różnice w punktach procentowych. Dla pozostałych średnich panel pokazuje też zmianę względną, gdy wartość odniesienia jest niezerowa. Liczebność przy każdej mierze wskazuje jej próbę. Rozkłady używają wspólnych przedziałów i pokazują procent próby w każdym przedziale.
+
+Porównanie zgodności obejmuje wyprawę, wersję, zapisane reguły silnika, strategię, polityki, seedy, liczebności i parametry. Pary łączone są według identyfikatora wyprawy oraz pełnej trójki seedów mapy, walki i bota. Zduplikowane klucze omijamy. Do porównania wyników i różnic trafiają pary zakończone po obu stronach zwycięstwem lub porażką. Miara PŻ przed bossem wymaga dotarcia do finału po obu stronach, a sparowana długość walk jest średnią na wyprawę. Wyniki opisują porównane konfiguracje. Wpływ pojedynczej zmiany wymaga kontrolowanego eksperymentu.
+
+Raporty 4B pozostają dostępne do porównania zbiorczego. Nowe próby zapisują w `experimentTrials` kompaktowy wynik wyprawy z seedami i metrykami, potrzebny do parowania i wspólnych histogramów. Pełny JSON można pobrać z historii. CSV zawiera miary, liczebności i różnice. Krótki Markdown zawiera parametry, najważniejsze wyniki, zgodność seedów i ograniczenia. Panel generuje go lokalnie i pozwala także skopiować go do schowka.
+
 ## Źródła
 
 | Plik | Zakres |
@@ -62,4 +72,4 @@ npm run test:e2e
 BALANCE_LAB_VISUAL_CHECK=1 npm run test:e2e -- tests/balance-lab.spec.ts --output=test-results/balance-lab-visual
 ```
 
-Ostatnie polecenie sprawdza istniejące raporty `quality-3c/main` i `quality-3c/prepare-default` oraz zapisuje zrzuty 1280, 1440 i 1920 px. Testy `lab-experiment.spec.ts` uruchamiają krótkie rzeczywiste próby, sprawdzają anulowanie i ponowny odczyt. Etap 4C obejmuje rozwinięcie porównań historycznych. Interaktywne odtwarzanie, import prób ludzkich i optymalizacja pozostają w planie dalszego rozwoju.
+Ostatnie polecenie sprawdza istniejące raporty `quality-3c/main` i `quality-3c/prepare-default` oraz zapisuje zrzuty 1280, 1440 i 1920 px. Testy `lab-experiment.spec.ts` uruchamiają krótkie rzeczywiste próby, sprawdzają anulowanie i ponowny odczyt. Interaktywne odtwarzanie, import prób ludzkich i optymalizacja pozostają w planie dalszego rozwoju.

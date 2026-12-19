@@ -131,12 +131,12 @@ function reportApi() {
           if (!filenames.has(basename(path)) || path.split('/').some(part => !part || part === '..' || part === '.')
               || path.includes('\\')) return send(400, { problem: 'Nieprawidłowa ścieżka do raportu.' })
           const { file, ...report } = await load(path)
-          const { experimentAnalysis, experiment, ...data } = report.data
+          const { experimentAnalysis, experimentTrials, experiment, ...data } = report.data
           const key = query.get('group')
           if (!key) {
             report.cardNames = await getCardNames(report)
             if (report.kind !== 'balance') {
-              const { effective, baseline, ...metadata } = fields(experiment)
+              const { effective, baseline, seedTriples, ...metadata } = fields(experiment)
               return send(200, { ...report, data: { ...data, ...(experiment && { experiment: metadata }) } })
             }
             try {

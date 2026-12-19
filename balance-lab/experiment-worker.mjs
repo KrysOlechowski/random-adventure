@@ -2,13 +2,15 @@ import { parentPort, workerData } from 'node:worker_threads'
 import { run, scenarios } from '../src/simulation/run.ts'
 import { round } from '../src/simulation/statistics.ts'
 import { describeRuns, monitor } from '../scripts/quality-experiments.mjs'
+import { compactTrial } from './history-data.ts'
 import { analyzeRuns, readReport } from './report.ts'
 
 const { base, variant, metadata, cancellation } = workerData
 const { input, policies, total } = metadata
 const cancel = new Int32Array(cancellation)
 const started = performance.now()
-const plan = scenarios(input.seed, input.trials, [input.strategy]).map(scenario => ({ ...scenario, ...policies }))
+const seeds = metadata.seedTriples ?? scenarios(input.seed, input.trials, [input.strategy])
+const plan = seeds.map(({ map, combat, bot }) => ({ map, combat, bot, strategy: input.strategy, ...policies }))
 const definitions = input.compare ? [['Bazowa', base], ['Eksperymentalna', variant]] : [['Eksperymentalna', variant]]
 const rows = new Map(definitions.map(([label]) => [label, []]))
 const runtimes = new Map(definitions.map(([label]) => [label, 0]))
@@ -89,6 +91,8 @@ document.experimentAnalysis = Object.fromEntries(report.groups.map(group => {
   const samples = trials.slice(0, 8).map(row => ({ map: row.result.scenario.map, rooms: row.rooms }))
   return [group.key, analyzeRuns(group, trials.map(row => row.result), samples)]
 }))
+document.experimentTrials = Object.fromEntries([...rows].map(([label, trials]) =>
+  [label, trials.map(row => compactTrial(row.result))]))
 document.elapsedMs = Math.round(performance.now() - started)
 document.experiment.elapsedMs = document.elapsedMs
 parentPort.postMessage({ type: 'finished', document })

@@ -1,5 +1,13 @@
 # Status projektu
 
+## Etap 4C zakończony · historia i porównania
+
+Zakładka **Historia** udostępnia wyszukiwanie, filtry, sortowanie, edycję nazwy i notatki oraz otwieranie zapisanych wyników. Konfigurację można wczytać do formularza lub ponowić zadanie na zapisanych seedach pod nowym identyfikatorem. Porównanie obejmuje od dwóch do pięciu serii eksperymentalnych, z wyborem punktu odniesienia, tabelą różnic, zgodnością konfiguracji i histogramami o wspólnych przedziałach. Eksport obejmuje pełny JSON, CSV i zwięzły Markdown do pobrania lub skopiowania. [Instrukcja i zasady porównywania](BALANCE_LAB.md)
+
+**Weryfikacja.** Przeszły buildy gry i panelu, 96 testów Vitest oraz 19 Playwright. Próby stacji pomp v2 po cztery wyprawy sprawdziły cztery zgodne trójki seedów od `830600` oraz zero wspólnych z zakresem od `830620`. Powtórzenie wariantu ×1,5 złota zachowało seedy i wyniki jednostkowe pod nowym identyfikatorem. Sprawdzono filtrowanie, zgodność wartości z raportem, eksport, schowek i odczyt wcześniejszych raportów. Zrzuty przy 1440 px zapisano lokalnie w `test-results/balance-lab-4c-screenshots/`.
+
+**Zakres danych.** Raporty 4B bez pomiarów jednostkowych wspierają porównania zbiorcze. Pary i wspólne histogramy wykorzystują kompaktowe wyniki zapisane przez 4C. Wersja reguł pozostaje nieznana dla raportów, które jej nie zapisały.
+
 ## Etap 4B zakończony · lokalne eksperymenty
 
 Zakładka **Eksperymenty** uruchamia istniejący runner w wątku Node. Można dobrać strategię, polityki, seedy i zmienić parametry ekonomii, bohatera, zwykłych wrogów i bossa. Panel pokazuje wykonane wyprawy, czas i status, pozwala anulować zadanie oraz otworzyć zapisany raport w zakładkach analitycznych. Konfiguracje prób są izolowane w pamięci. Raporty zapisują efektywną konfigurację i seedy bez pełnego dziennika komend. [Instrukcja i format raportów](BALANCE_LAB.md)

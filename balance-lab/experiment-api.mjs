@@ -1,8 +1,10 @@
 import { randomInt, randomUUID } from 'node:crypto'
-import { mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { mkdir, readFile, readdir, realpath, rename, writeFile } from 'node:fs/promises'
+import { join, relative, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { Worker } from 'node:worker_threads'
+import { rulesVersion } from '../src/engine/replay.ts'
+import { aggregate, variant } from './history-data.ts'
 import { applyOverrides, effectivePolicies, maxTrials, parameters, seedSpace, validateExperiment } from './experiment.ts'
 
 const keyFor = config => config.id + '@' + config.version
@@ -53,11 +55,46 @@ export function experimentApi({ reports, workspace }) {
   let active
   let recent
 
-  async function persist(document) {
-    const path = join(reports, reportPath(document.experiment.id))
-    const temporary = path + '.tmp'
+  async function persist(document, path = join(reports, reportPath(document.experiment.id))) {
+    const temporary = path + '.' + randomUUID() + '.tmp'
     await writeFile(temporary, JSON.stringify(document, null, 2) + '\n')
     await rename(temporary, path)
+  }
+
+  async function saved(id) {
+    if (!idPattern.test(id ?? '')) throw new RequestError(400, 'Nieprawidłowy identyfikator eksperymentu.')
+    try {
+      const file = await realpath(join(reports, reportPath(id)))
+      const within = relative(await realpath(reports), file)
+      if (within !== reportPath(id).split('/').join(sep)) throw new RequestError(404, 'Raport jest niedostępny.')
+      const document = JSON.parse(await readFile(file, 'utf8'))
+      if (document.experiment?.id !== id) throw new RequestError(422, 'Niezgodny identyfikator w raporcie.')
+      if (['running', 'cancelling'].includes(document.experiment.status) && active?.document.experiment.id !== id) {
+        document.experiment.status = 'interrupted'
+      }
+      return { file, document }
+    } catch (error) {
+      if (error.code === 'ENOENT') throw new RequestError(404, 'Raport jest niedostępny.')
+      throw error
+    }
+  }
+
+  async function history() {
+    const directories = await readdir(join(reports, 'experiments'), { withFileTypes: true })
+      .catch(error => { if (error.code === 'ENOENT') return []; throw error })
+    const entries = await Promise.all(directories.filter(entry => entry.isDirectory() && idPattern.test(entry.name)).map(async entry => {
+      try {
+        const { document } = await saved(entry.name)
+        const { experiment, adventure } = document
+        const score = aggregate(document, 'win')
+        return { ...publicJob(experiment), comparison: undefined, adventure, input: experiment.input,
+          note: experiment.note, changed: experiment.changed, policies: experiment.policies, engineVersion: experiment.engineVersion,
+          winRate: score.value, completedVariant: document.production?.[variant]?.all?.simulations }
+      } catch {
+        return { id: entry.name, problem: 'Nie udało się odczytać raportu.' }
+      }
+    }))
+    return entries
   }
 
   function progress() {
@@ -83,15 +120,21 @@ export function experimentApi({ reports, workspace }) {
       elapsedMs: Math.round(performance.now() - job.started), error: 'Proces symulacji zakończył się bez kompletnego raportu.' } })
   }
 
-  async function start(payload) {
+  async function start(payload, source) {
     if (active) throw new RequestError(409, 'Inny eksperyment jest już w toku.')
-    const configs = await adventures(configDirectory)
-    const base = configs.find(config => keyFor(config) === payload?.adventure)
+    const configs = source ? [] : await adventures(configDirectory)
+    const base = source ? source.baseline ?? source.effective : configs.find(config => keyFor(config) === payload?.adventure)
     if (!base) throw new RequestError(400, 'Nieznana wyprawa lub wersja.')
     let input, variant
     try {
-      input = validateExperiment(base, payload)
-      variant = applyOverrides(base, input.overrides)
+      input = source && !source.baseline ? { ...validateExperiment(base, { ...payload, overrides: {} }), overrides: source.input.overrides }
+        : validateExperiment(base, payload)
+      variant = source?.effective ?? applyOverrides(base, input.overrides)
+      if (source && input.compare && !source.baseline) throw new Error('Zapis nie zawiera konfiguracji bazowej.')
+      if (source?.seedTriples && (source.seedTriples.length !== input.trials || source.seedTriples.some(triple =>
+        ![triple.map, triple.combat, triple.bot].every(seed => Number.isInteger(seed) && seed >= 0 && seed < seedSpace)))) {
+        throw new Error('Zapis zawiera niezgodny zestaw seedów.')
+      }
     } catch (error) {
       throw new RequestError(400, error.message)
     }
@@ -100,7 +143,9 @@ export function experimentApi({ reports, workspace }) {
     const date = new Date().toISOString()
     const experiment = {
       id, date, name: input.name || 'Eksperyment ' + id.slice(0, 8), status: 'running', input,
-      policies: effectivePolicies(input), changed: Object.entries(input.overrides).map(([key, value]) => ({
+      policies: source?.policies ?? effectivePolicies(input), engineVersion: rulesVersion,
+      ...(source && { repeatedFrom: source.id, seedTriples: source.seedTriples }),
+      changed: source?.changed ?? Object.entries(input.overrides).map(([key, value]) => ({
         key, label: parameters(base)[key].label, base: parameters(base)[key].defaultValue, value,
       })),
       effective: variant, ...(input.compare && { baseline: base }),
@@ -143,6 +188,14 @@ export function experimentApi({ reports, workspace }) {
         if (!local(request)) throw new RequestError(403, 'Usługa jest dostępna lokalnie.')
         const url = new URL(request.url, 'http://localhost')
         if (request.method === 'GET') {
+          if (url.pathname === '/history') return send(200, await history())
+          if (url.pathname === '/record') {
+            const { document } = await saved(url.searchParams.get('id'))
+            if (url.searchParams.has('download')) {
+              response.setHeader('Content-Disposition', 'attachment; filename="eksperyment-' + document.experiment.id + '.json"')
+            }
+            return send(200, document)
+          }
           if (url.pathname === '/options') {
             const configs = await adventures(configDirectory)
             return send(200, configs.map(config => ({ key: keyFor(config), id: config.id, version: config.version,
@@ -155,6 +208,26 @@ export function experimentApi({ reports, workspace }) {
         }
         if (request.method === 'POST' && request.headers['content-type'] === 'application/json') {
           if (url.pathname === '/') return send(202, await start(await body(request)))
+          if (url.pathname === '/repeat') {
+            const { id } = await body(request)
+            const { document } = await saved(id)
+            const source = document.experiment
+            if (['running', 'cancelling'].includes(source.status)) throw new RequestError(409, 'Eksperyment jest jeszcze w toku.')
+            return send(202, await start({ ...source.input, name: ('Powtórka · ' + source.name).slice(0, 80) }, source))
+          }
+          if (url.pathname === '/metadata') {
+            const { id, name, note } = await body(request)
+            if (typeof name !== 'string' || !name.trim() || name.length > 80 || typeof note !== 'string' || note.length > 400) {
+              throw new RequestError(400, 'Podaj nazwę do 80 znaków i notatkę do 400 znaków.')
+            }
+            if (active?.document.experiment.id === id) throw new RequestError(409, 'Poczekaj na zapis wyników.')
+            const { file, document } = await saved(id)
+            document.experiment.name = name.trim()
+            document.experiment.note = note.trim()
+            await persist(document, file)
+            if (recent?.id === id) recent = publicJob(document.experiment)
+            return send(200, { name: document.experiment.name, note: document.experiment.note })
+          }
           if (url.pathname === '/cancel') {
             const payload = await body(request)
             if (!active || active.finishing || !idPattern.test(payload?.id ?? '') || payload.id !== active.document.experiment.id) {

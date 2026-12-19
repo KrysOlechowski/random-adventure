@@ -3,7 +3,7 @@ import type { Action, Adventure, Game, Seeds } from './types.ts'
 
 const formatVersion = 1
 // Bump when command resolution, generation or RNG changes incompatibly.
-const rulesVersion = 1
+export const rulesVersion = 1
 
 type ReplayStart = { kind: 'seeds'; seeds: Seeds } | { kind: 'snapshot'; game: Game }
 type ReplaySource = { kind: 'player' | 'diagnostic' }

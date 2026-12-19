@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Activity, Beaker, Compass, FlaskConical, Layers, LayoutDashboard, RefreshCw, ShieldCheck, Swords, Wallet } from 'lucide-react'
+import { Activity, Beaker, Compass, FlaskConical, History as HistoryIcon, Layers, LayoutDashboard, RefreshCw, ShieldCheck, Swords, Wallet } from 'lucide-react'
 import type { CatalogEntry, Report, RunResponse } from './report'
 import { Experiments } from './experiments'
-import { statusLabels } from './experiment'
-import { Dashboard, tabs, type Tab } from './panels'
+import { History } from './history'
+import { statusLabels, type ExperimentInput, type ExperimentJob } from './experiment'
+import { Dashboard, tabs } from './panels'
 import './styles.css'
 
 async function get<T>(signal: AbortSignal, query: Record<string, string> = {}) {
@@ -29,8 +30,8 @@ function useData<T>(load: (signal: AbortSignal) => Promise<T>, key: string, enab
   return enabled && state.key === key ? state : {}
 }
 
-const icons = [LayoutDashboard, Swords, Layers, Wallet, Compass, ShieldCheck, Beaker]
-const navigation = [...tabs, 'Eksperymenty'] as const
+const icons = [LayoutDashboard, Swords, Layers, Wallet, Compass, ShieldCheck, Beaker, HistoryIcon]
+const navigation = [...tabs, 'Eksperymenty', 'Historia'] as const
 const dateFormat = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'short', timeStyle: 'short' })
 const reportLabel = (entry: CatalogEntry) => {
   const title = entry.experiment ? 'Eksperyment' : entry.kind === 'quality' ? 'Diagnostyka 3C'
@@ -47,8 +48,11 @@ function App() {
   const [worldChoice, setWorld] = useState('')
   const [pathChoice, setPath] = useState('')
   const [groupChoice, setGroup] = useState('')
-  const [tab, setTab] = useState<Tab | 'Eksperymenty'>('Przegląd')
+  const [tab, setTab] = useState<typeof navigation[number]>('Przegląd')
   const [visitedExperiments, setVisitedExperiments] = useState(false)
+  const [visitedHistory, setVisitedHistory] = useState(false)
+  const [draft, setDraft] = useState<ExperimentInput>()
+  const [repeated, setRepeated] = useState<ExperimentJob>()
   const refreshCatalog = useCallback(() => setRefresh(previous => previous + 1), [])
   const catalog = useData<CatalogEntry[]>(signal => get(signal), String(refresh))
   const entries = catalog.value ?? []
@@ -70,6 +74,12 @@ function App() {
   const busy = !catalog.value && !catalog.error || Boolean(path && !report && !reportState.error)
 
   const experimenting = tab === 'Eksperymenty'
+  const historical = tab === 'Historia'
+  function showExperiments() {
+    setVisitedExperiments(true)
+    setTab('Eksperymenty')
+    window.scrollTo(0, 0)
+  }
 
   function openExperiment(path: string) {
     const entry = entries.find(entry => entry.path === path)
@@ -85,7 +95,7 @@ function App() {
       <div className="brand"><div className="brand-icon"><FlaskConical size={21} /></div><div><strong>Balance Lab</strong><span>Random Adventure</span></div></div>
       <nav aria-label="Sekcje analityczne">{navigation.map((name, index) => {
         const Icon = icons[index]
-        return <button key={name} onClick={() => { setTab(name); if (name === 'Eksperymenty') setVisitedExperiments(true) }} aria-current={tab === name ? 'page' : undefined}><Icon size={17} />{name}</button>
+        return <button key={name} onClick={() => { setTab(name); if (name === 'Eksperymenty') setVisitedExperiments(true); if (name === 'Historia') { setVisitedHistory(true); refreshCatalog() } }} aria-current={tab === name ? 'page' : undefined}><Icon size={17} />{name}</button>
       })}</nav>
       <div className="sidebar-footer"><Activity size={16} /> Analiza lokalna</div>
     </aside>
@@ -102,14 +112,17 @@ function App() {
         <button className="refresh" onClick={refreshCatalog}><RefreshCw size={15} />Odśwież</button>
       </header>
       <main>
-        <div className="page-heading"><div><h1>{tab}</h1>{!experimenting && report && <p>{worldName(report.id)} <span>·</span> v{report.version} <span>·</span> {report.kind === 'quality' ? report.data.experiment ? 'Eksperyment' : 'Diagnostyka symulacji' : 'Raport balansu'}</p>}</div>
-          {!experimenting && group && report?.kind === 'quality' && <label>Seria<select value={group.key} onChange={event => setGroup(event.target.value)}>
+        <div className="page-heading"><div><h1>{tab}</h1>{!experimenting && !historical && report && <p>{worldName(report.id)} <span>·</span> v{report.version} <span>·</span> {report.kind === 'quality' ? report.data.experiment ? 'Eksperyment' : 'Diagnostyka symulacji' : 'Raport balansu'}</p>}</div>
+          {!experimenting && !historical && group && report?.kind === 'quality' && <label>Seria<select value={group.key} onChange={event => setGroup(event.target.value)}>
             <optgroup label="Rzeczywista wyprawa">{report.groups.filter(row => row.section === 'production').map(row => <option key={row.key} value={row.key}>{row.name}</option>)}</optgroup>
             <optgroup label="Scenariusze syntetyczne">{report.groups.filter(row => row.section === 'synthetic').map(row => <option key={row.key} value={row.key}>Syntetyczny · {row.name}</option>)}</optgroup>
           </select></label>}
         </div>
-        {visitedExperiments && <div hidden={!experimenting}><Experiments onOpen={openExperiment} onSaved={refreshCatalog} /></div>}
-        {tab !== 'Eksperymenty' && <>
+        {visitedExperiments && <div hidden={!experimenting}><Experiments onOpen={openExperiment} onSaved={refreshCatalog} draft={draft} repeated={repeated} /></div>}
+        {visitedHistory && <div hidden={!historical}><History refresh={refresh} onSaved={refreshCatalog} onOpen={openExperiment}
+          onReuse={input => { setDraft(input); showExperiments() }}
+          onRepeat={job => { setRepeated(job); showExperiments() }} /></div>}
+        {tab !== 'Eksperymenty' && tab !== 'Historia' && <>
         {(catalog.error || reportState.error) && <div className="notice error" role="alert">{catalog.error ?? reportState.error}</div>}
         {busy && <div className="notice" role="status">Ładowanie raportów…</div>}
         {catalog.value && !entries.length && <div className="notice">Brak raportów. Umieść raport w katalogu <code>reports/</code> i kliknij „Odśwież”.</div>}

@@ -4,7 +4,7 @@ import { combatPolicies, expeditionPolicies, strategies, type Strategy } from '.
 import { maxTrials, seedSpace, statusLabels, strategyDescriptions,
   type Comparison, type ExperimentAdventure, type ExperimentInput, type ExperimentJob, type Parameter } from './experiment'
 
-async function request<T>(path = '', payload?: unknown, signal?: AbortSignal): Promise<T> {
+export async function request<T>(path = '', payload?: unknown, signal?: AbortSignal): Promise<T> {
   const response = await fetch('/api/experiments' + path, { signal,
     ...(payload !== undefined && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }),
   })
@@ -41,7 +41,9 @@ export function ExperimentComparison({ rows }: { rows: Comparison[] }) {
   </section>
 }
 
-export function Experiments({ onOpen, onSaved }: { onOpen: (path: string) => void; onSaved: () => void }) {
+export function Experiments({ onOpen, onSaved, draft, repeated }: {
+  onOpen: (path: string) => void; onSaved: () => void; draft?: ExperimentInput; repeated?: ExperimentJob
+}) {
   const progressPanel = useRef<HTMLElement>(null)
   const scrollToProgress = useRef(false)
   const [available, setAvailable] = useState<ExperimentAdventure[]>()
@@ -103,6 +105,29 @@ export function Experiments({ onOpen, onSaved }: { onOpen: (path: string) => voi
     }
   }, [starting])
 
+  useEffect(() => {
+    if (!draft) return
+    setChoice(draft.adventure)
+    setName(draft.name)
+    setTrials(String(draft.trials))
+    setSeed(String(draft.seed))
+    setStrategy(draft.strategy)
+    setCombat(draft.combatPolicy)
+    setExpedition(draft.expeditionPolicy)
+    setCompare(draft.compare)
+    setValues(Object.fromEntries(Object.entries(draft.overrides).map(([key, value]) => [key, String(value)])))
+    setError('')
+  }, [draft])
+
+  useEffect(() => {
+    if (repeated) {
+      scrollToProgress.current = true
+      setJob(repeated)
+    }
+  }, [repeated])
+
+  const unavailableDraft = Boolean(choice && available && !available.some(config => config.key === choice))
+
   function resetParameter(key: Parameter) {
     setValues(previous => {
       const updated = { ...previous }
@@ -113,7 +138,7 @@ export function Experiments({ onOpen, onSaved }: { onOpen: (path: string) => voi
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (busy || !adventure) return
+    if (busy || !adventure || unavailableDraft) return
     setPending(true)
     setError('')
     try {
@@ -172,13 +197,14 @@ export function Experiments({ onOpen, onSaved }: { onOpen: (path: string) => voi
     {job?.comparison && <ExperimentComparison rows={job.comparison} />}
     {!adventure ? <div className="notice">{available || error ? 'Brak dostępnych konfiguracji wypraw.' : 'Ładowanie konfiguracji wypraw…'}</div> :
       <form onSubmit={submit}>
+        {unavailableDraft && <p className="notice">Wybrana wersja wyprawy nie jest aktywna. Wybierz dostępną wersję albo użyj opcji ponowienia z historii.</p>}
         <fieldset disabled={busy} className="panel form-panel">
           <legend>Konfiguracja próby</legend>
           <div className="experiment-form">
-            <label>Wyprawa eksperymentu<select value={adventure.key} onChange={event => {
+            <label>Wyprawa eksperymentu<select value={unavailableDraft ? choice : adventure.key} onChange={event => {
               setChoice(event.target.value)
               setValues({})
-            }}>{available?.map(config => <option key={config.key} value={config.key}>{config.name} · v{config.version}</option>)}</select></label>
+            }}>{unavailableDraft && <option value={choice} disabled>{choice} · niedostępna</option>}{available?.map(config => <option key={config.key} value={config.key}>{config.name} · v{config.version}</option>)}</select></label>
             <label>Nazwa eksperymentu<input value={name} onChange={event => setName(event.target.value)} maxLength={80} placeholder="Opcjonalna" /></label>
             <label>Symulacje na wariant<input type="number" required min={1} max={maxTrials} value={trials} onChange={event => setTrials(event.target.value)} /></label>
             <div className="seed-field"><label>Początkowy seed<input type="number" required min={0} max={maxSeed} value={seed} onChange={event => setSeed(event.target.value)} /></label>
@@ -227,7 +253,7 @@ export function Experiments({ onOpen, onSaved }: { onOpen: (path: string) => voi
         </div>
         <div className="experiment-actions">
           <span>{Number.isInteger(count) && count > 0 ? count * (compare ? 2 : 1) : '—'} symulacji łącznie</span>
-          <button type="submit" className="refresh primary" disabled={busy}><Play size={16} />Uruchom eksperyment</button>
+          <button type="submit" className="refresh primary" disabled={busy || unavailableDraft}><Play size={16} />Uruchom eksperyment</button>
         </div>
       </form>}
   </>
