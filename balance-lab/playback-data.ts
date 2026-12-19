@@ -70,9 +70,10 @@ export function nameAction(action: Action, view: Visible, config: Pick<Adventure
   switch (action.type) {
     case 'start': return 'Wybierz talię: ' + (config.starters.find(deck => deck.id === action.starter)?.name ?? action.starter)
     case 'move': return 'Przejdź: ' + (after?.room.name ?? view.map.find(room => room.id === action.room)?.name ?? action.room)
-    case 'play': {
+    case 'play':
+    case 'sacrifice': {
       const card = view.combat?.hand.find(card => card.key === action.key)
-      return 'Zagraj: ' + (card ? card.name + (card.upgrades.length ? ' +' + card.upgrades.length : '') : 'karta ' + action.key)
+      return (action.type === 'sacrifice' ? 'Poświęć: ' : 'Zagraj: ') + (card ? card.name + (card.upgrades.length ? ' +' + card.upgrades.length : '') : 'karta ' + action.key)
     }
     case 'upgradeCard': {
       const copy = view.reward?.kind === 'upgrade' && view.reward.copies.find(copy => copy.key === action.key)

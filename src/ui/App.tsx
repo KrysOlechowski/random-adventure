@@ -8,11 +8,11 @@ import { Combat } from './Combat'
 import { DungeonMap } from './Map'
 import { InteractionOptions, QuestList, Shop, StoryJournal, WorldEffects } from './Expedition'
 import { Hint } from './Hint'
-import { CardFace, Effects, Health, itemStats, roomIcons, roomLabels, slotInfo } from './pieces'
+import { CardFace, Effects, Health, itemStats, roomIcons, roomLabels, slotInfo, stepText } from './pieces'
 import { Rewards } from './Rewards'
 import styles from './game.module.css'
 
-type Modal = 'map' | 'deck' | 'quest' | 'menu' | 'encounter' | 'shop' | 'help' | 'finale'
+type Modal = 'map' | 'deck' | 'quest' | 'menu' | 'encounter' | 'shop' | 'help' | 'finale' | 'sacrifice'
 const starterIcons = [Sword, Crosshair, Shield]
 const slots = Object.keys(slotInfo) as Slot[]
 
@@ -50,6 +50,8 @@ export default function App() {
   const threat = adventure.rules.threat
   const threatHelp = `Rośnie przy pierwszym wejściu do komnaty. Premia dla wrogów w zwykłych walkach wynosi +${view.threatBonus.hpPercent}% PŻ i +${view.threatBonus.attack} do obrażeń ataku.`
   const [modal, setModal] = useState<Modal | null>(null)
+  const [sacrificeKey, setSacrificeKey] = useState<number | null>(null)
+  const sacrifice = view.combat?.hand.find(card => card.canSacrifice && card.key === sacrificeKey)
   const [newAdventure, setNewAdventure] = useState<string | null>(null)
   useEffect(() => {
     function toggleHelp(event: KeyboardEvent) {
@@ -102,6 +104,7 @@ export default function App() {
       <div className={styles.counters}>
         <Counter Icon={Heart} accent="health" label="Zdrowie" value={`${view.hp} / ${view.maxHp}`} />
         <Counter Icon={Coins} label="Złoto" value={view.gold} />
+        {adventure.rules.maxEnergy !== undefined && <Counter Icon={Zap} label="Energia na turę" value={view.battleRules.energy} />}
         <Counter Icon={MapIcon} label="Komnaty" value={`${view.explored} / ${view.total}`} />
         {threat && <Counter Icon={Flame} accent="threat" label="Zagrożenie" value={view.threat}
           hint={threatHelp} />}
@@ -137,6 +140,7 @@ export default function App() {
 
       <section className={styles.stage} aria-label={view.combat ? 'Plansza walki' : 'Plansza wyprawy'}>
         {view.combat ? <Combat combat={view.combat} finale={view.room.kind === 'boss'} stats={view.stats} log={view.log} play={key => send({ type: 'play', key })}
+          sacrifice={key => { setSacrificeKey(key); open('sacrifice') }}
           target={key => send({ type: 'target', key })} endTurn={() => send({ type: 'endTurn' })} focus={() => send({ type: 'focus' })} />
           : view.reward ? <Rewards key={view.room.id} view={view} adventure={adventure} send={send} />
           : end ? <div className={styles.ending}>
@@ -226,6 +230,20 @@ export default function App() {
       <Objective adventure={adventure} view={view} />
       {view.story ? <StoryJournal story={view.story} /> : view.intro && <p>{view.intro}</p>}
       {expedition && <QuestList expedition={expedition} detailed />}
+    </Overlay>}
+    {modal === 'sacrifice' && sacrifice?.sacrifice && <Overlay title="Poświęcenie karty" close={() => setModal(null)}>
+      <p><strong>{sacrifice.name}</strong> zniknie z talii do końca wyprawy wraz z ulepszeniami.</p>
+      <p>{sacrifice.sacrifice.map(step => stepText(step, view.stats)).join(' · ')}</p>
+      {sacrifice.sacrifice.some(step => step.target === 'target') &&
+        <p>Cel: {view.combat?.foes.find(foe => foe.key === view.combat?.target)?.name}</p>}
+      <p>Koszt: 0 energii. Jedno poświęcenie na walkę.</p>
+      <div className={styles.finaleActions}>
+        <button className={styles.secondary} onClick={() => setModal(null)}>Anuluj</button>
+        <button className={styles.primary} onClick={() => {
+          send({ type: 'sacrifice', key: sacrifice.key })
+          setModal(null)
+        }}>Zatwierdź poświęcenie</button>
+      </div>
     </Overlay>}
     {modal === 'finale' && view.finale && <Overlay title="Finał wyprawy" close={() => setModal(null)}>
       <div className={styles.finaleBriefing}>

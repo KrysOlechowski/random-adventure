@@ -242,6 +242,8 @@ export function makeExpeditionPolicy(onDecision?: (decision: ExpeditionDecision)
         const addedDuration = Math.max(0, duration - Math.min(4, alreadyActive) * .29)
         const consequence = {
           health: health(option.hp), gold: gold(option.gold),
+          energy: option.energy * 13,
+          card: option.card ? Object.values(assess({ deck: [...deck, option.card] })).reduce((sum, part) => sum + part, 0) : 0,
           modifier: addedDuration * ((option.effect?.startBlock ?? 0) * .63 - (option.effect?.enemyAttack ?? 0) * 2.8),
           finale: (option.finale?.bossHp ?? 0) * .60 + (option.finale?.startBlock ?? 0) * .55,
         }

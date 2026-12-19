@@ -307,6 +307,16 @@ function Quality({ report, group, runs, tab }: Props & { report: Extract<Report,
       </Panel>
       <Upgrades data={runs?.stats.upgrades} cardName={cardName}
         names={fields(fields(fields(data.experiment).effective).upgrades).pool} />
+      {runs?.stats.progression && <Panel title="Rozwój w wyprawie">
+        <Table columns={['Miara', 'Liczba']} rows={[
+          ...Object.entries(runs.stats.progression.finalEnergy).map(([energy, total]) => [
+            `Wyprawy zakończone z ${energy} energii na turę`, format(total),
+          ]),
+          ...Object.entries(runs.stats.progression.sacrifices).map(([id, total]) => [
+            `Poświęcenia · ${cardName(id)}`, format(total),
+          ]),
+        ]} />
+      </Panel>}
       {!interactive && (isProduction ? <PairTable title="Polityka darmowych nagród" base="competent" pairs={['take-more', 'skip-free'].map(id => [id, pairs[id]])} /> : <>
         <Groups report={report} group={group} title="Syntetyczne warianty talii" names={name => /^(fixed|controlled|starter)-/.test(name)} />
         <PairTable title="Stały rozmiar talii" base="fixed-5" pairs={sorted(data.fixedPairsWithFive).map(([size, row]) => ['fixed-' + size, row])} />

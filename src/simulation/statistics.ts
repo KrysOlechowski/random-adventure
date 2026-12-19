@@ -151,6 +151,11 @@ export function summarize(runs: Run[]) {
   }
   const cardRewards = runs.reduce((sum, run) => sum + (run.offeredCardRewards ?? 0), 0)
   const upgrades = upgradeStats(runs)
+  const progression = runs.flatMap(run => run.progression ? [run.progression] : [])
+  const sacrifices: Record<string, number> = {}
+  for (const run of progression) for (const [id, count] of Object.entries(run.sacrifices)) {
+    sacrifices[id] = (sacrifices[id] ?? 0) + count
+  }
   return {
     ...headline(runs),
     deaths: counts(runs.flatMap(run => run.outcome === 'defeat' && run.cause ? [run.cause] : [])),
@@ -179,6 +184,9 @@ export function summarize(runs: Run[]) {
     cardRewards: { offered: cardRewards, skipRate: share(runs.reduce((sum, run) =>
       sum + (run.offeredCardRewards === undefined ? 0 : run.skippedRewards.card), 0), cardRewards) },
     ...(upgrades && { upgrades }),
+    ...(progression.length > 0 && { progression: {
+      finalEnergy: counts(progression.map(run => String(run.baseEnergy))), sacrifices,
+    } }),
     equipment, quests, modifiers,
     bossFights: fightStats(fights.filter(fight => fight.boss)),
   }

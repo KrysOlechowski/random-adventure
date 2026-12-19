@@ -152,14 +152,20 @@ function eventOptions(adventure: Adventure, game: Game, room: Room) {
     const gold = choice.gold ?? 0
     const hp = choice.hp ?? 0
     const modifier = adventure.expedition?.modifiers?.find(item => item.id === choice.modifier)
+    const baseEnergy = game.baseEnergy ?? adventure.rules.energy
+    const energy = Math.min(choice.energy ?? 0, (adventure.rules.maxEnergy ?? adventure.rules.energy) - baseEnergy)
+    const card = choice.card && cardChoices(adventure, game.deck, choice.card).add
+      ? adventure.cards.find(card => card.id === choice.card) : undefined
     const detail = [
+      energy > 0 ? `+${energy} energii na turę do końca wyprawy` : '',
+      card ? `Karta: ${card.name}` : '',
       gold ? `${gold > 0 ? '+' : '−'}${Math.abs(gold)} złota` : '',
       hp ? `${hp > 0 ? '+' : '−'}${Math.abs(hp)} PŻ` : '',
       modifier ? `${modifier.name} · ${modifierDetail(modifier)} · Działa w kolejnych ${modifier.discoveries} nieodwiedzonych komnatach` : '',
       choice.finale?.bossHp ? `Boss zacznie z PŻ mniejszymi o ${choice.finale.bossHp}` : '',
       choice.finale?.startBlock ? `+${choice.finale.startBlock} obrony na start finału` : '',
     ].filter(Boolean).join(' · ')
-    return { ...choice, gold, hp, detail, effect: modifier, allowed: game.gold + gold >= 0 && game.hp + hp > 0 }
+    return { ...choice, gold, hp, energy, card, detail, effect: modifier, allowed: game.gold + gold >= 0 && game.hp + hp > 0 }
   })
 }
 
@@ -201,7 +207,10 @@ export function interact(adventure: Adventure, game: Game, room: Room, action: I
         : game.world.modifiers
       const storyChoices = room.chapter ? { ...game.world.storyChoices, [room.chapter]: option.id } : game.world.storyChoices
       return note({ ...game, resolved: [...game.resolved, room.id], hp: Math.min(game.hp + option.hp, game.maxHp),
-        gold: game.gold + option.gold, world: { ...game.world, modifiers, ...(storyChoices && { storyChoices }) } },
+        gold: game.gold + option.gold,
+        ...(option.energy > 0 && { baseEnergy: (game.baseEnergy ?? adventure.rules.energy) + option.energy }),
+        ...(option.card && changeDeck(game, [...game.deck, option.card.id], game.deck.length)),
+        world: { ...game.world, modifiers, ...(storyChoices && { storyChoices }) } },
         [option.label, option.detail].filter(Boolean).join(' · '))
     }
     case 'visitShop':
@@ -266,8 +275,8 @@ export function observeExpedition(adventure: Adventure, game: Game, room: Room) 
     },
     trap: trapOptions(adventure, game, room),
     trapClue: room.trap?.mechanism?.clue,
-    event: eventOptions(adventure, game, room).map(({ id, label, gold, hp, detail, effect, allowed, finale }) =>
-      ({ id, label, gold, hp, detail, effect, allowed, finale: finale && { bossHp: finale.bossHp, startBlock: finale.startBlock } })),
+    event: eventOptions(adventure, game, room).map(({ id, label, gold, hp, energy, card, detail, effect, allowed, finale }) =>
+      ({ id, label, gold, hp, energy, card, detail, effect, allowed, finale: finale && { bossHp: finale.bossHp, startBlock: finale.startBlock } })),
     merchant: merchant ? {
       offers: merchantOffers(adventure, game).map(offer => ({ ...offer, ...describeOffer(adventure, offer),
         cardChoices: offer.kind === 'card' ? cardChoices(adventure, game.deck, offer.card) : undefined,

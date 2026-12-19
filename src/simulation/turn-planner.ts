@@ -1,10 +1,10 @@
-import { currentIntent, focus, hasUses, noDraw, resolveCard, resolveEnemyPhase } from '../engine/combat.ts'
+import { currentIntent, focus, hasUses, noDraw, resolveCard, resolveEnemyPhase, sacrificeCard } from '../engine/combat.ts'
 import { aimsAtEnemy, cardSteps, intentSteps } from '../engine/effects.ts'
 import type { Action, Card, Combat, Enemy, Fighter, Statuses } from '../engine/types.ts'
 import type { ChoiceContext } from './types.ts'
 
 type View = ChoiceContext['view']
-type TurnAction = Extract<Action, { type: 'play' | 'target' | 'focus' | 'endTurn' }>
+type TurnAction = Extract<Action, { type: 'play' | 'sacrifice' | 'target' | 'focus' | 'endTurn' }>
 type Outcome = 'win' | 'survive' | 'uncertain' | 'defeat'
 const rank: Record<Outcome, number> = { win: 3, survive: 2, uncertain: 1, defeat: 0 }
 const stateLimit = 384
@@ -80,7 +80,7 @@ function stateKey(node: Node, signatures: ReadonlyMap<number, string>, cards: Re
   const { combat, hp, drawn, drawValue } = node
   const effects = (value: Statuses) => Object.entries(value).sort(([a], [b]) => a.localeCompare(b))
   const hand = combat.hand.map(({ key, used }) => JSON.stringify([signatures.get(key), cards.get(key)?.uses ? used : 0])).sort()
-  return JSON.stringify([hp, combat.energy, combat.block, combat.counter, combat.focus, combat.target, effects(combat.effects),
+  return JSON.stringify([hp, combat.energy, combat.block, combat.counter, combat.focus, combat.sacrificed, combat.target, effects(combat.effects),
     combat.foes.map(foe => [foe.key, foe.hp, foe.block, effects(foe.effects)]),
     hand, drawn, drawValue, node.limitedUses,
   ])
@@ -115,7 +115,9 @@ export function planTurn(view: View, deck: readonly Card[], quietTurns = 0, expl
     const opposition = foes.reduce((sum, foe) => sum + foe.hp + 6 + foe.block * .3 - statusValue(foe.effects, foe.hp, foe.enemy.hp), 0)
     const ongoing = foes.length ? node.drawValue - statusValue(resolved.combat.effects, resolved.hp, view.maxHp)
       - node.limitedUses * .28 : 0
-    const score = danger - opposition * (1 + Math.min(quietTurns, 6) * .15) + ongoing - finish.length * .12
+    const sacrifices = node.combat.sacrificed && !combat.sacrificed
+      ? view.room.kind === 'boss' ? 2 : 16 : 0
+    const score = danger - opposition * (1 + Math.min(quietTurns, 6) * .15) + ongoing - sacrifices - finish.length * .12
     const possibleIntentChange = endTurn && outcome === 'win' && node.combat.foes.some((foe, index, preceding) => {
       if (foe.secondPhase || foe.hp <= 0 || foe.hp >= originalFoes.get(foe.key)!.hp) return false
       // Poison strikes before the foe acts. An earlier healer could prevent the kill.
@@ -156,26 +158,32 @@ export function planTurn(view: View, deck: readonly Card[], quietTurns = 0, expl
     const seenCards = new Set<string>()
     for (const instance of node.combat.hand) {
       const card = cards.get(instance.key)!
-      const duplicate = JSON.stringify([signatures.get(card.key), card.uses ? instance.used : 0])
-      if (seenCards.has(duplicate) || card.cost > node.combat.energy || !hasUses(card, instance.used)) continue
-      seenCards.add(duplicate)
-      const single = targeted.has(card.key)
-      for (const target of single ? living.map(foe => foe.key) : [node.combat.target]) {
-        const aimed = target === node.combat.target ? node.combat : { ...node.combat, target }
-        const played = resolveCard(cardList, { hp: node.hp, maxHp: view.maxHp, rng: 0 }, aimed, instance.key,
-          view.stats, noDraw, undefined, false, card)!
-        const available = visible.drawCount + visible.drawableDiscard + node.combat.discard.filter(card =>
-          hasUses(cards.get(card.key)!, card.used)).length - node.drawn
-        const draws = Math.min(drawCounts.get(card.key)!, Math.max(0, available))
-        const drawValue = draws * (played.combat.energy > 0 ? 1.25 : freeCards ? .4 : 0)
-        const actions: TurnAction[] = [...node.actions]
-        if (target !== node.combat.target) actions.push({ type: 'target', key: target })
-        actions.push({ type: 'play', key: instance.key })
-        add({
-          hp: played.hp, combat: played.combat, actions,
-          drawn: node.drawn + draws, drawValue: Math.min(4, node.drawValue + drawValue),
-          limitedUses: node.limitedUses + (card.uses === undefined ? 0 : 1),
-        })
+      for (const sacrifice of card.canSacrifice && !node.combat.sacrificed ? [false, true] : [false]) {
+        const duplicate = JSON.stringify([signatures.get(card.key), card.uses ? instance.used : 0, sacrifice])
+        const steps = sacrifice ? card.sacrifice! : cardSteps(card)
+        if (seenCards.has(duplicate) || !sacrifice && (card.cost > node.combat.energy || !hasUses(card, instance.used))) continue
+        seenCards.add(duplicate)
+        const single = sacrifice ? steps.some(step => step.target === 'target') : targeted.has(card.key)
+        for (const target of single ? living.map(foe => foe.key) : [node.combat.target]) {
+          const aimed = target === node.combat.target ? node.combat : { ...node.combat, target }
+          const hero = { hp: node.hp, maxHp: view.maxHp, rng: 0 }
+          const played = sacrifice ? sacrificeCard(cardList, hero, aimed, instance.key, card, view.stats, noDraw)!
+            : resolveCard(cardList, hero, aimed, instance.key, view.stats, noDraw, undefined, false, card)!
+          const available = visible.drawCount + visible.drawableDiscard + node.combat.discard.filter(card =>
+            hasUses(cards.get(card.key)!, card.used)).length - node.drawn
+          const requested = sacrifice ? steps.reduce((sum, step) => sum + (step.kind === 'draw' ? step.amount : 0), 0)
+            : drawCounts.get(card.key)!
+          const draws = Math.min(requested, Math.max(0, available))
+          const drawValue = draws * (played.combat.energy > 0 ? 1.25 : freeCards ? .4 : 0)
+          const actions: TurnAction[] = [...node.actions]
+          if (target !== node.combat.target) actions.push({ type: 'target', key: target })
+          actions.push({ type: sacrifice ? 'sacrifice' : 'play', key: instance.key })
+          add({
+            hp: played.hp, combat: played.combat, actions,
+            drawn: node.drawn + draws, drawValue: Math.min(4, node.drawValue + drawValue),
+            limitedUses: node.limitedUses + (card.uses === undefined ? 0 : 1),
+          })
+        }
       }
     }
   }

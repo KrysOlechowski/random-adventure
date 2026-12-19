@@ -66,7 +66,7 @@ describe('konfiguracje wypraw', () => {
   it('Skupienie zapobiega Osłabieniu lub usuwa je za energię raz na walkę', () => {
     const initialized = createGame(pumps, { map: 45, combat: 3 })
     const started = act(pumps, initialized, { type: 'start', starter: 'mechanic' })
-    expect(started.deck).toHaveLength(5)
+    expect(started.deck).toHaveLength(10)
     const room = started.rooms.find(room => room.enemies?.includes('seal'))!
     const fighting = act(pumps, { ...started, roomId: room.links[0], resolved: [...started.resolved, room.links[0]] },
     { type: 'move', room: room.id })

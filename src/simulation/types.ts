@@ -119,5 +119,6 @@ export interface Run {
   loot: { card: number; item: number; chest: number }
   skippedRewards: { total: number; card: number; item: number; purchase: number }
   offeredCardRewards: number
+  progression?: { baseEnergy: number; sacrifices: Record<string, number> }
   upgrades?: UpgradeUse
 }

@@ -1,0 +1,1140 @@
+{
+  "id": "sluice-below",
+  "version": 4,
+  "title": "Gdy stanęły pompy",
+  "subtitle": "Pod zatopioną dzielnicą",
+  "objective": "Pokonaj Regulator Nurtu",
+  "theme": {
+    "accent": "#63b6ae",
+    "accentLight": "#a7e0d1",
+    "floor": "#263d40",
+    "portrait": "/assets/sluice-below/worker.png",
+    "texture": "/assets/sluice-below/chart.jpg"
+  },
+  "rules": {
+    "hp": 40,
+    "energy": 2,
+    "draw": 5,
+    "openingDraw": 5,
+    "gold": 10,
+    "threat": {
+      "hpEvery": 6,
+      "hpStepPercent": 4,
+      "hpMaxPercent": 12,
+      "attackEvery": 12,
+      "attackMax": 1
+    },
+    "deck": {
+      "min": 3,
+      "removeAfterBattle": 9,
+      "rewards": [
+        "shear",
+        "brace",
+        "joint",
+        "arc",
+        "hook",
+        "gauge",
+        "return",
+        "brass",
+        "vent",
+        "feed",
+        "drench",
+        "surge",
+        "double",
+        "patch",
+        "meter",
+        "safe",
+        "rinse"
+      ]
+    }
+  },
+  "cards": [
+    {
+      "id": "shear",
+      "name": "Cięcie kluczem",
+      "cost": 1,
+      "effect": "attack",
+      "amount": 6
+    },
+    {
+      "id": "brace",
+      "name": "Płyta osłonowa",
+      "cost": 1,
+      "effect": "block",
+      "amount": 6
+    },
+    {
+      "id": "lever",
+      "name": "Długa dźwignia",
+      "cost": 2,
+      "effect": "attack",
+      "amount": 13
+    },
+    {
+      "id": "joint",
+      "name": "Cios w przegub",
+      "cost": 1,
+      "effect": "sequence",
+      "rarity": "uncommon",
+      "effects": [
+        {
+          "kind": "breakBlock",
+          "target": "target",
+          "amount": 4
+        },
+        {
+          "kind": "attack",
+          "target": "target",
+          "amount": 5,
+          "piercing": true
+        }
+      ]
+    },
+    {
+      "id": "arc",
+      "name": "Obrót klucza",
+      "cost": 2,
+      "effect": "attack",
+      "amount": 6,
+      "target": "all",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "hook",
+      "name": "Zakotwicz hak",
+      "cost": 1,
+      "effect": "attack",
+      "amount": 4,
+      "guard": 3,
+      "rarity": "common"
+    },
+    {
+      "id": "gauge",
+      "name": "Pęknięty manometr",
+      "cost": 1,
+      "effect": "status",
+      "amount": 2,
+      "status": "exposed",
+      "duration": 2,
+      "rarity": "uncommon"
+    },
+    {
+      "id": "return",
+      "name": "Sprężyna powrotna",
+      "cost": 1,
+      "effect": "block",
+      "amount": 4,
+      "riposte": 3,
+      "rarity": "uncommon"
+    },
+    {
+      "id": "brass",
+      "name": "Ścianka grodzi",
+      "cost": 2,
+      "effect": "block",
+      "amount": 11,
+      "riposte": 4
+    },
+    {
+      "id": "vent",
+      "name": "Spuść ciśnienie",
+      "cost": 1,
+      "effect": "status",
+      "amount": 3,
+      "status": "weak",
+      "duration": 2
+    },
+    {
+      "id": "flush",
+      "name": "Ług z beczki",
+      "cost": 1,
+      "effect": "status",
+      "amount": 3,
+      "status": "poison",
+      "duration": 2
+    },
+    {
+      "id": "drench",
+      "name": "Deszcz ługu",
+      "cost": 2,
+      "effect": "status",
+      "amount": 2,
+      "status": "poison",
+      "duration": 3,
+      "target": "all",
+      "rarity": "rare"
+    },
+    {
+      "id": "surge",
+      "name": "Rozładuj akumulator",
+      "cost": 0,
+      "effect": "energy",
+      "amount": 1,
+      "uses": 1,
+      "rarity": "rare"
+    },
+    {
+      "id": "double",
+      "name": "Uderzenie przekładni",
+      "cost": 1,
+      "effect": "sequence",
+      "rarity": "rare",
+      "effects": [
+        {
+          "kind": "attack",
+          "target": "target",
+          "amount": 3,
+          "hits": 2
+        }
+      ]
+    },
+    {
+      "id": "patch",
+      "name": "Opatrunek z torby",
+      "cost": 1,
+      "effect": "sequence",
+      "uses": 1,
+      "effects": [
+        {
+          "kind": "heal",
+          "target": "self",
+          "amount": 2
+        },
+        {
+          "kind": "status",
+          "target": "self",
+          "status": "regeneration",
+          "amount": 2,
+          "duration": 2
+        }
+      ]
+    },
+    {
+      "id": "feed",
+      "name": "Obieg awaryjny",
+      "cost": 2,
+      "effect": "attack",
+      "amount": 9,
+      "guard": 6,
+      "rarity": "uncommon"
+    },
+    {
+      "id": "meter",
+      "name": "Odczytaj wskazania",
+      "cost": 0,
+      "effect": "draw",
+      "amount": 2,
+      "uses": 1,
+      "rarity": "uncommon"
+    },
+    {
+      "id": "safe",
+      "name": "Niska garda",
+      "cost": 1,
+      "effect": "block",
+      "amount": 8,
+      "rarity": "uncommon"
+    },
+    {
+      "id": "rinse",
+      "name": "Płukanie awaryjne",
+      "cost": 1,
+      "effect": "sequence",
+      "rarity": "uncommon",
+      "effects": [
+        {
+          "kind": "cleanse",
+          "target": "self"
+        },
+        {
+          "kind": "block",
+          "target": "self",
+          "amount": 5
+        }
+      ]
+    }
+  ],
+  "starters": [
+    {
+      "id": "mechanic",
+      "name": "Mechanik",
+      "description": "Przebijanie osłon, oczyszczanie i atak na kilka celów",
+      "cards": [
+        "hook",
+        "rinse",
+        "lever",
+        "joint",
+        "arc"
+      ]
+    },
+    {
+      "id": "runner",
+      "name": "Goniec",
+      "description": "Ług, regeneracja i dobieranie kart",
+      "cards": [
+        "hook",
+        "brace",
+        "flush",
+        "meter",
+        "patch"
+      ]
+    },
+    {
+      "id": "keeper",
+      "name": "Grodziowy",
+      "description": "Obrona z kontrą i podwójne uderzenie",
+      "cards": [
+        "lever",
+        "brace",
+        "brass",
+        "return",
+        "double"
+      ]
+    }
+  ],
+  "enemies": [
+    {
+      "id": "clamp",
+      "name": "Chwytak serwisowy",
+      "hp": 14,
+      "art": "/assets/sluice-below/clamp.png",
+      "gold": 5,
+      "intents": [
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "attack",
+              "target": "hero",
+              "amount": 5,
+              "hits": 2
+            }
+          ]
+        },
+        {
+          "kind": "block",
+          "amount": 3
+        },
+        {
+          "kind": "attack",
+          "amount": 12
+        }
+      ],
+      "level": 1
+    },
+    {
+      "id": "meter",
+      "name": "Mierniczy ciśnienia",
+      "hp": 17,
+      "art": "/assets/sluice-below/inspector.png",
+      "gold": 6,
+      "intents": [
+        {
+          "kind": "status",
+          "status": "poison",
+          "amount": 2,
+          "duration": 2,
+          "target": "hero"
+        },
+        {
+          "kind": "attack",
+          "amount": 10
+        },
+        {
+          "kind": "block",
+          "amount": 4
+        }
+      ],
+      "level": 2
+    },
+    {
+      "id": "patrol",
+      "name": "Automat rewizyjny",
+      "hp": 26,
+      "art": "/assets/sluice-below/inspector.png",
+      "gold": 10,
+      "intents": [
+        {
+          "kind": "attack",
+          "amount": 13
+        },
+        {
+          "kind": "sequence",
+          "effects": [
+            {
+              "kind": "block",
+              "target": "self",
+              "amount": 5
+            },
+            {
+              "kind": "status",
+              "target": "self",
+              "status": "regeneration",
+              "amount": 2,
+              "duration": 2
+            }
+          ]
+        },
+        {
+          "kind": "attack",
+          "amount": 15
+        }
+      ],
+      "level": 3
+    },
+    {
+      "id": "seal",
+      "name": "Zamykacz grodzi",
+      "hp": 30,
+      "art": "/assets/sluice-below/clamp.png",
+      "gold": 11,
+      "intents": [
+        {
+          "kind": "block",
+          "amount": 12
+        },
+        {
+          "kind": "attack",
+          "amount": 14
+        },
+        {
+          "kind": "status",
+          "status": "weak",
+          "amount": 2,
+          "duration": 1,
+          "target": "hero"
+        },
+        {
+          "kind": "attack",
+          "amount": 13
+        }
+      ],
+      "level": 4
+    },
+    {
+      "id": "governor",
+      "name": "Regulator Nurtu",
+      "hp": 70,
+      "art": "/assets/sluice-below/governor.png",
+      "gold": 23,
+      "intents": [
+        {
+          "kind": "status",
+          "status": "exposed",
+          "amount": 2,
+          "duration": 2,
+          "target": "hero"
+        },
+        {
+          "kind": "attack",
+          "amount": 18
+        },
+        {
+          "kind": "status",
+          "status": "exposed",
+          "amount": 2,
+          "duration": 2,
+          "target": "hero"
+        },
+        {
+          "kind": "attack",
+          "amount": 16
+        }
+      ],
+      "phase": {
+        "atHp": 27,
+        "intents": [
+          {
+            "kind": "summon",
+            "enemy": "clamp"
+          },
+          {
+            "kind": "attack",
+            "amount": 19
+          },
+          {
+            "kind": "block",
+            "amount": 4
+          },
+          {
+            "kind": "attack",
+            "amount": 16
+          }
+        ]
+      },
+      "level": 5
+    }
+  ],
+  "items": [
+    {
+      "id": "key",
+      "name": "Klucz mosiężny",
+      "slot": "weapon",
+      "rarity": "uncommon",
+      "attack": 1
+    },
+    {
+      "id": "copper",
+      "name": "Miedziana płytka",
+      "slot": "shield",
+      "rarity": "common",
+      "defense": 2
+    },
+    {
+      "id": "coat",
+      "name": "Płaszcz technika",
+      "slot": "armor",
+      "rarity": "uncommon",
+      "hp": 6
+    },
+    {
+      "id": "coil",
+      "name": "Cewka zapasowa",
+      "slot": "amulet",
+      "rarity": "uncommon",
+      "hp": 3,
+      "defense": 1
+    }
+  ],
+  "expedition": {
+    "quests": [
+      {
+        "id": "beacon",
+        "name": "Ludzie w przepompowni",
+        "description": "Wstaw lampę sygnałową w okno wartowni. Łódź ratunkowa zabierze uwięzioną załogę, a technik odłączy zapasowy zbiornik Regulatora.",
+        "goal": {
+          "kind": "visit",
+          "site": "signal-window"
+        },
+        "limit": 5,
+        "gold": 12
+      }
+    ],
+    "modifiers": [
+      {
+        "id": "frame",
+        "name": "Obejście zaworu",
+        "discoveries": 3,
+        "startBlock": 5
+      },
+      {
+        "id": "low-water",
+        "name": "Niski stan wody",
+        "discoveries": 3,
+        "enemyAttack": -1
+      }
+    ],
+    "merchant": {
+      "afterWins": [
+        2,
+        4,
+        6
+      ],
+      "extraChance": 0.15,
+      "stock": [
+        {
+          "id": "heal",
+          "kind": "heal",
+          "price": 11,
+          "amount": 8
+        },
+        {
+          "id": "remove",
+          "kind": "remove",
+          "price": 9
+        },
+        {
+          "id": "hook",
+          "kind": "card",
+          "card": "hook",
+          "price": 12
+        },
+        {
+          "id": "feed",
+          "kind": "card",
+          "card": "feed",
+          "price": 23
+        },
+        {
+          "id": "copper",
+          "kind": "item",
+          "item": "copper",
+          "price": 15
+        },
+        {
+          "id": "coil",
+          "kind": "item",
+          "item": "coil",
+          "price": 23
+        }
+      ]
+    },
+    "story": {
+      "intro": "W nocy stanęły pompy Dolnej Dzielnicy. Woda weszła do mieszkań, choć w rzece opadała. Zejdź do stacji, przeczytaj nocny meldunek i zatrzymaj Regulator Nurtu, zanim zaleje resztę dzielnicy.",
+      "briefing": "Sterownia jest otwarta. Dopóki Regulator czerpie prąd z turbiny, będzie ponownie zamykał grodzie.",
+      "epilogue": "Po zatrzymaniu Regulatora załoga po raz pierwszy od nocy mogła ręcznie ustawić grodzie.",
+      "chapters": [
+        {
+          "id": "logbook",
+          "slot": 1,
+          "title": "Nocny meldunek",
+          "objective": "Dotrzyj do dyżurki i odczytaj ostatni meldunek pompiarzy.",
+          "recap": "Pompy kierowały wodę wprost do zamieszkanych piwnic. Regulator wykonywał stary rozkaz ochrony górnych kondygnacji.",
+          "room": {
+            "kind": "event",
+            "name": "Dyżurka nocnej zmiany",
+            "description": "Woda rozmyła datę, ale treść ocalała. Rozkaz mówi o ochronie Górnej Dzielnicy, choć w niecce poniżej od lat mieszkają ludzie.",
+            "event": [
+              {
+                "id": "supply",
+                "label": "Zabierz apteczkę dyżurnego",
+                "hp": 4
+              },
+              {
+                "id": "sketch",
+                "label": "Sprawdź szkic obejścia",
+                "modifier": "frame"
+              }
+            ]
+          }
+        },
+        {
+          "id": "patrol",
+          "slot": 3,
+          "title": "Za zamkniętą grodzią",
+          "objective": "Usuń automaty z przejścia. Po drugiej stronie biegnie dojście do rozdzielni.",
+          "recap": "Na wieczku automatu znaleziono klucz do rozdzielni i listę odciętych ulic.",
+          "room": {
+            "kind": "battle",
+            "name": "Brama nocnej zmiany",
+            "description": "Dwa automaty odgradzają przejście. Za nimi wisi tablica z nazwami ulic, którym tej nocy odcięto odpływ.",
+            "enemies": [
+              "clamp",
+              "meter"
+            ]
+          }
+        },
+        {
+          "id": "routing",
+          "slot": 6,
+          "title": "Którędy puścić wodę?",
+          "objective": "Dotrzyj do rozdzielni. Wybór obiegu zmieni walkę w sterowni i to, co stanie się na górze.",
+          "recap": "Pompy cofnęły przepływ. Wybrany obieg pozostaje otwarty do końca wyprawy.",
+          "room": {
+            "kind": "event",
+            "name": "Rozdzielnia pod ulicą Mostową",
+            "description": "Jeden odpływ prowadzi przez stare targowisko. Drugi biegnie pod piwnicami, gdzie ludzie wciąż czekają na pomoc.",
+            "event": [
+              {
+                "id": "market",
+                "label": "Zalej targowisko, osusz piwnice",
+                "finale": {
+                  "bossHp": 9,
+                  "epilogue": "W piwnicach opadła woda, a kupcy rano rozstawili stoły na suchym moście zamiast na zalanym rynku."
+                }
+              },
+              {
+                "id": "cistern",
+                "label": "Otwórz głęboki zbiornik",
+                "finale": {
+                  "startBlock": 10,
+                  "epilogue": "Targowisko ocalało. Z piwnic ludzi wyprowadzano po drabinach jeszcze długo po zatrzymaniu pomp."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "drive",
+          "slot": 7,
+          "title": "Ostatnia blokada",
+          "objective": "Pokonaj Zamykacza grodzi i otwórz dojście do sterowni.",
+          "recap": "Zamykacz przestał odpowiadać. Ostatnia grodź ustąpiła, odsłaniając wejście do sterowni.",
+          "room": {
+            "kind": "battle",
+            "name": "Winda konserwacyjna",
+            "description": "Automat blokuje wjazd, opierając obie łapy o poręcz. Za szybą pracuje turbina Regulatora.",
+            "enemies": [
+              "seal"
+            ]
+          }
+        }
+      ]
+    },
+    "gate": {
+      "requires": [],
+      "weakenedBy": {
+        "quest": "beacon",
+        "hp": 6
+      }
+    }
+  },
+  "generation": {
+    "size": [
+      20,
+      22
+    ],
+    "mainPath": [
+      12,
+      14
+    ],
+    "counts": {
+      "battle": [
+        6,
+        7
+      ],
+      "rest": [
+        2,
+        2
+      ],
+      "chest": [
+        2,
+        3
+      ],
+      "npc": [
+        2,
+        2
+      ],
+      "trap": [
+        1,
+        2
+      ],
+      "event": [
+        3,
+        3
+      ]
+    },
+    "required": [
+      "battle",
+      "event",
+      "chest",
+      "battle",
+      "rest",
+      "battle",
+      "event",
+      "battle",
+      "rest",
+      "event"
+    ],
+    "templates": {
+      "entrance": [
+        {
+          "kind": "entrance",
+          "name": "Właz pod latarnią",
+          "description": "Pompy tłoczą wodę pod górę, prosto do mieszkań Dolnej Dzielnicy. Z nocnej dyżurki nie przyszedł meldunek."
+        }
+      ],
+      "boss": [
+        {
+          "kind": "boss",
+          "name": "Sterownia Regulatora",
+          "description": "Zawory na ścianach stukają po kolei. Zza maski w turbinie dobiega głos powtarzający numer starego rozkazu.",
+          "enemy": "governor"
+        }
+      ],
+      "battle": [
+        {
+          "kind": "battle",
+          "name": "Stół rewizyjny",
+          "description": "Ktoś rozłożył mokre plany na stole. Mierniczy porównuje je z poziomem wody.",
+          "enemies": [
+            "meter"
+          ]
+        },
+        {
+          "kind": "battle",
+          "name": "Spawana rura",
+          "description": "Metal drży pod stopami. Z wnęki wysuwa się chwytak uzbrojony w dwie zaciskowe łapy.",
+          "enemies": [
+            "clamp"
+          ]
+        },
+        {
+          "kind": "battle",
+          "name": "Obejście tłoczni",
+          "description": "Kraty rezonują pod ciężarem automatu rewizyjnego.",
+          "enemies": [
+            "patrol"
+          ]
+        },
+        {
+          "kind": "battle",
+          "name": "Korytarz zaworów",
+          "description": "Mierniczy zatrzymuje się i wybiera cel. Chwytak odpowiada trzaskiem.",
+          "enemies": [
+            "meter",
+            "clamp"
+          ]
+        },
+        {
+          "kind": "battle",
+          "name": "Suchy szyb",
+          "description": "Skorodowane płyty stalowe nie wytrzymują kroku automatu rewizyjnego.",
+          "enemies": [
+            "patrol"
+          ]
+        },
+        {
+          "kind": "battle",
+          "name": "Piaskownik",
+          "description": "Dwa chwytaki wyławiają z dna narzędzia. Zauważają ruch na pomoście.",
+          "enemies": [
+            "clamp",
+            "clamp"
+          ]
+        }
+      ],
+      "rest": [
+        {
+          "kind": "rest",
+          "name": "Kantyna pod rurami",
+          "description": "Na stole jest dzban filtrowanej wody. Za drzwiami słychać na zmianę dwa sygnały alarmu.",
+          "heal": 8
+        },
+        {
+          "kind": "rest",
+          "name": "Półka nad zalewem",
+          "description": "Beton jest jeszcze ciepły od awaryjnego silnika. Tu da się odpocząć ponad wodą.",
+          "heal": 7
+        }
+      ],
+      "chest": [
+        {
+          "kind": "chest",
+          "name": "Skrzynia załogi",
+          "description": "Mosiężna plakietka nosi imiona dwóch techników.",
+          "loot": {
+            "item": "key",
+            "gold": 5
+          }
+        },
+        {
+          "kind": "chest",
+          "name": "Schowek grodziowego",
+          "description": "Na mocowaniach wiszą płyty wycięte na wymiar z miedzi.",
+          "loot": {
+            "item": "copper",
+            "heal": 4
+          }
+        },
+        {
+          "kind": "chest",
+          "name": "Cewka pod szkłem",
+          "description": "Wilgoć nie doszła jeszcze do uszczelnionego kufra.",
+          "loot": {
+            "item": "coil",
+            "gold": 5
+          }
+        },
+        {
+          "kind": "chest",
+          "name": "Wełniany pokrowiec",
+          "description": "Spod worka wystaje suchy rękaw.",
+          "loot": {
+            "item": "coat",
+            "heal": 3
+          }
+        }
+      ],
+      "npc": [
+        {
+          "kind": "npc",
+          "name": "Podparta wartownia",
+          "description": "Na kresce pod sufitem widać poziom z poprzedniej powodzi. Technik stoi na skrzyni z lampą sygnałową.",
+          "npc": {
+            "name": "Technik Tabor",
+            "quest": "beacon"
+          }
+        },
+        {
+          "kind": "npc",
+          "name": "Budka ślusarki",
+          "description": "Ślusarka odsuwa narzędzia i robi miejsce przy piecyku.",
+          "npc": {
+            "name": "Ada z nocnej zmiany",
+            "heal": 8
+          }
+        }
+      ],
+      "trap": [
+        {
+          "kind": "trap",
+          "name": "Pomost na przeciwwadze",
+          "description": "Ramię pomostu trzyma podniesiona przeciwwaga.",
+          "trap": {
+            "damage": 5,
+            "toll": 6,
+            "check": {
+              "stat": "defense",
+              "minimum": 2
+            },
+            "mechanism": {
+              "clue": "Naprężony łańcuch utrzymuje przeciwwagę. Dodatkowy rygiel pasuje w otwór przy zawiasie pomostu.",
+              "parts": [
+                "Wsuń rygiel przy zawiasie",
+                "Poluzuj łańcuch"
+              ],
+              "safe": 0
+            }
+          }
+        },
+        {
+          "kind": "trap",
+          "name": "Pęknięte kolano rury",
+          "description": "Na łączeniu zbiera się para.",
+          "trap": {
+            "damage": 5,
+            "mechanism": {
+              "clue": "Grube koło steruje dopływem z góry. Mały kurek na dole wypuszcza parę do pustego kanału.",
+              "parts": [
+                "Otwórz dopływ",
+                "Odkręć dolny kurek"
+              ],
+              "safe": 1
+            }
+          }
+        }
+      ],
+      "event": [
+        {
+          "kind": "event",
+          "name": "Zbiornik wyrównawczy",
+          "description": "Z zaworu kapie woda. W niszy widać zawinięty pakunek.",
+          "event": [
+            {
+              "id": "stow",
+              "label": "Zabierz pakunek",
+              "gold": 7
+            },
+            {
+              "id": "cool",
+              "label": "Opróżnij zbiornik",
+              "modifier": "low-water"
+            }
+          ]
+        },
+        {
+          "kind": "event",
+          "name": "Umywalka techników",
+          "description": "Z porcelanowej wylewki płynie czysta woda.",
+          "event": [
+            {
+              "id": "rinse",
+              "label": "Obmyj rany",
+              "hp": 5
+            },
+            {
+              "id": "purse",
+              "label": "Zbierz monety z sitka",
+              "gold": 5
+            }
+          ]
+        }
+      ],
+      "empty": [
+        {
+          "kind": "empty",
+          "name": "Stara linia wodna",
+          "description": "Na murze ktoś skreślił wysokość każdej poprzedniej powodzi. Dzisiejsza kreska jest najwyżej."
+        },
+        {
+          "kind": "empty",
+          "name": "Przystanek pod rampą",
+          "description": "Po torze dla wózków spływa jednostajnie woda."
+        },
+        {
+          "kind": "empty",
+          "name": "Kanał dźwiękowy",
+          "description": "Przez rurę słychać kroki biegnących na górze."
+        }
+      ]
+    }
+  },
+  "upgrades": {
+    "limit": 3,
+    "everyWins": 1,
+    "price": 2,
+    "pool": [
+      {
+        "id": "honed",
+        "name": "Ostrzenie",
+        "repeats": 2,
+        "group": "power",
+        "operation": {
+          "kind": "amount",
+          "effect": "attack",
+          "amount": 2
+        }
+      },
+      {
+        "id": "reinforced",
+        "name": "Wzmocnienie osłony",
+        "repeats": 2,
+        "operation": {
+          "kind": "amount",
+          "effect": "block",
+          "amount": 2
+        }
+      },
+      {
+        "id": "dressing",
+        "name": "Lepszy opatrunek",
+        "repeats": 2,
+        "operation": {
+          "kind": "amount",
+          "effect": "heal",
+          "amount": 2
+        }
+      },
+      {
+        "id": "concentrated",
+        "name": "Mocniejsza dawka",
+        "repeats": 2,
+        "operation": {
+          "kind": "amount",
+          "effect": "status",
+          "amount": 1
+        }
+      },
+      {
+        "id": "lasting",
+        "name": "Dłuższe działanie",
+        "repeats": 2,
+        "operation": {
+          "kind": "duration",
+          "amount": 1
+        }
+      },
+      {
+        "id": "piercing",
+        "name": "Przebijająca końcówka",
+        "repeats": 1,
+        "group": "attack-style",
+        "operation": {
+          "kind": "piercing"
+        }
+      },
+      {
+        "id": "shatter",
+        "name": "Kruszenie osłony",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "breakBlock",
+            "target": "target",
+            "amount": 3
+          }
+        }
+      },
+      {
+        "id": "third-hit",
+        "name": "Dodatkowe trafienie",
+        "repeats": 1,
+        "group": "attack-style",
+        "operation": {
+          "kind": "hit"
+        }
+      },
+      {
+        "id": "spring",
+        "name": "Sprężyna kontrująca",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "counter",
+            "target": "self",
+            "amount": 2
+          }
+        }
+      },
+      {
+        "id": "regen",
+        "name": "Regenerujący wkład",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "status",
+            "target": "self",
+            "status": "regeneration",
+            "amount": 1,
+            "duration": 2
+          }
+        }
+      },
+      {
+        "id": "filter",
+        "name": "Filtr oczyszczający",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "cleanse",
+            "target": "self"
+          }
+        }
+      },
+      {
+        "id": "dampen",
+        "name": "Tłumienie ataku",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "status",
+            "target": "target",
+            "status": "weak",
+            "amount": 1,
+            "duration": 1
+          }
+        }
+      },
+      {
+        "id": "lye",
+        "name": "Powłoka z ługu",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "status",
+            "target": "target",
+            "status": "poison",
+            "amount": 1,
+            "duration": 2
+          }
+        }
+      },
+      {
+        "id": "efficient",
+        "name": "Lżejszy mechanizm",
+        "repeats": 1,
+        "group": "attack-style",
+        "operation": {
+          "kind": "discount"
+        }
+      },
+      {
+        "id": "readout",
+        "name": "Dodatkowy odczyt",
+        "repeats": 1,
+        "group": "utility",
+        "operation": {
+          "kind": "add",
+          "effect": {
+            "kind": "draw",
+            "target": "self",
+            "amount": 1
+          }
+        }
+      }
+    ]
+  }
+}

@@ -61,9 +61,9 @@ function intentDescription(foe: Foe) {
   }
 }
 
-export function Combat({ combat, stats, log, play, endTurn, target, focus, finale }: {
+export function Combat({ combat, stats, log, play, sacrifice, endTurn, target, focus, finale }: {
   combat: Battle; stats: GameView['stats']; log: string[]; play: (key: number) => void; endTurn: () => void;
-  target: (key: number) => void; focus: () => void; finale: boolean
+  sacrifice: (key: number) => void; target: (key: number) => void; focus: () => void; finale: boolean
 }) {
   const { incomingWeak, state, cost } = combat.focus
   const weak = combat.effects.weak
@@ -125,8 +125,14 @@ export function Combat({ combat, stats, log, play, endTurn, target, focus, final
       </div>}
     </div>
     <div className={styles.hand} aria-label="Karty na ręce">
-      {combat.hand.map(card => <CardFace key={card.key} card={card} stats={stats} preview={attackPreview(card)}
-        upgradeLevel={card.upgrades.length} used={card.used} disabled={card.cost > combat.energy} action={() => play(card.key)} />)}
+      {combat.hand.map(card => <div key={card.key} className={styles.handCard}>
+        <CardFace card={card} stats={stats} preview={attackPreview(card)}
+          upgradeLevel={card.upgrades.length} used={card.used} disabled={card.cost > combat.energy} action={() => play(card.key)} />
+        {card.sacrifice && <button className={styles.secondary} disabled={!card.canSacrifice}
+          aria-label={`Poświęć: ${card.name}`} title={combat.sacrificed ? 'Poświęcenie wykorzystane w tej walce'
+            : card.canSacrifice ? undefined : 'Talia musi zachować minimum kart, atak i obronę'}
+          onClick={() => sacrifice(card.key)}>Poświęć</button>}
+      </div>)}
     </div>
     <footer className={styles.combatFooter}>
       <span>Do dobrania {combat.drawCount} · Odrzucone {combat.discardCount}</span>

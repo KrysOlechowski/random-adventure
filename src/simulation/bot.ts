@@ -1,5 +1,5 @@
-import { focus, hasUses, noDraw, resolveCard, resolveEnemyPhase } from '../engine/combat.ts'
-import { aimsAtEnemy, cardSteps, hasStep } from '../engine/effects.ts'
+import { focus, hasUses, noDraw, resolveCard, resolveEnemyPhase, sacrificeCard } from '../engine/combat.ts'
+import { cardSteps, hasStep } from '../engine/effects.ts'
 import { next } from '../engine/random.ts'
 import type { Action, Card, Item } from '../engine/types.ts'
 import { makeExpeditionPolicy, type ExpeditionDecision } from './expedition-policy.ts'
@@ -79,14 +79,21 @@ function combatAction(view: View, combat: CombatView, power: Power, quietTurns: 
   }
 
   for (const card of combat.hand) {
-    if (card.cost > combat.energy || !hasUses(card, card.used)) continue
-    for (const target of aimsAtEnemy(card) ? combat.foes.map(foe => foe.key) : [combat.target]) {
-      const after = resolveCard(combat.hand, hero, { ...state, target }, card.key, view.stats, noDraw, undefined, false, card)!
-      const draw = cardSteps(card).reduce((amount, step) => amount + (step.kind === 'draw' ? step.amount : 0), 0)
-      const resource = (after.combat.energy > 0 ? 2.15 * Math.min(draw, combat.drawCount + combat.drawableDiscard) : 0)
-        + (after.combat.hand.length ? 3.25 * Math.max(0, after.combat.energy - state.energy) : 0)
-      consider(after.combat, after.hp, card.cost, resource,
-        target === state.target ? { type: 'play', key: card.key } : { type: 'target', key: target })
+    for (const sacrifice of card.canSacrifice ? [false, true] : [false]) {
+      if (!sacrifice && (card.cost > combat.energy || !hasUses(card, card.used))) continue
+      const steps = sacrifice ? card.sacrifice! : cardSteps(card)
+      const targets = steps.some(step => step.target === 'target') ? combat.foes.map(foe => foe.key) : [combat.target]
+      for (const target of targets) {
+        const aimed = { ...state, target }
+        const after = sacrifice ? sacrificeCard(combat.hand, hero, aimed, card.key, card, view.stats, noDraw)!
+          : resolveCard(combat.hand, hero, aimed, card.key, view.stats, noDraw, undefined, false, card)!
+        const draw = steps.reduce((amount, step) => amount + (step.kind === 'draw' ? step.amount : 0), 0)
+        const resource = (after.combat.energy > 0 ? 2.15 * Math.min(draw, combat.drawCount + combat.drawableDiscard) : 0)
+          + (after.combat.hand.length ? 3.25 * Math.max(0, after.combat.energy - state.energy) : 0)
+        const cost = sacrifice ? view.room.kind === 'boss' ? 2 : 16 : card.cost
+        consider(after.combat, after.hp, cost, resource,
+          target === state.target ? { type: sacrifice ? 'sacrifice' : 'play', key: card.key } : { type: 'target', key: target })
+      }
     }
   }
   const prepared = focus(state)
@@ -229,6 +236,7 @@ function makeLegacyExpedition(strategy: Strategy, roll: () => number, pick: <T>(
       const effect = option.effect
       const hp = Math.min(missing, option.hp)
       return hp * power.heal + option.gold * .37 + (effect?.startBlock ?? 0) * .76 - (effect?.enemyAttack ?? 0) * 3.3
+        + option.energy * 13 + (option.card ? cardValue(option.card, power) * .35 : 0)
         + (option.finale?.bossHp ?? 0) * power.attack * .55 + (option.finale?.startBlock ?? 0) * power.defense * .45
     })[0]
     if (option && (option.score >= 0 || view.story?.next?.roomId === location.id)) return { type: 'event', choice: option.item.id }
@@ -318,7 +326,7 @@ export function makeBot(strategy: Strategy, botSeed: number, settings: {
         return plan.action
       }
       const choices: Action[] = combat.hand.filter(card => card.cost <= combat.energy && hasUses(card, card.used)).map(card => ({ type: 'play', key: card.key }))
-      choices.push({ type: 'endTurn' })
+      choices.push({ type: 'endTurn' }, ...combat.hand.flatMap(card => card.canSacrifice ? [{ type: 'sacrifice' as const, key: card.key }] : []))
       if (!combat.focus.state && combat.energy >= combat.focus.cost && (combat.focus.incomingWeak || combat.effects.weak)) {
         choices.push({ type: 'focus' })
       }

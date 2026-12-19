@@ -1,5 +1,27 @@
 # Status projektu
 
+## Etap 5C zakończony · energia, nagrody i poświęcenie
+
+„Gdy stanęły pompy” v5 ma trzy talie po 10 kart i dobór 5 kart. Wydarzenia w Dyżurce i Rozdzielni oferują bazową energię 2 → 3 → 4 za 5 i 8 złota. Pierwsze gwarantuje kartę akumulatora. Deszcz ługu trafia do puli nagród za walki. Oznaczoną kopię z ręki można poświęcić raz na walkę po potwierdzeniu. Efekt kosztuje 0 energii, a kopia znika z talii wraz z ulepszeniami. Ulepszenie kosztuje 5 złota co drugie zwykłe zwycięstwo, z limitem dwóch na kopię. Regulator Nurtu ma 98 bazowych PŻ i silniejsze ataki. [Zasady gry](GAME_RULES.md#walka-i-talia)
+
+Próby Balance Lab i runnera na wspólnych seedach mapy `830500–830515` używały profilu `balanced/planner/competent`. Na wyjściowych statystykach wrogów warianty 8, 10 i 12 kart z progresją energii dały odpowiednio 9,44, 11,25 i 11,69 różnych zagranych kart na wyprawę oraz 21, 29 i 26 przyjętych nagród z 64. Dla 10 kart stałe 2 i 3 energii dały 4,80 i 3,09 tury na walkę. Progresja dawała 3,15 tury i 36,69 końcowych PŻ, więc podniesiono trudność finału. Mocniejszy testowany finał dał 19/32 zwycięstw i 6,41 końcowych PŻ na `831000–831031`.
+
+Cena 2 złota po każdej walce dała 64/64 zakupów w teście ośmiu kart, a 12 złota co drugą 0/32. Dla dziesięciu kart cena 6 złota po każdej walce dała 30/64 zakupów przy obu limitach, 2 i 3. Wybrane 5 złota co drugą walkę dało 29/32 zakupów na wspólnych seedach, pozostawiając mniej przerw na ulepszenia.
+
+| Miara | 5B, 16 wspólnych seedów | 5C, te same seedy | 5C, 32 nowe seedy |
+| --- | ---: | ---: | ---: |
+| Zwycięstwa | 16/16 | 16/16 | 30/32 |
+| Przyjęte darmowe karty | 0/64 | 26/64 | 51/128 |
+| Różne zagrane karty na wyprawę | 4,56 | 11,56 | 11,34 |
+| Średnie tury na walkę | 4,15 | 3,74 | 3,69 |
+| Średnie końcowe PŻ | 14,69 | 20,44 | 17,31 |
+| Średnia wielkość końcowej talii | 5 | 11,63 | 11,75 |
+| Poświęcenia | 0 | 16 | 27 |
+
+Na nowych seedach `832000–832031` bot kupił 55/64 ulepszeń, we wszystkich próbach osiągnął 4 energii i nie wystąpiły anomalie symulacji. `prepare` na osobnej ograniczonej próbie dał **FAIL** przez różnicę 37,5 p.p. między rozmiarami talii w benchmarku 3–7, przy progu 25 p.p. Wygrywalność holdoutu wyniosła 58,2%.
+
+Weryfikacja obejmuje 122 testy Vitest, 22 Playwright w Chrome, build gry i Balance Lab oraz walidację 256 seedów mapy. Standardowy przebieg Playwright pomija dwa opcjonalne testy historycznych raportów 3C. Pełna wyprawa na seedzie `832003` sprawdziła oba wydarzenia energetyczne, przyjęcie i pominięcie nagrody, ulepszenie, anulowanie i zatwierdzenie poświęcenia oraz wznowienie zapisu. CLI odtworzył wszystkie 95 komend replayu v4.
+
 ## Etap 5B zakończony · wielokrotne ulepszanie kart
 
 „Gdy stanęły pompy” v4 oferuje ulepszenie po każdym zwykłym zwycięstwie i rozstrzygnięciu dotychczasowej nagrody karcianej. Wybiera się kopię z talii, porównuje aktualną kartę z wynikiem i zatwierdza jedną z maksymalnie trzech zgodnych opcji za 2 złota. Oferta pozostaje stała po powrocie do wyboru i po wznowieniu gry. Limit domyślny wynosi trzy ulepszenia na kopię. Mechanika używa efektów 5A, a ulepszenia i tożsamość kopii pozostają w zapisie, podczas walk i w replayu. Sprężyna powrotna +3 łączy Oczyszczenie, 8 obrony i 3 kontry przed uwzględnieniem wyposażenia. [Zasady ulepszania](GAME_RULES.md#ulepszanie-kart)

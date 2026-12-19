@@ -29,6 +29,7 @@ interface CardIdentity {
   cost: number
   uses?: number
   rarity?: Rarity
+  sacrifice?: CardStep[]
 }
 
 interface LegacyCard extends CardIdentity {
@@ -157,6 +158,8 @@ export interface EventChoice {
   gold?: number
   hp?: number
   modifier?: string
+  energy?: number
+  card?: string
   finale?: { bossHp?: number; startBlock?: number; epilogue: string }
 }
 
@@ -236,7 +239,7 @@ interface AdventureContent {
   intro?: string
   objective: string
   theme: { accent: string; accentLight: string; floor: string; portrait: string; texture: string }
-  rules: { hp: number; energy: number; draw: number; openingDraw?: number; gold: number; threat?: ThreatRules; deck?: { min: number; max?: number; rewards: string[]; removeAfterBattle?: number } }
+  rules: { hp: number; energy: number; maxEnergy?: number; draw: number; openingDraw?: number; gold: number; threat?: ThreatRules; deck?: { min: number; max?: number; rewards: string[]; removeAfterBattle?: number } }
   cards: Card[]
   starters: Starter[]
   enemies: Enemy[]
@@ -275,6 +278,7 @@ export interface Combat {
   gold: number
   effects: Statuses
   counter: number
+  sacrificed?: true
   focus?: 'prepared' | 'spent'
   turn: number
   energy: number
@@ -300,6 +304,7 @@ export interface Game {
   resolved: string[]
   phase: 'setup' | 'map' | 'combat' | 'reward' | 'victory' | 'defeat'
   starterId: string | null
+  baseEnergy?: number
   deck: string[]
   deckState?: { nextKey: number; copies: CardCopy[] }
   hp: number
@@ -318,6 +323,7 @@ export type Action =
   | { type: 'move'; room: string }
   | { type: 'rest' }
   | { type: 'play'; key: number }
+  | { type: 'sacrifice'; key: number }
   | { type: 'endTurn' }
   | { type: 'focus' }
   | { type: 'target'; key: number }

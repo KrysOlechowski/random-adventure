@@ -24,7 +24,7 @@ export function scenarios(base: number, runs: number, profiles: readonly Strateg
 
 export function fixedDeckSize(adventure: Adventure, size: DeckSize): Adventure {
   const unrestricted = adventure.rules.deck ? {
-    ...adventure, rules: { ...adventure.rules, deck: { ...adventure.rules.deck, min: 3, max: 7 } },
+    ...adventure, rules: { ...adventure.rules, deck: { ...adventure.rules.deck, min: 3, max: undefined } },
   } : adventure
   const decks = adventure.starters.map(starter => {
     const ids = [...starter.cards]
@@ -122,6 +122,10 @@ function consumeMetrics(result: Run, view: GameView, before: Game, after: Game, 
 
   const played = action.type === 'play' && before.combat?.hand.find(card => card.key === action.key)
   healingResult(result, view, after, action, !!before.rooms.find(room => room.id === before.roomId)?.loot?.heal)
+  if (result.progression && action.type === 'sacrifice') {
+    const id = before.combat!.hand.find(card => card.key === action.key)!.cardId
+    result.progression.sacrifices[id] = (result.progression.sacrifices[id] ?? 0) + 1
+  }
   const card = played ? result.cards[played.cardId] ??= zeroCard() : undefined
   if (card) card.uses++
   if (result.upgrades) {
@@ -220,6 +224,8 @@ export function run(adventure: Adventure, scenario: Scenario, trace?: (entry: Tr
     visits: 0, fights: [], healing: {}, cards: {}, effects: {}, quests: {}, modifiers: [], deck: 0, loot: { card: 0, item: 0, chest: 0 },
     skippedRewards: { total: 0, card: 0, item: 0, purchase: 0 },
     offeredCardRewards: 0,
+    ...(adventure.rules.maxEnergy !== undefined || adventure.cards.some(card => card.sacrifice)
+      ? { progression: { baseEnergy: adventure.rules.energy, sacrifices: {} } } : {}),
     ...(adventure.upgrades && { upgrades: { scheduled: 0, offered: Number(game.reward?.kind === 'upgrade'),
       affordable: Number(game.reward?.kind === 'upgrade' && game.gold >= game.reward.price),
       spent: 0, applied: [], finalCopies: [], appearances: {} } }),
@@ -258,7 +264,7 @@ export function run(adventure: Adventure, scenario: Scenario, trace?: (entry: Tr
       break
     }
     const events: CombatEvent[] = []
-    const after = act(adventure, game, action, game.combat && (action.type === 'play' || action.type === 'endTurn')
+    const after = act(adventure, game, action, game.combat && (action.type === 'play' || action.type === 'sacrifice' || action.type === 'endTurn')
       ? event => events.push(event) : undefined)
     if (after === game) {
       result.outcome = 'invalid'
@@ -313,6 +319,7 @@ export function run(adventure: Adventure, scenario: Scenario, trace?: (entry: Tr
   result.hp = game.hp
   result.gold.left = game.gold
   result.deck = game.deck.length
+  if (result.progression) result.progression.baseEnergy = game.baseEnergy ?? adventure.rules.energy
   if (result.upgrades) result.upgrades.finalCopies = game.deck.map((card, index) => {
     const copy = game.deckState?.copies[index]
     return { card, key: copy?.key ?? index, upgrades: copy?.upgrades ?? [] }

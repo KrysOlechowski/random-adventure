@@ -92,6 +92,8 @@ export function validateExpedition(adventure: Adventure, rooms: readonly Room[],
     const event = room.event
     if (room.kind === 'event' ? !event?.length || new Set(event.map(choice => choice.id)).size !== event.length
       || event.some(choice => !choice.id || !choice.label || !Number.isSafeInteger(choice.gold ?? 0)
+        || (choice.energy !== undefined && (!positive(choice.energy) || adventure.rules.maxEnergy === undefined))
+        || (choice.card !== undefined && (!adventure.rules.deck || !adventure.cards.some(card => card.id === choice.card)))
         || !Number.isSafeInteger(choice.hp ?? 0) || (choice.modifier && !modifiers.has(choice.modifier))
         || (choice.finale && (!room.chapter || !choice.finale.epilogue || (!choice.finale.bossHp && !choice.finale.startBlock)
           || (choice.finale.bossHp !== undefined && !positive(choice.finale.bossHp))

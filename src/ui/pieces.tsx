@@ -90,7 +90,8 @@ export function CardFace({ card, action, disabled, used = 0, selected, stats, pr
   const Art = first?.kind === 'status' ? statusIcons[first.status] : first ? stepIcons[first.kind] : HelpCircle
   const rarity = card.rarity ?? 'common'
   const rarityLabel = rarityLabels[rarity]
-  const title = [rarityLabel, ...steps.flatMap(step => {
+  const title = [rarityLabel, ...(card.sacrifice
+    ? [`Poświęcenie · ${card.sacrifice.map(step => stepText(step, stats)).join(' · ')}`] : []), ...steps.flatMap(step => {
     switch (step.kind) {
       case 'status': return [statusDescription(step.status, step.amount, step.duration)]
       case 'cleanse': return ['Usuwa Truciznę, Osłabienie i Podatność.']
@@ -105,6 +106,7 @@ export function CardFace({ card, action, disabled, used = 0, selected, stats, pr
     <strong>{card.name}{upgradeLevel > 0 && <span className={styles.cardUpgrade}> +{upgradeLevel}</span>}</strong>
     <span className={styles.cardEffect}>{steps.map(step => stepText(step, stats)).join(' · ')}</span>
     {preview && <span className={styles.cardPreview}>{preview}</span>}
+    {card.sacrifice && <span className={styles.cardLimit}>Poświęcenie</span>}
     {card.uses !== undefined && <span className={styles.cardLimit}>Użycia: {card.uses - used}/{card.uses}</span>}
   </>
   return action

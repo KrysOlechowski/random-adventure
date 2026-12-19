@@ -1,5 +1,5 @@
 import { buildLayout } from '../generator/layout.ts'
-import { cardForInstance, currentIntent, endCombatTurn, focus, focusCost, hasUses, noDraw, playCard, resolveCard, startCombat, weakThreat, type CombatEvent } from './combat.ts'
+import { cardForInstance, currentIntent, endCombatTurn, focus, focusCost, hasUses, noDraw, playCard, resolveCard, sacrificeCard, startCombat, weakThreat, type CombatEvent } from './combat.ts'
 import { attackValue, enemyLevel, hasStep, scaleIntentAttack } from './effects.ts'
 import { afterPurchase, battleModifiers, interact, moveBlock, observeExpedition, onDiscovery, openMerchant, questTrails, updateQuests } from './expedition.ts'
 import { note } from './log.ts'
@@ -62,7 +62,8 @@ export function act(adventure: Adventure, game: Game, action: Action, report?: (
       const starter = adventure.starters.find(starter => starter.id === action.starter)
       return starter && acceptsDeck(adventure, starter.cards)
         ? { ...game, phase: 'map', starterId: starter.id, deck: [...starter.cards],
-          ...(adventure.upgrades && { deckState: newDeckState(starter.cards.length) }) } : game
+          ...(adventure.upgrades || adventure.cards.some(card => card.sacrifice)
+            ? { deckState: newDeckState(starter.cards.length) } : {}) } : game
     }
     case 'move': {
       if (game.phase !== 'map' || !room.links.includes(action.room)) return game
@@ -82,6 +83,19 @@ export function act(adventure: Adventure, game: Game, action: Action, report?: (
       if (game.phase !== 'combat' || !game.combat) return game
       const result = playCard(adventure, game, game.combat, action.key, report)
       return result ? settle(adventure, game, room, result) : game
+    }
+    case 'sacrifice': {
+      const combat = game.combat
+      if (game.phase !== 'combat' || !combat || combat.sacrificed) return game
+      const copy = ownedCards(adventure, game).find(item => item.key === action.key)
+      const index = game.deckState?.copies.findIndex(item => item.key === action.key) ?? action.key
+      const deck = copy?.card.sacrifice && deckWithoutCard(adventure, game.deck, index)
+      if (!deck) return game
+      const result = sacrificeCard(adventure.cards, game, combat, action.key, copy.card,
+        equipmentStats(adventure, game.equipment), undefined, report, true)
+      if (!result) return game
+      const changed = { ...game, ...changeDeck(game, deck, index, true) }
+      return settle(adventure, result.combat.foes.every(foe => !foe.hp) ? note(changed, result.message) : changed, room, result)
     }
     case 'endTurn':
       return game.phase === 'combat' && game.combat ? settle(adventure, game, room, endCombatTurn(adventure, game, game.combat, report)) : game
@@ -205,7 +219,7 @@ export function observe(adventure: Adventure, game: Game, previews = true) {
   return {
     phase: game.phase, hp: game.hp, maxHp: game.maxHp, gold: game.gold, wins: game.wins, deck: game.deck, copies,
     deckLimit: adventure.rules.deck ? adventure.rules.deck.max : 5,
-    battleRules: { energy: adventure.rules.energy, draw: adventure.rules.draw,
+    battleRules: { energy: game.baseEnergy ?? adventure.rules.energy, draw: adventure.rules.draw,
       openingDraw: adventure.rules.openingDraw ?? adventure.rules.draw },
     threatRules: adventure.rules.threat,
     intro: story?.intro ?? adventure.intro,
@@ -230,7 +244,7 @@ export function observe(adventure: Adventure, game: Game, previews = true) {
       }),
       target: combat.target, effects: combat.effects, counter: combat.counter, turn: combat.turn,
       energy: combat.energy, block: combat.block, drawCount: combat.draw.length, discardCount: combat.discard.length,
-      drawableDiscard,
+      drawableDiscard, sacrificed: !!combat.sacrificed,
       focus: { cost: focusCost, state: combat.focus, incomingWeak },
       hand: combat.hand.map(instance => {
         const card = cardForInstance(adventure.cards, combat, instance)
@@ -249,6 +263,8 @@ export function observe(adventure: Adventure, game: Game, previews = true) {
         const damage = preview && hasStep(card, 'attack') ? events.reduce((total, event) =>
           total + (event.kind === 'attack' ? event.amount : 0), 0) : undefined
         return { ...card, key: instance.key, upgrades: combat.variants?.[instance.key]?.upgrades ?? [],
+          canSacrifice: !!card.sacrifice && !combat.sacrificed
+            && !!deckWithoutCard(adventure, game.deck, copies.findIndex(copy => copy.key === instance.key)),
           used: instance.used, damage, preview: preview ? events : undefined }
       }),
     },

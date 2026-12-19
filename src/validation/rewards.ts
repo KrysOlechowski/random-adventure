@@ -48,6 +48,10 @@ export function assertRewards(adventure: Adventure) {
       || (adventure.rules.openingDraw !== undefined && !positive(adventure.rules.openingDraw)))) {
     throw new Error('Nieprawidłowy limit talii lub pula nagród kart.')
   }
+  if (adventure.rules.maxEnergy !== undefined
+      && (!positive(adventure.rules.maxEnergy) || adventure.rules.maxEnergy < adventure.rules.energy)) {
+    throw new Error('Nieprawidłowa maksymalna energia bazowa.')
+  }
   for (const card of adventure.cards) {
     const invalidLegacy = card.effect !== 'sequence' && (!cardEffects.has(card.effect) || !positive(card.amount)
         || card.effects !== undefined
@@ -62,7 +66,9 @@ export function assertRewards(adventure: Adventure) {
       || [card.amount, card.hits, card.piercing, card.guard, card.riposte, card.target, card.status, card.duration]
         .some(value => value !== undefined)
       || !card.effects.every(step => validStep(step, 'hero')))
-    if (invalidLegacy || invalidSequence || !Number.isSafeInteger(card.cost) || card.cost < 0
+    const invalidSacrifice = card.sacrifice !== undefined && (!card.rarity || !['rare', 'epic', 'legendary'].includes(card.rarity)
+      || !Array.isArray(card.sacrifice) || !card.sacrifice.length || !card.sacrifice.every(step => validStep(step, 'hero')))
+    if (invalidLegacy || invalidSequence || invalidSacrifice || !Number.isSafeInteger(card.cost) || card.cost < 0
         || (card.uses !== undefined && !positive(card.uses)) || (card.rarity && !rarities.has(card.rarity))) {
       throw new Error(`Nieprawidłowy efekt lub koszt karty: ${card.id}`)
     }

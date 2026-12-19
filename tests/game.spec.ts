@@ -1,5 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import sluiceDefinition from '../adventures/sluice-below.json' with { type: 'json' }
+import sluice5BDefinition from '../adventures/legacy/sluice-below-v4.json' with { type: 'json' }
 import oldSluiceDefinition from '../adventures/legacy/sluice-below-v1.json' with { type: 'json' }
 import { act, createGame, observe } from '../src/engine/game'
 import { replayCommands } from '../src/engine/replay'
@@ -11,6 +12,7 @@ import type { Scenario, TraceEntry } from '../src/simulation/types'
 
 const seeds = { map: 45, combat: 17 }
 const sluiceAdventure = sluiceDefinition as unknown as Adventure
+const sluice5B = sluice5BDefinition as unknown as Adventure
 
 async function fixedSeeds(page: Page, chosen = seeds) {
   await page.addInitScript(seeds => {
@@ -29,7 +31,7 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
   const trace: TraceEntry[] = []
   const result = run(adventure, scenario, entry => trace.push(entry), undefined, undefined, {
     expeditionChoice({ view }) {
-      if (view.reward?.kind !== 'upgrade') return
+      if (adventure !== sluice5B || view.reward?.kind !== 'upgrade') return
       const copy = view.reward.copies.find(copy => copy.card.id === 'return')
       const requested = copy?.upgrades.length ? 'reinforced' : 'filter'
       if (copy?.options.some(option => option.id === requested)) {
@@ -40,6 +42,7 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
   expect(result.outcome).toBe('win')
   let reloaded = false
   let firstUpgrade = true
+  let firstSacrifice = true
   let highestUpgradePlayed = 0
   let game = createGame(adventure, { map: scenario.map, combat: scenario.combat })
   for (const { action } of trace) {
@@ -87,13 +90,33 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
       case 'play': {
         const index = view.combat!.hand.findIndex(card => card.key === action.key)
         const card = view.combat!.hand[index]
-        const control = page.getByLabel('Karty na ręce').getByRole('button').nth(index)
+        const control = page.getByLabel('Karty na ręce').locator('button[data-card]').nth(index)
         if (card.upgrades.length) {
           highestUpgradePlayed = Math.max(highestUpgradePlayed, card.upgrades.length)
           await expect(control).toContainText('+' + card.upgrades.length)
           if (card.damage !== undefined) await expect(control).toContainText(`−${card.damage} PŻ wrogów`)
         }
         await control.click()
+        break
+      }
+      case 'sacrifice': {
+        const card = view.combat!.hand.find(card => card.key === action.key)!
+        const control = page.getByRole('button', { name: `Poświęć: ${card.name}`, exact: true })
+        const confirmation = page.getByRole('dialog', { name: 'Poświęcenie karty' })
+        await control.click()
+        await expect(confirmation).toContainText('zniknie z talii do końca wyprawy')
+        if (firstSacrifice) {
+          firstSacrifice = false
+          await confirmation.getByRole('button', { name: 'Anuluj' }).click()
+          await expect(control).toBeVisible()
+          await control.click()
+        }
+        await confirmation.getByRole('button', { name: 'Zatwierdź poświęcenie' }).click()
+        await page.reload()
+        await page.getByRole('button', { name: 'Talia', exact: true }).click()
+        const deck = page.getByRole('dialog', { name: 'Talia' })
+        await expect(deck.locator(`[data-card="${card.id}"]`)).toHaveCount(game.deck.filter(id => id === card.id).length - 1)
+        await page.keyboard.press('Escape')
         break
       }
       case 'endTurn':
@@ -171,11 +194,17 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
         const option = view.expedition!.event.find(option => option.id === action.choice)!
         await page.getByRole('button', { name: 'Zbadaj wydarzenie' }).click()
         const event = page.getByRole('dialog')
-        if (view.room.chapter === 'logbook') {
+        if (adventure === sluice5B && view.room.chapter === 'logbook') {
           await expect(event.getByRole('button', { name: /^Sprawdź szkic obejścia/ }))
             .toContainText('Działa w kolejnych 3 nieodwiedzonych komnatach')
         }
+        if (option.energy) await expect(event.getByText(option.label, { exact: true }).locator('..')).toContainText('energii na turę')
         await event.getByText(option.label, { exact: true }).click()
+        if (option.energy) {
+          await page.reload()
+          await expect(page.getByText('Energia na turę', { exact: true }).locator('..')).toContainText(
+            String(view.battleRules.energy + option.energy))
+        }
         break
       }
       case 'rest':
@@ -199,9 +228,15 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
     }
   }
   expect(reloaded).toBe(true)
-  if (adventure.upgrades?.limit) {
+  if (adventure === sluice5B) {
     expect(firstUpgrade).toBe(false)
     expect(highestUpgradePlayed).toBe(3)
+  }
+  if (adventure.rules.maxEnergy) {
+    expect(result.progression?.baseEnergy).toBe(4)
+    expect(firstSacrifice).toBe(false)
+    expect(firstUpgrade).toBe(false)
+    expect(result.loot.card).toBeGreaterThan(0)
   }
   await expect(page.getByRole('heading', { name: 'Wyprawa ukończona' })).toBeVisible()
   await expect(page.getByRole('progressbar', { name: 'Punkty życia' })).toHaveAttribute('aria-valuenow', `${result.hp}`)
@@ -210,23 +245,29 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, info
 test('prowadzi od pierwszego rozdziału przez ulepszenie karty do zakończenia wybranego obiegu', async ({ page }, info) => {
   const scenario = { map: 1280785754, combat: 2784433632, bot: 17, strategy: 'balanced',
     combatPolicy: 'planner', expeditionPolicy: 'competent' } as const
-  await fixedSeeds(page, scenario)
+  await saveInBrowser(page, createGame(sluice5B, scenario))
   await page.goto('/')
-  await page.getByRole('button', { name: 'Menu gry' }).click()
-  await page.getByRole('button', { name: `Nowa wyprawa ${sluiceAdventure.title}` }).click()
-  await page.getByRole('button', { name: 'Rozpocznij' }).click()
   await expect(page.getByRole('heading', { name: sluiceAdventure.title })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Wprowadzenie' })).toContainText('zatrzymaj Regulator Nurtu')
   await expect(page.getByLabel('Plansza komnat')).toHaveCSS('background-image', /sluice-below\/chart\.jpg/)
   const portrait = page.getByRole('img', { name: 'Portret bohatera' })
   await expect.poll(() => portrait.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-  await replay(page, sluiceAdventure, scenario, info)
+  await replay(page, sluice5B, scenario, info)
   await expect(page.getByText(/Z piwnic ludzi wyprowadzano po drabinach/)).toBeVisible()
   await expect(page.getByRole('region', { name: 'Plansza wyprawy' })).toContainText('14/22 komnat')
 })
 
+test('rozgrywa 5C od dwóch energii do finału z nagrodami i poświęceniem', async ({ page }, info) => {
+  const scenario = { map: 832003, combat: 2377819730, bot: 1577372085, strategy: 'balanced' } as const
+  await fixedSeeds(page, scenario)
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto('/')
+  await expect(page.getByText('Energia na turę', { exact: true }).locator('..')).toContainText('2')
+  await replay(page, sluiceAdventure, scenario, info)
+})
+
 test('pokazuje poziom, niszczenie osłony i przewidywane obrażenia podczas rzeczywistej walki', async ({ page }, info) => {
-  const started = act(sluiceAdventure, createGame(sluiceAdventure, seeds), { type: 'start', starter: 'mechanic' })
+  const started = act(sluice5B, createGame(sluice5B, seeds), { type: 'start', starter: 'mechanic' })
   const room = started.rooms.find(tile => tile.enemies?.includes('seal'))!
   const adjacent = room.links[0]
   await saveInBrowser(page, { ...started, roomId: adjacent,
@@ -432,7 +473,7 @@ test('początek nowej wyprawy na ekranie telefonu', async ({ page }) => {
 })
 
 test('wydarzenie przyznaje modyfikator na odkrycia i nie pojawia się ponownie', async ({ page }) => {
-  const started = act(sluiceAdventure, createGame(sluiceAdventure, { map: 1, combat: 17 }), { type: 'start', starter: 'mechanic' })
+  const started = act(sluice5B, createGame(sluice5B, { map: 1, combat: 17 }), { type: 'start', starter: 'mechanic' })
   const event = started.rooms.find(room => room.event?.some(choice => choice.modifier === 'frame'))!
   const route = routesFrom(started.rooms, 'entry').get(event.id)!
   const visited = route.map(room => room.id)

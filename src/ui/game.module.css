@@ -276,7 +276,9 @@
 .cardPreview { color: var(--accent-light); font-size: 11px; }
 .hand, .deckGrid { display: grid; grid-auto-columns: minmax(88px, 135px); grid-auto-flow: column; justify-content: center; gap: 8px; padding: 8px 10px; }
 .hand { min-height: 131px; display: flex; flex-wrap: wrap; }
-.hand .card { flex: 0 1 124px; min-width: 73px; }
+.handCard { display: grid; align-content: start; gap: 4px; flex: 0 1 124px; min-width: 73px; }
+.handCard > button { width: 100%; }
+.handCard > .secondary { justify-content: center; padding: 5px 4px; font-size: 11px; }
 .card {
   position: relative;
   display: grid;
@@ -375,9 +377,10 @@ button.card:disabled { opacity: .53; }
   .brandMark { width: 36px; height: 36px; }
   .brandMark svg { width: 19px; }
   .menuButton span { display: none; }
+  .counters { flex-wrap: wrap; gap: 8px; min-width: 0; }
   .counter { gap: 5px; }
   .counter > svg { width: 15px; }
-  .counter + .counter { padding-left: 7px; }
+  .counter + .counter { border-left: 0; padding-left: 0; }
   .layout { grid-template-columns: 1fr; }
   .heroSide { grid-column: 1; grid-row: 3; }
   .roomSide { grid-column: 1; grid-row: 1; }
@@ -386,7 +389,7 @@ button.card:disabled { opacity: .53; }
   .layout:not(:has(.starters)) .stage { grid-row: 1; }
   .dock nav button { padding: 0 11px; }
   .hand { gap: 4px; }
-  .hand .card { flex: 0 1 23%; }
+  .handCard { flex: 0 1 23%; }
   .arena { gap: 4px; }
   .intent { font-size: 9px; }
   .intent svg { width: 11px; }

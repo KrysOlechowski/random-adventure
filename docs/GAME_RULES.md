@@ -10,17 +10,17 @@ Zagrożenie rośnie przy pierwszym wejściu do komnaty po rozpoczęciu lochu. Pr
 
 ## Walka i talia
 
-W nowej wyprawie bohater ma 40 PŻ, pięć kart startowych i 2 energii na turę. Otwiera walkę z pięcioma kartami i w kolejnych turach dobiera po pięć. Kliknięcie wroga wybiera cel. Atak na wszystkich obejmuje każdego żyjącego wroga w kolejności widocznej w walce. Po śmierci wybranego wroga gra zaznacza pierwszego żyjącego.
+W „Gdy stanęły pompy” bohater zaczyna z 40 PŻ, dziesięcioma kartami i 2 energii na turę. Dobiera pięć kart na początku walki i pięć w każdej kolejnej turze. Dyżurka i Rozdzielnia oferują po jednym punkcie bazowej energii do końca wyprawy kosztem odpowiednio 5 i 8 złota. Energia odnawia się co turę do zdobytego poziomu. Kliknięcie wroga wybiera cel. Atak na wszystkich obejmuje każdego żyjącego wroga w kolejności widocznej w walce. Po śmierci wybranego wroga gra zaznacza pierwszego żyjącego.
 
 Karta wydaje energię przed wykonaniem efektów w podanej kolejności. Kolejne efekty na pojedynczy cel pozostają przy wybranym wrogu. Jeśli zginął, pomijają go. Karta trafia do odrzuconych po wykonaniu efektów. Po wyczerpaniu stosu dobierania gra tasuje odrzucone karty z pozostałymi użyciami. Limity użyć, energia, obrona, kontra i statusy zaczynają się od nowa w kolejnej walce. Po wygranej bohater zachowuje bieżące PŻ, a złoto trafia do sakiewki.
 
-Po zwykłej walce można dodać jedną z trzech kart i osobno usunąć jedną kartę za 9 złota. Talia ma co najmniej trzy karty, w tym atak i obronę. Starsze wyprawy korzystają z zapisanej wersji konfiguracji.
+Po zwykłej walce można dodać jedną z trzech kart lub pominąć nagrodę. Niezależnie można usunąć jedną kartę za 9 złota. Talia ma co najmniej trzy karty, w tym atak i obronę. Starsze wyprawy korzystają z zapisanej wersji konfiguracji.
 
 ### Ulepszanie kart
 
-Po zwykłym zwycięstwie i rozstrzygnięciu nagrody karcianej pojawia się osobna oferta ulepszenia. W stacji pomp można zatwierdzić jedno za 2 złota albo pominąć okazję. Wybierz kopię z talii, porównaj jej aktualne działanie z wynikiem i zatwierdź wybraną opcję. Powrót do wyboru kart lub odświeżenie gry zachowuje tę samą ofertę. Opłata następuje przy zatwierdzeniu.
+Po co drugim zwykłym zwycięstwie i rozstrzygnięciu nagrody karcianej pojawia się osobna oferta ulepszenia. W stacji pomp można zatwierdzić jedno za 5 złota albo pominąć okazję. Wybierz kopię z talii, porównaj jej aktualne działanie z wynikiem i zatwierdź wybraną opcję. Powrót do wyboru kart lub odświeżenie gry zachowuje tę samą ofertę. Opłata następuje przy zatwierdzeniu.
 
-Domyślny limit to trzy ulepszenia na kopię. Oznaczenie +1, +2 lub +3 widać w talii i w walce. Każda kopia zachowuje własne koszty, efekty i ulepszenia podczas dobierania, tasowania, kolejnych walk i wznowienia gry. Nowa wyprawa zaczyna się z kartami bazowymi. Usunięcie lub wymiana karty usuwa jej ulepszenia razem z kopią.
+W stacji pomp limit wynosi dwa ulepszenia na kopię. Poziom ulepszenia widać w talii i w walce. Każda kopia zachowuje własne koszty, efekty i ulepszenia podczas dobierania, tasowania, kolejnych walk i wznowienia gry. Nowa wyprawa zaczyna się z kartami bazowymi. Usunięcie lub wymiana karty usuwa jej ulepszenia razem z kopią.
 
 Oferta obejmuje do trzech zgodnych opcji na kopię. Biblioteka pozwala zwiększyć obrażenia, obronę, leczenie, siłę lub czas statusu i dodać przebicie, kruszenie obrony, trafienie, kontrę, Regenerację, Oczyszczenie, Osłabienie, Truciznę lub dobranie. Wybrane karty mogą kosztować mniej energii. Aktualny opis i podgląd rozliczają także wyposażenie.
 
@@ -28,6 +28,10 @@ Oferta obejmuje do trzech zgodnych opcji na kopię. Biblioteka pozwala zwiększy
 - Osobne trafienie można dołożyć do słabego ataku na pojedynczy cel. Seria kończy się na trzech trafieniach. Ulepszona seria ma najwyżej 3 bazowe obrażenia na cios i wyklucza przebicie oraz obniżkę kosztu.
 - Koszt można zmniejszyć do co najmniej 1 na karcie o ograniczonej łącznej sile. Dodatkowe dobieranie jest dostępne dla zgodnej karty z jednym użyciem na walkę. Dodanie doboru wyklucza obniżkę kosztu i łączenie z generowaniem energii.
 - Większość zmian właściwości występuje najwyżej raz. Podstawowe wzmocnienia mogą się powtarzać zgodnie z konfiguracją. Grupy kompatybilności rozdzielają wzajemnie wykluczające się dodatki.
+
+### Poświęcenie kart
+
+Przy oznaczonej karcie na ręce wybierz **Poświęć**, sprawdź efekt i zatwierdź decyzję. Poświęcenie kosztuje 0 energii i można je wykonać raz na walkę. Zużyta kopia wraz z ulepszeniami znika do końca wyprawy. Talia musi nadal mieć co najmniej trzy karty, w tym atak i obronę. Akumulator dostajesz w Dyżurce, a Deszcz ługu może pojawić się wśród nagród po walce.
 
 ### Ataki, obrona i zamiary
 

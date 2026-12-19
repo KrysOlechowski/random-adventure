@@ -72,7 +72,7 @@ function modify(card: Card, operation: UpgradeOperation): Card | undefined {
       break
     }
   }
-  return { id: card.id, name: card.name, cost, rarity: card.rarity, uses: card.uses, effect: 'sequence', effects: steps }
+  return { id: card.id, name: card.name, cost, rarity: card.rarity, uses: card.uses, sacrifice: card.sacrifice, effect: 'sequence', effects: steps }
 }
 
 // A discounted card must keep a modest total payload after any later upgrades.

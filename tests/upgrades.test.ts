@@ -10,9 +10,10 @@ import { summarize } from '../src/simulation/statistics'
 import { applyOverrides, parameters, validateExperiment } from '../balance-lab/experiment'
 import { preparePlayback } from '../balance-lab/playback-data'
 import { fixedAdventure, rewardAdventure } from './fixtures/adventure'
-import { adventure as pumps } from './fixtures/avoidable-defeat'
+import pumpsDefinition from '../adventures/legacy/sluice-below-v4.json'
 import oldPumpsDefinition from '../adventures/legacy/sluice-below-v3.json'
 
+const pumps = pumpsDefinition as unknown as Adventure
 const rules = pumps.upgrades!
 const ids = ['entry', 'one', 'two', 'three', 'four', 'final']
 const rooms = ids.map((id, index): Room => ({
@@ -169,6 +170,7 @@ describe('ulepszenia kopii kart', () => {
     }
     const tape = await recorder.finish()
     expect((await replayCommands(tape)).game).toEqual(game)
+    expect((await replayCommands({ ...tape, rulesVersion: 3 })).game).toEqual(game)
     const playback = await preparePlayback({ kind: 'original', data: tape, title: 'Próba ulepszenia' })
     expect(playback.views[2].combat?.hand.find(card => card.key === 0)?.upgrades).toEqual(['honed'])
     expect(playback.timeline[1].label).toContain('Cios +1')

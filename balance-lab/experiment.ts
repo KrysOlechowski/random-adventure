@@ -160,6 +160,7 @@ export function applyOverrides(base: Adventure, overrides: Overrides): Adventure
   const merchant = expedition?.merchant
   const rules = { ...tuned.rules, hp: overrides.health ?? tuned.rules.hp, gold: overrides.startingGold ?? tuned.rules.gold,
     energy: overrides.energy ?? tuned.rules.energy, draw: overrides.draw ?? tuned.rules.draw }
+  if (rules.maxEnergy !== undefined) rules.maxEnergy = Math.max(rules.maxEnergy, rules.energy)
   if (overrides.openingDraw !== undefined) rules.openingDraw = overrides.openingDraw
   if (rules.deck && overrides.battleRemoveCost !== undefined) rules.deck = { ...rules.deck, removeAfterBattle: overrides.battleRemoveCost }
 
