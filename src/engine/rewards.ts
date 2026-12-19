@@ -17,10 +17,15 @@ export function acceptsDeck(adventure: Adventure, deck: readonly string[]): bool
 }
 
 export function deckWithReward(adventure: Adventure, game: Game, card: string, replace?: number): string[] | null {
+  if (game.reward?.kind !== 'cards' || game.reward.taken || !game.reward.offers.includes(card)) return null
+  return deckWithCard(adventure, game.deck, card, replace)
+}
+
+function deckWithCard(adventure: Adventure, current: readonly string[], card: string, replace?: number) {
   const rules = adventure.rules.deck
-  if (!rules || game.reward?.kind !== 'cards' || game.reward.taken || !game.reward.offers.includes(card)) return null
+  if (!rules) return null
   const { max } = rules
-  const deck = [...game.deck]
+  const deck = [...current]
   if (replace === undefined) {
     deck.push(card)
   } else {
@@ -28,6 +33,15 @@ export function deckWithReward(adventure: Adventure, game: Game, card: string, r
     deck[replace] = card
   }
   return acceptsDeck(adventure, deck) ? deck : null
+}
+
+export function cardChoices(adventure: Adventure, deck: readonly string[], card: string) {
+  return {
+    card: adventure.cards.find(definition => definition.id === card)!,
+    add: !!deckWithCard(adventure, deck, card),
+    replace: adventure.rules.deck?.max === undefined || deck.length < adventure.rules.deck.max
+      ? [] : deck.flatMap((id, index) => deckWithCard(adventure, deck, card, index) ? [{ card: id, index }] : []),
+  }
 }
 
 export function deckWithoutCard(adventure: Adventure, deck: readonly string[], index: number): string[] | null {

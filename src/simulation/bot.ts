@@ -1,8 +1,9 @@
 import { attackValue } from '../engine/effects.ts'
 import { next } from '../engine/random.ts'
 import type { Action, Card, Item } from '../engine/types.ts'
+import { makeExpeditionPolicy, type ExpeditionDecision } from './expedition-policy.ts'
 import { planTurn, type TurnPlan } from './turn-planner.ts'
-import { defaultCombatPolicy, type ChoiceContext, type CombatPolicy, type Strategy } from './types.ts'
+import { defaultCombatPolicy, defaultExpeditionPolicy, type ChoiceContext, type CombatPolicy, type ExpeditionPolicy, type Strategy } from './types.ts'
 
 type View = ChoiceContext['view']
 type CombatView = NonNullable<View['combat']>
@@ -150,59 +151,19 @@ function starterValue(cards: Card[], power: Power, strategy: Strategy) {
   return base
 }
 
-export function makeBot(strategy: Strategy, botSeed: number, settings: {
-  combatPolicy?: CombatPolicy
-  onPlan?: (plan: TurnPlan) => void
-  explain?: boolean
-} = {}) {
-  const planner = (settings.combatPolicy ?? defaultCombatPolicy(strategy)) === 'planner'
+function makeLegacyExpedition(strategy: Strategy, roll: () => number, pick: <T>(items: readonly T[]) => T | undefined) {
   const power = styles[strategy]
   const random = strategy === 'random'
   const spentQuotes = new Set<string>()
   const knownAid = new Set<string>()
   const knownFinales = new Set<string>()
   const exploredChapters = new Set<string>()
-  let seed = botSeed
-  let previousCombat: { room: string; hp: number; progress: number } | null = null
-  function roll() {
-    const [value, state] = next(seed)
-    seed = state
-    return value
-  }
-  function pick<T>(items: readonly T[]): T | undefined {
-    return items[Math.floor(roll() * items.length)]
-  }
 
-  return function choose({ view, deck, starters }: ChoiceContext): Action | null {
+  return ({ view, deck, starters }: ChoiceContext): Action | null => {
     if (view.phase === 'setup') {
       const starter = random ? pick(starters) : ordered(starters, candidate => starterValue(candidate.cards, power, strategy))[0]?.item
       return starter ? { type: 'start', starter: starter.id } : null
     }
-    const combat = view.combat
-    if (combat) {
-      if (!random) {
-        const hp = combat.foes.reduce((sum, foe) => sum + foe.hp, 0)
-        if (!previousCombat || previousCombat.room !== view.room.id || hp < previousCombat.hp) {
-          previousCombat = { room: view.room.id, hp, progress: combat.turn }
-        }
-        const quietTurns = combat.turn - previousCombat.progress
-        if (!planner) return combatAction(view, combat, power, quietTurns)
-        const plan = planTurn(view, deck, quietTurns, settings.explain)
-        settings.onPlan?.(plan)
-        return plan.action
-      }
-      const choices: Action[] = combat.hand.filter(card => card.cost <= combat.energy).map(card => ({ type: 'play', key: card.key }))
-      choices.push({ type: 'endTurn' })
-      if (!combat.focus.state && combat.energy >= combat.focus.cost && (combat.focus.incomingWeak || combat.effects.weak)) {
-        choices.push({ type: 'focus' })
-      }
-      if (combat.foes.length > 1 && roll() < .18) {
-        return { type: 'target', key: pick(combat.foes)!.key }
-      }
-      return pick(choices)!
-    }
-
-    previousCombat = null
     const damageCards = deck.filter(dealsDamage).length
     const canLoseCard = (index: number) => !dealsDamage(deck[index]) || damageCards > Math.ceil(deck.length / 2)
     function removalChoice(available: { index: number }[]) {
@@ -337,5 +298,61 @@ export function makeBot(strategy: Strategy, botSeed: number, settings: {
     if (healNpc) return { type: 'npcHeal' }
     if (accept) return { type: 'acceptQuest' }
     return null
+  }
+}
+
+export function makeBot(strategy: Strategy, botSeed: number, settings: {
+  combatPolicy?: CombatPolicy
+  expeditionPolicy?: ExpeditionPolicy
+  onPlan?: (plan: TurnPlan) => void
+  onExpeditionDecision?: (decision: ExpeditionDecision) => void
+  explain?: boolean
+} = {}) {
+  const planner = (settings.combatPolicy ?? defaultCombatPolicy(strategy)) === 'planner'
+  const power = styles[strategy]
+  const random = strategy === 'random' && settings.combatPolicy === undefined
+  let seed = botSeed
+  let previousCombat: { room: string; hp: number; progress: number } | null = null
+  function roll() {
+    const [value, state] = next(seed)
+    seed = state
+    return value
+  }
+  function pick<T>(items: readonly T[]): T | undefined {
+    return items[Math.floor(roll() * items.length)]
+  }
+
+  const expedition = (settings.expeditionPolicy ?? defaultExpeditionPolicy(strategy)) === 'competent'
+    ? makeExpeditionPolicy(settings.onExpeditionDecision)
+    : makeLegacyExpedition(strategy, roll, pick)
+
+  return function choose(context: ChoiceContext): Action | null {
+    const { view, deck } = context
+    const combat = view.combat
+    if (combat) {
+      if (!random) {
+        const hp = combat.foes.reduce((sum, foe) => sum + foe.hp, 0)
+        if (!previousCombat || previousCombat.room !== view.room.id || hp < previousCombat.hp) {
+          previousCombat = { room: view.room.id, hp, progress: combat.turn }
+        }
+        const quietTurns = combat.turn - previousCombat.progress
+        if (!planner) return combatAction(view, combat, power, quietTurns)
+        const plan = planTurn(view, deck, quietTurns, settings.explain)
+        settings.onPlan?.(plan)
+        return plan.action
+      }
+      const choices: Action[] = combat.hand.filter(card => card.cost <= combat.energy).map(card => ({ type: 'play', key: card.key }))
+      choices.push({ type: 'endTurn' })
+      if (!combat.focus.state && combat.energy >= combat.focus.cost && (combat.focus.incomingWeak || combat.effects.weak)) {
+        choices.push({ type: 'focus' })
+      }
+      if (combat.foes.length > 1 && roll() < .18) {
+        return { type: 'target', key: pick(combat.foes)!.key }
+      }
+      return pick(choices)!
+    }
+
+    previousCombat = null
+    return expedition(context)
   }
 }

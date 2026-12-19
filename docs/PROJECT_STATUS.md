@@ -1,5 +1,45 @@
 # Status projektu
 
+## Etap 3C zakończony · wiarygodność symulacji
+
+Po poprawkach `planner/competent` wygrał 192/192 i 96/96 wypraw stacji pomp v2 na niezależnych zakresach od `830500` i `860500`. Przed finałem miał średnio 99,37% i 99,44% maksymalnych PŻ. W obu seriach diagnostyka sprawdziła 927 z 1007 fragmentów walki na 40 wyprawach i wykryła 0 jednoznacznych błędów. Planer osiągnął limit w 0/13 635 decyzji. Dwie poprawki planera dotyczą PŻ przy pewnych zwycięstwach i rozliczenia trucizny przed zamiarami wroga. Poprawiono też wycenę zestawu zakupów, gdy zmienia się kolejność ofert. Regresje sprawdzono na pierwotnych odtworzeniach i nowych seedach. [Metoda, wyniki i przykłady](SIMULATION_QUALITY.md)
+
+Małe talie szybciej odnawiają dostęp do tych samych kart. Kontrolowana rodzina z trzema kartami wygrała 53/72 wypraw, rdzeń pięciu 70/72, a dwie talie siedmiokartowe 70/72 i 71/72. W produkcji częstsze przyjmowanie nagród skracało walki, a rezygnacja ze wszystkich darmowych kart zachowała komplet zwycięstw w obu próbach. Wyższe wydatki poprawiły średnie zdrowie końcowe o ponad 8 PŻ w obu próbach, a oszczędzanie na usługach handlarza zwiększyło liczbę porażek. Eksploracja odnóg na stacji pomp podniosła końcowe PŻ kosztem dodatkowych tur. Na syntetycznej, rozgałęzionej mapie pogorszyła wygrywalność z 59/72 do 29/72 i z 33/72 do 5/72 przy starcie z małą liczbą PŻ i bez złota.
+
+`prepare` dał `FAIL` w po 2352 próbach na profil na neutralnej konfiguracji. Rozpiętość wyników między rozmiarami wyniosła 5,06 pkt proc. z aktualnymi politykami `planner/competent` i 6,55 pkt proc. z domyślną rotacją przy kryterium maksymalnie 25 pkt proc. Powodem obu wyników FAIL była wygrywalność powyżej docelowych 60%, odpowiednio 288/288 i 175/288. Wybór polityki i składu talii wpływa na odczyt. [Raport prepare](SIMULATION_QUALITY.md#ponowny-wynik-prepare)
+
+**Weryfikacja.** Przeszły build, 85 testów Vitest i 12 Playwright z lokalnym Chromium. Próby główna i potwierdzająca objęły 4552 uruchomienia bez anomalii technicznych, z osobnymi grupami dla rzeczywistej wyprawy i konfiguracji diagnostycznych. Następnym etapem po poleceniu użytkownika jest 4A. Balance Lab ma podstawę do przeprowadzania porównań z rozkładami, odtworzeniami i jawnymi mianownikami pokrycia. Analiza trudności dla ludzi nadal wymaga prób z graczami. [Raport maszynowy](../reports/quality-3c/main/quality.json) · [Plan etapów](../ROADMAP.md#fundamenty-boty-i-diagnostyka)
+
+## Etap 3B zakończony · decyzje poza walką
+
+`balanced` korzysta z polityki `competent` poza walką i planera z etapu 3A w walce. `--expedition-policy legacy` przywraca wcześniejsze priorytety. Wcześniejszy bot oceniał karty głównie według wartości bazowej, otwierał kolejne oferty według typu i nie porównywał kosztu z przewidywaną korzyścią przed otwarciem okna kupna. Nowa polityka ocenia wkład karty w bieżącą talię, porównuje dostępne zakupy oraz wycenia ryzyko wydarzenia i dalszej trasy. Obserwacja daje kierunek śladu i ukrywa identyfikator nieodkrytego celu rozdziału, oznaczenie miejsca misji i przyszły epilog wydarzenia. [Polecenia i metodologia](BALANCE_RULES.md#polityka-poza-walką)
+
+**Pełne wyprawy.** Stacja pomp v2, 64 pary z seedami mapy `200000–200063`, obie polityki z `planner`, Node 22.22.3. W obu seriach 64/64 wypraw dotarło do finału. Każda statystyka na wyprawę obejmuje wszystkie 64 wyniki danej polityki. Nawiasy podają minimum i maksimum na wyprawę, a dla czasu minimum i maksimum w sześciu mierzonych seriach po 64 wyprawy.
+
+| Miara | `legacy` | `competent` |
+| --- | ---: | ---: |
+| Wygrane | 61/64 | 64/64 |
+| Średnie PŻ przed bossem | 43,47 (34–49) | 42,58 (39–46) |
+| Średni odsetek maks. PŻ przed bossem | 97,56% (79,07–100%) | 99,23% (95,35–100%) |
+| Końcowa talia na wyprawę | 7,47 (5–9) | 5,00 (5–5) |
+| Odkryte komnaty na wyprawę | 13,02 (12–14) | 13,02 (12–14) |
+| Złoto wydane na wyprawę | 33,56 (15–49) | 22,33 (9–37) |
+| Złoto pozostające na wyprawę | 41,75 (3–65) | 55,08 (41–66) |
+| Zakupy łącznie, zakres na wyprawę | 136 (1–3) | 123 (1–3) |
+| Pominięte nagrody łącznie, zakres na wyprawę | 98 (0–4) | 240 (3–4) |
+| Anulowane oferty łącznie, zakres na wyprawę | 203 (0–10) | 0 (0–0) |
+| Zdominowane decyzje poza walką | 100/2216 | 0/1617 |
+| Wyprawy z powtórzeniem przejścia bez postępu lub cyklem | 0/64 | 0/64 |
+| Mediana czasu serii 64 wypraw | 156,92 ms (149,71–175,68) | 166,05 ms (151,98–193,58) |
+
+Na 61 seedach wygrały oba boty, na trzech tylko `competent`. Oba odkryły ten sam zbiór komnat na 64/64 seedach. Na serię przypadają 833 odkryte komnaty z wejściami i finałami, w tym 256 zwykłych walk, 192 wydarzenia, 128 miejsc odpoczynku i 64 skrzynie. Wszystkie 100 wykrytych decyzji zdominowanych dotyczyło otwierania płatnej oferty sprzętu bez poprawy statystyk. Obie serie zakończyły każdą wyprawę zwycięstwem lub porażką. Mediana przeplatanej serii wzrosła o 5,8%. Wstępny pomiar sprzed implementacji dał 61/64 zwycięstw i medianę 163,73 ms w sześciu seriach (148,49–195,30 ms).
+
+**Te same migawki.** Z ośmiu zweryfikowanych odtworzeń seedów `200000–200003` porównano 243 kroki poza walką, z możliwymi powtórzeniami prefiksów. W 72 rozbieżnościach stwierdzono 10 decyzji zdominowanych po stronie `legacy`, 39 wyborów zależnych od strategii, 23 przypadki nierozstrzygnięte i zero błędów jednoznacznych. Na przykład na seedzie `200000` w kroku 50 `legacy` otwiera ofertę posiadanej tarczy, a `competent` idzie za śladem rozdziału. Cztery pary kontynuacji z identycznej migawki wygrały po obu decyzjach otwierających. Wariant zaczęty od decyzji `competent` zakończył się z wyższym PŻ w 2/4 par, niższym w 1/4 i takim samym w 1/4. [Skrypt porównawczy](../scripts/compare-expedition.mjs)
+
+**Weryfikacja.** Przeszły build, 75 testów Vitest i 12 Playwright z lokalnym Chromium. Testy celowane obejmują kontrastowe stany zdrowia i składu talii, koszty zakupów, ślad misji, powrót po leczenie, blokadę powtarzanych ruchów i równość decyzji przy zmianie danych ukrytych. Seria kontrolna 210 wypraw obejmująca siedem strategii zakończyła się 104 zwycięstwami i 106 porażkami bez anomalii. Test regresji 3A z polityką `legacy` poza walką odtworzył 49/64 wygranych dla `greedy` i 61/64 dla `planner`.
+
+**Ograniczenia i rekomendacje do 3C.** Próba pełnych wypraw sprawdza głównie drogę rozdziałów. Rozgałęzienia, terminy i pułapki mają pokrycie w scenariuszach celowanych. Wszystkie talie `competent` w tej próbie zakończyły z pięcioma kartami, a niemal pełne zdrowie przed bossem ogranicza porównanie odporności na niedobór leczenia. Model ryzyka nieujawnionej walki pozostaje heurystyczny. Dwie próby rozbrojenia pułapki z opisową wskazówką mają tę samą prognozę przed rozstrzygnięciem. W 3C warto porównać obie polityki na niezależnych seedach i większej liczbie migawek z otwartymi odnogami, słabszą talią i odległym leczeniem. Dla spornej nagrody lub trasy warto próbować kilku dopuszczalnych dalszych realizacji RNG z tej samej informacji publicznej, uwzględniając osobno tury z dobieraniem i zmianą fazy bossa.
+
 ## Etap 3A zakończony · planowanie walki
 
 `balanced` sprawdza sekwencje całej tury w publicznym stanie walki, ze wspólnym resolverem kart i fazy wrogów. Wykonuje pierwszą komendę i planuje ponownie z nowej obserwacji. Poprzednia polityka jest dostępna jako `--combat-policy greedy`. Przypadek z audytu kończył się śmiercią po Ściance grodzi. Planer zagrywa dwa ataki i kończy walkę przy 3 PŻ. CLI potrafi objaśnić decyzję na konkretnej migawce z pliku odtworzenia. [Polecenia i metodologia](BALANCE_RULES.md#scenariusz-i-diagnoza-z-odtworzenia)
@@ -20,7 +60,7 @@ Niezależna diagnostyka rozstrzygnęła wszystkie 1559 tur `greedy` i 1531 tur `
 
 **Weryfikacja.** Przeszły build, 61 testów Vitest i 12 Playwright z lokalnym Chromium. Testy obejmują m.in. zabicie kilkoma kartami, kolejność, cel, konieczną obronę, leczenie, kontrę, zasoby, ukrytą kolejność talii i limit. Odtworzenie zapisu sporządzonego przez silnik etapu 2 potwierdziło wszystkie sumy po 87 komendach. Kontrolna seria 210 wypraw obejmująca siedem strategii zakończyła się 103 zwycięstwami i 107 porażkami bez anomalii. Skrypt `prepare` i jego progi nie były przedmiotem strojenia.
 
-**Następne zadanie po poleceniu użytkownika.** Etap 3B. Rozdzielić kompetencję od strategii poza walką, przygotować przypadki oceny decyzji o nagrodach i trasach, porównać je na tych samych seedach i gotowych stanach. Przy dalszych testach raportować osobno tury z dobieraniem i zmianą faz bossa. Prognoza obecnego planera zakłada ogłoszony zamiar, szacuje wartość dobierania i nie ocenia pełnego przebiegu kolejnej tury. [Plan etapów](../ROADMAP.md#fundamenty-boty-i-diagnostyka)
+**Wnioski przekazane do 3B.** Rozdzielić kompetencję od strategii poza walką, przygotować przypadki oceny decyzji o nagrodach i trasach oraz porównać je na tych samych seedach i gotowych stanach. Przy dalszych testach raportować osobno tury z dobieraniem i zmianą faz bossa. Prognoza obecnego planera przyjmuje ogłoszony zamiar, szacuje wartość dobierania i obejmuje bieżącą turę. [Plan etapów](../ROADMAP.md#fundamenty-boty-i-diagnostyka)
 
 ## Etap 2 zakończony · odtwarzanie i wycofanie wypraw
 

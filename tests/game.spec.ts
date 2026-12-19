@@ -155,7 +155,8 @@ async function replay(page: Page, adventure: Adventure, scenario: Scenario, relo
 }
 
 test('prowadzi od pierwszego rozdziału w zatopionej stacji do zakończenia wybranego obiegu', async ({ page }) => {
-  const scenario = { map: 1280785754, combat: 2784433632, bot: 17, strategy: 'balanced', combatPolicy: 'greedy' } as const
+  const scenario = { map: 1280785754, combat: 2784433632, bot: 17, strategy: 'balanced',
+    combatPolicy: 'greedy', expeditionPolicy: 'legacy' } as const
   await fixedSeeds(page, scenario)
   await page.goto('/')
   await page.getByRole('button', { name: 'Menu gry' }).click()

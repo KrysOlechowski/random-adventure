@@ -99,6 +99,19 @@ describe('planowanie tury', () => {
     expect(playTurn(initial).after.hp).toBe(2)
   })
 
+  it('porównuje pewne zwycięstwa według PŻ po zakończeniu walki', () => {
+    const initial = combat(['brass', 'patch', 'shear'], [[1, attack(13)]], { hp: 39 })
+    initial.combat!.effects = { weak: { amount: 2, turns: 1 } }
+    expect(playTurn(initial).after).toMatchObject({ phase: 'reward', hp: 40 })
+  })
+
+  it('uwzględnia pewną śmierć od trucizny przed zamiarami ostatniego wroga', () => {
+    const initial = combat(['double', 'patch'], [[8, attack(13)]], { hp: 37 })
+    initial.combat!.effects = { weak: { amount: 2, turns: 1 } }
+    initial.combat!.foes[0].effects = { poison: { amount: 3, turns: 1 } }
+    expect(playTurn(initial).after).toMatchObject({ phase: 'reward', hp: 40 })
+  })
+
   it('korzysta z obrażeń kontry w fazie wrogów', () => {
     const initial = combat(['guard-test', 'riposte'], [[5, attack(8)]], { hp: 5, energy: 1 })
     expect(checkTurn(definition, initial).wins).toBe(true)

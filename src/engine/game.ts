@@ -4,7 +4,7 @@ import { attackValue } from './effects.ts'
 import { afterPurchase, battleModifiers, interact, moveBlock, observeExpedition, onDiscovery, openMerchant, questTrails, updateQuests } from './expedition.ts'
 import { note } from './log.ts'
 import { shuffle } from './random.ts'
-import { acceptsDeck, battleRemovalPrice, deckWithReward, deckWithoutCard, equipmentStats, removableCards } from './rewards.ts'
+import { acceptsDeck, battleRemovalPrice, cardChoices, deckWithReward, deckWithoutCard, equipmentStats, removableCards } from './rewards.ts'
 import { threatAt } from './threat.ts'
 import { observeStory } from './story.ts'
 import type { Action, Adventure, Game, Room, Seeds } from './types.ts'
@@ -156,9 +156,10 @@ export function observe(adventure: Adventure, game: Game) {
       current: room.id === game.roomId, adjacent, locked, finaleLock: !!locked && room.kind === 'boss',
       finale: room.kind === 'boss' && (adjacent || seen.has(room.id)),
       hint: hints.has(room.id) || story?.trail === room.id && room.kind !== 'boss',
-      requiredHint: hints.get(room.id) === true, storyHint: story?.trail === room.id,
+      questHint: hints.has(room.id), requiredHint: hints.get(room.id) === true, storyHint: story?.trail === room.id,
       reachable: game.phase === 'map' && adjacent && !locked,
       resolved: game.resolved.includes(room.id),
+      blocksDiscovery: seen.has(room.id) && (room.kind === 'trap' || !!room.chapter) && !game.resolved.includes(room.id),
     }
   })
   const combat = game.combat
@@ -175,14 +176,13 @@ export function observe(adventure: Adventure, game: Game) {
       taken: adventure.cards.find(card => card.id === cardReward.taken),
       removed: adventure.cards.find(card => card.id === cardReward.removed),
       removal: removalPrice === undefined ? null : { price: removalPrice, choices: removalChoices, affordable: game.gold >= removalPrice },
-      offers: cardReward.taken ? [] : cardReward.offers.map(id => ({
-        card: adventure.cards.find(card => card.id === id)!,
-        add: !!deckWithReward(adventure, game, id),
-        replace: game.deck.flatMap((card, index) => deckWithReward(adventure, game, id, index) ? [{ card, index }] : []),
-      })) } : null
+      offers: cardReward.taken ? [] : cardReward.offers.map(id => cardChoices(adventure, game.deck, id)) } : null
   return {
     phase: game.phase, hp: game.hp, maxHp: game.maxHp, gold: game.gold, wins: game.wins, deck: game.deck,
     deckLimit: adventure.rules.deck ? adventure.rules.deck.max : 5,
+    battleRules: { energy: adventure.rules.energy, draw: adventure.rules.draw,
+      openingDraw: adventure.rules.openingDraw ?? adventure.rules.draw },
+    threatRules: adventure.rules.threat,
     intro: story?.intro ?? adventure.intro,
     explored: game.visited.length, total: game.rooms.length, threat: game.visited.length - 1, story,
     finale: finale && {
@@ -192,7 +192,8 @@ export function observe(adventure: Adventure, game: Game) {
     },
     threatBonus: threatAt(adventure, game.visited.length - 1), map, log: game.log, equipment, stats, reward, expedition: observeExpedition(adventure, game, here),
     room: { id: here.id, kind: here.kind, name: here.name, description: here.description, heal: here.heal,
-      chapter: here.chapter, resolved: game.resolved.includes(here.id) },
+      chapter: here.chapter, resolved: game.resolved.includes(here.id),
+      canOpenChest: here.kind === 'chest' && !!here.loot && !game.resolved.includes(here.id) },
     combat: combat && {
       foes: combat.foes.filter(foe => foe.hp > 0).map(foe => {
         const base = currentIntent(foe)

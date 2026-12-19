@@ -1,6 +1,6 @@
 import type { Adventure, Enemy, Intent } from './types.ts'
 
-export function threatAt(adventure: Adventure, discoveries: number) {
+export function threatAt(adventure: { rules: Pick<Adventure['rules'], 'threat'> }, discoveries: number) {
   const rules = adventure.rules.threat
   return {
     hpPercent: rules ? Math.min(rules.hpMaxPercent, Math.floor(discoveries / rules.hpEvery) * rules.hpStepPercent) : 0,

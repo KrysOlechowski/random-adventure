@@ -7,7 +7,7 @@ const rulesVersion = 1
 
 type ReplayStart = { kind: 'seeds'; seeds: Seeds } | { kind: 'snapshot'; game: Game }
 type ReplaySource = { kind: 'player' | 'diagnostic' }
-  | { kind: 'bot'; seed: number; strategy: string; combatPolicy?: string; deckSize?: number }
+  | { kind: 'bot'; seed: number; strategy: string; combatPolicy?: string; expeditionPolicy?: string; deckSize?: number }
 
 export interface Replay {
   formatVersion: number
@@ -63,7 +63,7 @@ function isSeed(value: unknown) {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 0xffffffff
 }
 
-export async function replayCommands(data: unknown, through?: number) {
+export async function replayCommands(data: unknown, through?: number, onStep?: (before: Game, action: Action) => void) {
   const replay = data as Partial<Replay> | null
   if (replay?.formatVersion !== formatVersion) throw new ReplayError(0, 'Nieobsługiwana wersja formatu odtworzenia.')
   if (replay.rulesVersion !== rulesVersion) throw new ReplayError(0, 'Nieobsługiwana wersja reguł silnika.')
@@ -109,6 +109,7 @@ export async function replayCommands(data: unknown, through?: number) {
     if (actual !== entry.checksum) {
       throw new ReplayError(step, `Rozbieżność stanu po ${entry.action.type}. Oczekiwano ${entry.checksum}, otrzymano ${actual}.`)
     }
+    onStep?.(game, entry.action)
     game = after
   }
   return { step: limit, total: replay.steps.length, game }

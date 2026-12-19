@@ -8,6 +8,11 @@ export type CombatPolicy = typeof combatPolicies[number]
 export function defaultCombatPolicy(strategy: Strategy): CombatPolicy {
   return strategy === 'balanced' ? 'planner' : 'greedy'
 }
+export const expeditionPolicies = ['legacy', 'competent'] as const
+export type ExpeditionPolicy = typeof expeditionPolicies[number]
+export function defaultExpeditionPolicy(strategy: Strategy): ExpeditionPolicy {
+  return strategy === 'balanced' ? 'competent' : 'legacy'
+}
 export const deckSizes = [3, 4, 5, 6, 7] as const
 export type DeckSize = typeof deckSizes[number]
 
@@ -15,6 +20,7 @@ export interface Scenario extends Seeds {
   bot: number
   strategy: Strategy
   combatPolicy?: CombatPolicy
+  expeditionPolicy?: ExpeditionPolicy
   deckSize?: DeckSize
 }
 
@@ -65,13 +71,16 @@ export interface Healing {
 
 export interface Run {
   scenario: Scenario
+  starter?: string
   planning?: { decisions: number; states: number; limited: number }
   outcome: Outcome
   cause?: string
   reachedBoss: boolean
+  beforeBoss?: { hp: number; maxHp: number }
   turns: number
   steps: number
   rooms: number
+  repeatedMapMoves: number
   totalRooms: number
   hp: number
   gold: { earned: number; spent: number; left: number }
@@ -84,4 +93,5 @@ export interface Run {
   modifiers: string[]
   deck: number
   loot: { card: number; item: number; chest: number }
+  skippedRewards: { total: number; card: number; item: number; purchase: number }
 }

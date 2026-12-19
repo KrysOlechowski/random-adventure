@@ -1,7 +1,7 @@
 import { routesFrom } from '../generator/paths.ts'
 import { note } from './log.ts'
 import { next } from './random.ts'
-import { deckWithoutCard, equipmentStats, removableCards } from './rewards.ts'
+import { cardChoices, deckWithoutCard, equipmentStats, removableCards } from './rewards.ts'
 import { pendingChapter, storyFinaleEffects } from './story.ts'
 import type { Action, Adventure, Game, MerchantOffer, Quest, Room, TrapChoice, WorldModifier } from './types.ts'
 
@@ -216,6 +216,10 @@ function describeOffer(adventure: Adventure, offer: MerchantOffer) {
   }
 }
 
+function observeQuest({ id, name, description, gold, limit, goal }: Quest) {
+  return { id, name, description, gold, limit, goal: { kind: goal.kind } }
+}
+
 export function questTrails(adventure: Adventure, game: Game) {
   const hints = new Map<string, boolean>()
   const quests = (adventure.expedition?.quests ?? []).filter(quest => quest.goal.kind === 'visit'
@@ -244,7 +248,7 @@ export function observeExpedition(adventure: Adventure, game: Game, room: Room) 
       const state = game.world!.quests[quest.id]
       if (!state) return []
       const definition = state.completedAs ?? quest
-      return [{ ...definition, ...questProgress(game, definition), status: state.status,
+      return [{ ...observeQuest(definition), ...questProgress(game, definition), status: state.status,
         ...(state.status === 'expired' && { progress: 0 }),
         remaining: quest.limit === undefined ? undefined : Math.max(0, quest.limit - discoveries(game) + state.started) }]
     }),
@@ -254,15 +258,18 @@ export function observeExpedition(adventure: Adventure, game: Game, room: Room) 
     modifiers: activeModifiers(adventure, game),
     npc: room.npc && {
       name: room.npc.name,
-      quest: npcQuestState?.completedAs ?? availableQuest,
+      quest: availableQuest && observeQuest(npcQuestState?.completedAs ?? availableQuest),
       status: npcQuestState?.status,
       heal: !game.resolved.includes(room.id) ? room.npc.heal : undefined,
     },
     trap: trapOptions(adventure, game, room),
     trapClue: room.trap?.mechanism?.clue,
-    event: eventOptions(adventure, game, room),
+    event: eventOptions(adventure, game, room).map(({ id, label, gold, hp, detail, effect, allowed, finale }) =>
+      ({ id, label, gold, hp, detail, effect, allowed, finale: finale && { bossHp: finale.bossHp, startBlock: finale.startBlock } })),
     merchant: merchant ? {
       offers: merchantOffers(adventure, game).map(offer => ({ ...offer, ...describeOffer(adventure, offer),
+        cardChoices: offer.kind === 'card' ? cardChoices(adventure, game.deck, offer.card) : undefined,
+        equipment: offer.kind === 'item' ? adventure.items!.find(item => item.id === offer.item) : undefined,
         allowed: game.gold >= offer.price && (offer.kind === 'heal' ? game.hp < game.maxHp : offer.kind !== 'remove' || removeChoices.length > 0),
       })),
       removeChoices,

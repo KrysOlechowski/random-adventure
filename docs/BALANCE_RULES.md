@@ -34,7 +34,7 @@ Plik zawiera efektywną konfigurację, ID i wersję wyprawy, wersję formatu i r
 
 ## Polityka walki
 
-`balanced` domyślnie używa `planner`. Opcja `--combat-policy greedy` odtwarza poprzednią politykę walki przy tych samych seedach i tej samej strategii poza walką. Pozostałe strategie zachowują swoje domyślne zachowanie, w tym `random`. Użyj `greedy` przy porównaniu z historycznym śladem bota. Wersjonowane pliki odtworzeń już zawierają komendy.
+`balanced` domyślnie używa `planner`. Opcja `--combat-policy greedy` wybiera poprzednią politykę walki. Do odtworzenia historycznego zachowania bota podaj też `--expedition-policy legacy`. Pliki odtworzeń zawierają wykonane komendy, więc ich odczyt jest niezależny od domyślnych polityk.
 
 Planer sprawdza zakończenie tury oraz legalne sekwencje zagrania kart, zmian celu i Skupienia. Używa resolvera kart oraz fazy wrogów ze wspólnego silnika. Punktem wyjścia jest obserwacja gracza. Kolejka przeszukiwania sprawdza krótsze sekwencje jako pierwsze i odrzuca równoważne stany. Limit wynosi 384 unikalne stany na decyzję. `planning.decisions` liczy wywołania planera, `planning.states` zbadane stany, a `planning.limited` decyzje, przy których odrzucono kolejny stan z powodu limitu.
 
@@ -49,7 +49,7 @@ npm run adventure:replay -- /tmp/dwie-karty.json
 node scripts/check-bot.mjs --replay /tmp/pompy.json --step 2 --explain
 ```
 
-Bohater ma 3 PŻ i 2 energii, wróg ma 10 PŻ i atak za 15. `greedy` wybiera Ściankę grodzi i ginie. `planner` zagrywa `shear` i `joint`, wygrywając przy 3 PŻ. `--explain` dodaje rękę, zamiary, sekwencję, rozważane alternatywy, przewidywane konsekwencje i licznik stanów. Dla dowolnego zapisanego przebiegu wskaż krok, w którym trwa walka. Raport szczegółowy powstaje na żądanie. [Scenariusz kontrolny](../tests/fixtures/avoidable-defeat.ts)
+Bohater ma 3 PŻ i 2 energii, wróg ma 10 PŻ i atak za 15. `greedy` wybiera Ściankę grodzi i ginie. `planner` zagrywa `shear` i `joint`, wygrywając przy 3 PŻ. `--explain` dodaje rękę, zamiary, sekwencję, rozważane alternatywy, przewidywane konsekwencje i licznik stanów. Raport szczegółowy powstaje na żądanie. [Scenariusz kontrolny](../tests/fixtures/avoidable-defeat.ts)
 
 ## Porównanie polityk
 
@@ -57,7 +57,28 @@ Bohater ma 3 PŻ i 2 energii, wróg ma 10 PŻ i atak za 15. `greedy` wybiera Śc
 node scripts/compare-bots.mjs --runs 64 --seed 200000
 ```
 
-Porównanie wykonuje obie polityki na tych samych scenariuszach i konfiguracji, w tym samym profilu decyzji poza walką. Po rozgrzewce mierzy po sześć serii w przeplatanej kolejności, bez dodatkowego przeszukiwania diagnostycznego w skali każdej tury. Osobny przebieg diagnozuje tury, które faktycznie wystąpiły dla danej polityki. Niezależne przeszukiwanie sprawdza rzeczywiste konsekwencje wszystkich legalnych sekwencji bez dobierania. Ocenia tylko wynik tej tury. Pominięte zwycięstwa liczy wśród tur z wykrytym zwycięskim wariantem, a możliwe do uniknięcia śmierci wśród tur z wykrytym przeżyciem. Przypadki bez rozstrzygnięcia do limitu 1024 stanów są raportowane osobno. Diagnostyka zna rzeczywisty stan do sprawdzenia konsekwencji, a bot otrzymuje wyłącznie obserwację. Liczba wykrytych okazji stanowi dolne oszacowanie, ponieważ pomija sekwencje wymagające dobrania. [Wyniki etapu](PROJECT_STATUS.md#etap-3a-zakończony--planowanie-walki)
+Porównanie walk używa tych samych scenariuszy, konfiguracji i polityki `legacy` poza walką. Po rozgrzewce mierzy po sześć serii w przeplatanej kolejności, bez dodatkowego przeszukiwania diagnostycznego w skali każdej tury. Osobny przebieg diagnozuje tury, które faktycznie wystąpiły dla danej polityki. Niezależne przeszukiwanie sprawdza rzeczywiste konsekwencje wszystkich legalnych sekwencji bez dobierania. Ocenia tylko wynik tej tury. Pominięte zwycięstwa liczy wśród tur z wykrytym zwycięskim wariantem, a możliwe do uniknięcia śmierci wśród tur z wykrytym przeżyciem. Przypadki bez rozstrzygnięcia do limitu 1024 stanów są raportowane osobno. Diagnostyka zna rzeczywisty stan do sprawdzenia konsekwencji, a bot otrzymuje wyłącznie obserwację. Liczba wykrytych okazji stanowi dolne oszacowanie, ponieważ pomija sekwencje wymagające dobrania. [Wyniki etapu](PROJECT_STATUS.md#etap-3a-zakończony--planowanie-walki)
+
+## Polityka poza walką
+
+`--expedition-policy legacy|competent` wybiera politykę startu, trasy, interakcji i nagród niezależnie od `--combat-policy`. `balanced` domyślnie używa `competent` i `planner`. Inne strategie domyślnie stosują `legacy`. `random` losuje w walce, jeśli nie podano jawnej polityki walki. W pliku odtworzenia obie wybrane polityki są opisane obok strategii i seedu bota.
+
+```sh
+npm run adventure:simulate -- adventures/sluice-below.json 64 --seed 200000 \
+  --strategy balanced --combat-policy planner --expedition-policy competent
+node scripts/compare-expedition.mjs --runs 64 --seed 200000 --replays /tmp/pompy-3b
+node scripts/check-bot.mjs --replay /tmp/pompy-3b/200000-legacy.json --step 50 --explain
+```
+
+W kroku mapy, wejścia lub nagrody `check-bot` pokazuje jedną decyzję. `--explain` dla `competent` dodaje alternatywy, punktację, składniki oceny, cel trasy i ewentualny drugi zakup. `legacy` zgłasza wybraną komendę, ponieważ jej priorytety nie tworzą wspólnej skali. Podczas odczytu prefiksu polityka otrzymuje obserwacje z zapisanych komend. Dla oryginalnej polityki i seedu odtwarza to pamięć decyzji z przebiegu. Dla drugiej polityki pozwala sprawdzić rekomendację przy tej samej historii publicznych obserwacji.
+
+`compare-expedition` mierzy czas po rozgrzewce w sześciu przeplatanych seriach. Diagnostyka odbywa się w dodatkowych przebiegach. Dla pierwszych maksymalnie czterech seedów zapisuje i weryfikuje po dwa przebiegi w pamięci, a następnie porównuje rekomendacje na każdej ich migawce poza walką. Flaga `--replays` zachowuje te pliki na dysku. W zestawieniu migawek mogą powtórzyć się wspólne prefiksy. Błędy jednoznaczne to brak komendy lub komenda odrzucona przez silnik. Wąskie reguły dominacji oceniają m.in. płatną ofertę sprzętu bez poprawy statystyk i koszt pułapki, którą da się pewnie rozbroić za darmo. Pozostałe rozbieżności opisują wybory strategiczne lub przypadki bez rozstrzygnięcia. Co najwyżej cztery pary kontynuacji z tej samej migawki diagnozują wpływ pierwszej spornej komendy w jednym rzeczywistym przebiegu RNG. Po obu komendach dalszą wyprawę prowadzi `competent` z `planner`, od nowej instancji bota.
+
+Podsumowanie podaje liczebność, średnią i zakres próby. PŻ przed bossem są mierzone w chwili wybrania wejścia, tylko w wyprawach, które zaczęły finał. Gospodarka, talia i odkrycia obejmują wszystkie wyprawy. Pominięta nagroda oznacza odrzucony łup albo wyjście z nagrody za walkę bez dodania lub wymiany karty. Anulowane oferty kupna mają własny licznik. Zakupy obejmują nabyty towar i wykonaną usługę, w tym opłacone usunięcie karty po walce. Wydane złoto obejmuje również inne obciążenia, np. opłatę za przejście. Powtórzenie ruchu oznacza ponowny marsz tą samą skierowaną krawędzią pomiędzy komnatami w tej samej sekwencji bez odkryć i interakcji. Cykle zasobów walki i pozostałe nieukończone wyprawy ujęto w wynikach końcowych. [Wyniki etapu 3B](PROJECT_STATUS.md#etap-3b-zakończony--decyzje-poza-walką)
+
+## Weryfikacja jakości symulacji
+
+`node scripts/verify-simulation.mjs` uruchamia porównania na niezależnych seedach, audyt walki, testy izolowanych wariantów talii, zakupów i eksploracji oraz zapis porównywalnych migawek. Plik `quality.json` daje przekrój konfiguracji i strategii z liczebnościami, anomaliami i mianownikami pokrycia. W ustawieniach `prepare` pola `combatPolicy` i `expeditionPolicy` są opcjonalne i dotyczą profili innych niż `random`. Ustawienie jednej iteracji umożliwia kontrolę bieżącej konfiguracji przy obowiązujących progach. [Polecenia i wyniki 3C](SIMULATION_QUALITY.md)
 
 ## Interpretacja
 

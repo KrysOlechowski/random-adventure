@@ -35,8 +35,13 @@ export function observeStory(adventure: Adventure, game: Game) {
   const origin = next?.roomId ?? boss.id
   const trail = routesFrom(game.rooms, game.roomId).get(origin)?.[1]?.id
   return {
-    intro: story.intro, briefing: story.briefing, next, trail,
-    completed: chapters.filter(chapter => chapter.complete), total: chapters.length,
+    intro: story.intro, briefing: story.briefing,
+    next: next && { id: next.id, title: next.title, objective: next.objective,
+      roomId: next.roomId && game.visited.includes(next.roomId) ? next.roomId : undefined },
+    trail,
+    completed: chapters.filter(chapter => chapter.complete).map(({ id, title, recap, roomId, choice }) =>
+      ({ id, title, recap, roomId, choice: choice && { label: choice.label } })),
+    total: chapters.length,
     ending: game.phase === 'victory'
       ? [story.epilogue, ...chapters.map(chapter => chapter.choice?.finale?.epilogue)].filter(Boolean).join(' ') : undefined,
   }

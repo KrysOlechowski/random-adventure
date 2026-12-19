@@ -1,4 +1,4 @@
-import { focus, hasUses, resolveCard, resolveEnemyPhase } from '../engine/combat.ts'
+import { currentIntent, focus, hasUses, resolveCard, resolveEnemyPhase } from '../engine/combat.ts'
 import { attackModifier } from '../engine/effects.ts'
 import type { Action, Card, Combat, Enemy, Fighter, Statuses } from '../engine/types.ts'
 import type { ChoiceContext } from './types.ts'
@@ -70,7 +70,9 @@ function statusValue(effects: Statuses, hp: number) {
 }
 
 function compare(a: Candidate, b: Candidate) {
-  return rank[a.outcome] - rank[b.outcome] || Number(a.certainWin) - Number(b.certainWin) || a.score - b.score || b.actions.length - a.actions.length
+  const victoryHealth = a.certainWin && b.certainWin ? a.hp - b.hp : 0
+  return rank[a.outcome] - rank[b.outcome] || Number(a.certainWin) - Number(b.certainWin)
+    || victoryHealth || a.score - b.score || b.actions.length - a.actions.length
 }
 
 function stateKey(node: Node, cards: Map<string, Card>) {
@@ -106,11 +108,15 @@ export function planTurn(view: View, deck: readonly Card[], quietTurns = 0, expl
     const missing = view.maxHp - resolved.hp
     const danger = resolved.hp * 1.15 - missing * missing / Math.max(1, view.maxHp) * .5
     const opposition = foes.reduce((sum, foe) => sum + foe.hp + 6 + foe.block * .3 - statusValue(foe.effects, foe.hp), 0)
-    const score = danger - opposition * (1 + Math.min(quietTurns, 6) * .15)
-      - statusValue(resolved.combat.effects, resolved.hp) - node.limitedUses * .28 - finish.length * .12
-      + (foes.length ? node.drawValue : 0)
-    const possibleIntentChange = endTurn && node.combat.foes.some(foe =>
-      !foe.secondPhase && foe.hp > 0 && foe.hp < originalFoes.get(foe.key)!.hp)
+    const ongoing = foes.length ? node.drawValue - statusValue(resolved.combat.effects, resolved.hp)
+      - node.limitedUses * .28 : 0
+    const score = danger - opposition * (1 + Math.min(quietTurns, 6) * .15) + ongoing - finish.length * .12
+    const possibleIntentChange = endTurn && outcome === 'win' && node.combat.foes.some((foe, index, preceding) => {
+      if (foe.secondPhase || foe.hp <= 0 || foe.hp >= originalFoes.get(foe.key)!.hp) return false
+      // Poison strikes before the foe acts. An earlier healer could prevent the kill.
+      return foe.hp > (foe.effects.poison?.amount ?? 0)
+        || preceding.slice(0, index).some(ally => ally.hp > 0 && currentIntent(ally).kind === 'heal')
+    })
     const certainWin = outcome === 'win' && !possibleIntentChange
     const candidate = { actions: finish, outcome, certainWin, hp: resolved.hp,
       foes: foes.map(({ key, hp, block }) => ({ key, hp, block })), unknownDraws: node.drawn, score }

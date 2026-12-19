@@ -7,3 +7,4 @@ reports/**/balance-details.json
 reports/**/generated-layout.json
 reports/**/*.jsonl
 !reports/sluice-below/example-win.jsonl
+reports/quality-3c/

@@ -1,10 +1,11 @@
 import { buildLayout } from '../generator/layout.ts'
 import type { Adventure } from '../engine/types.ts'
 import { resourceRisks } from '../validation/rewards.ts'
-import { run, scenarios } from './run.ts'
+import { fixedDeckSize, run, scenarios } from './run.ts'
 import { fightStats, headline, round, summarize, unexpected } from './statistics.ts'
 import { defaultBounds, neutral, tuneAdventure, type Bounds, type Tuning } from './tuning.ts'
-import { deckSizes, strategies, type DeckSize, type Run, type Scenario } from './types.ts'
+import { combatPolicies, deckSizes, expeditionPolicies, strategies, type CombatPolicy, type DeckSize,
+  type ExpeditionPolicy, type Run, type Scenario } from './types.ts'
 
 export interface BalanceSettings {
   trainRuns: number
@@ -19,6 +20,8 @@ export interface BalanceSettings {
   maxDeckGap: number
   tuneEvents: boolean
   bounds: Bounds
+  combatPolicy?: CombatPolicy
+  expeditionPolicy?: ExpeditionPolicy
 }
 
 export const defaults: BalanceSettings = {
@@ -38,6 +41,10 @@ export function settingsFrom(value: Partial<BalanceSettings> = {}) {
   if (settings.maxIterations > 30) throw new Error('Dopuszczalny limit balansowania to 30 iteracji.')
   for (const key of ['trainSeed', 'holdoutSeed'] as const) {
     if (!Number.isSafeInteger(settings[key]) || settings[key] < 0 || settings[key] > 0xffffffff) throw new Error(`Nieprawidłowy seed: ${key}`)
+  }
+  if (settings.combatPolicy !== undefined && !combatPolicies.includes(settings.combatPolicy)
+      || settings.expeditionPolicy !== undefined && !expeditionPolicies.includes(settings.expeditionPolicy)) {
+    throw new Error('Nieprawidłowa polityka bota w próbie balansu.')
   }
   for (const range of [settings.winRate, settings.purchases, ...Object.values(settings.bounds)]) {
     if (!Array.isArray(range) || range.length !== 2 || !range.every(Number.isFinite) || range[0] > range[1]) {
@@ -104,9 +111,11 @@ function validate(adventure: Adventure, seeds: readonly Scenario[], count: numbe
 }
 
 export function balance(adventure: Adventure, settings: BalanceSettings) {
-  const holdout = scenarios(settings.holdoutSeed, settings.holdoutRuns)
-  const train = scenarios(settings.trainSeed, settings.trainRuns, competent)
-  const paired = scenarios((settings.holdoutSeed + settings.holdoutRuns) >>> 0, settings.deckRuns, competent)
+  const withPolicies = (plan: Scenario[]) => plan.map(scenario => scenario.strategy === 'random' ? scenario
+    : { ...scenario, combatPolicy: settings.combatPolicy, expeditionPolicy: settings.expeditionPolicy })
+  const holdout = withPolicies(scenarios(settings.holdoutSeed, settings.holdoutRuns))
+  const train = withPolicies(scenarios(settings.trainSeed, settings.trainRuns, competent))
+  const paired = withPolicies(scenarios((settings.holdoutSeed + settings.holdoutRuns) >>> 0, settings.deckRuns, competent))
   const seeds = new Set(train.map(scenario => scenario.map))
   if ([...holdout, ...paired].some(scenario => seeds.has(scenario.map))) throw new Error('Zbiory seedów kalibracji, weryfikacji i porównania talii muszą być rozłączne.')
   validate(adventure, scenarios(settings.trainSeed, settings.validationSeeds), settings.validationSeeds)
@@ -178,7 +187,8 @@ export function balance(adventure: Adventure, settings: BalanceSettings) {
     simulations: trainCount + evaluated.length + benchmark.reduce((sum, entry) => sum + entry.runs.length, 0),
     sample: { training: trainCount, holdout: evaluated.length, competentHoldout: holdoutCompetent.length,
       benchmarkPerSize: settings.deckRuns, trainSeed: settings.trainSeed, holdoutSeed: settings.holdoutSeed,
-      mapValidationPerProfile: settings.validationSeeds },
+      mapValidationPerProfile: settings.validationSeeds,
+      policies: { combat: settings.combatPolicy ?? 'strategy-default', expedition: settings.expeditionPolicy ?? 'strategy-default' } },
     targets: { winRate: settings.winRate, purchases: settings.purchases, maxDeckGap: settings.maxDeckGap },
     baseline: baseline!,
     holdout: headline(healthy(holdoutCompetent)),
@@ -188,6 +198,12 @@ export function balance(adventure: Adventure, settings: BalanceSettings) {
     ])),
     decks: Object.fromEntries(benchmark.map(entry => [entry.size, {
       simulations: entry.stats.simulations, winRate: entry.stats.winRate, bossRate: entry.stats.bossRate,
+      outcomes: entry.stats.outcomes, winInterval95: entry.stats.winInterval95,
+      starters: fixedDeckSize(candidate, entry.size).starters.map(({ id, cards }) => ({ id, cards })),
+      byStartingDeck: Object.fromEntries([...new Set(entry.runs.map(run => run.starter ?? 'unset'))].map(id => {
+        const stats = headline(entry.runs.filter(run => (run.starter ?? 'unset') === id))
+        return [id, { simulations: stats.simulations, outcomes: stats.outcomes }]
+      })),
     }])),
     deckGap,
     adjustments: Object.fromEntries(knobs.filter(key => tuning[key] !== neutral[key]).map(key => [key, { from: neutral[key], to: tuning[key] }])),

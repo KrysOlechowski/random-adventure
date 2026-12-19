@@ -15,7 +15,7 @@ if (!/^\d+$/.test(values.runs) || runs < 1 || runs > 128 || !/^\d+$/.test(values
 }
 
 const adventure = JSON.parse(await readFile(values.file, 'utf8'))
-const base = scenarios(seed, runs, ['balanced'])
+const base = scenarios(seed, runs, ['balanced']).map(scenario => ({ ...scenario, expeditionPolicy: 'legacy' }))
 const profiles = ['greedy', 'planner']
 const times = { greedy: [], planner: [] }
 const measured = {}

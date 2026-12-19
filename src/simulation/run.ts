@@ -3,7 +3,8 @@ import { next } from '../engine/random.ts'
 import { acceptsDeck } from '../engine/rewards.ts'
 import type { Action, Adventure, Card, Game } from '../engine/types.ts'
 import { makeBot } from './bot.ts'
-import { strategies, type DeckSize, type Fight, type Run, type Scenario, type Strategy, type TraceEntry } from './types.ts'
+import type { ExpeditionDecision } from './expedition-policy.ts'
+import { strategies, type ChoiceContext, type DeckSize, type Fight, type Run, type Scenario, type Strategy, type TraceEntry } from './types.ts'
 
 const zeroCard = () => ({ uses: 0, damage: 0, block: 0, healing: 0, draw: 0, energy: 0 })
 
@@ -91,20 +92,26 @@ function consumeMetrics(result: Run, view: GameView, before: Game, after: Game, 
   const delta = after.gold - before.gold
   result.gold.earned += Math.max(0, delta)
   result.gold.spent += Math.max(0, -delta)
-  const purchase = delta < 0 && (action.type === 'visitShop' || action.type === 'removeCard' || before.reward?.purchase)
+  const service = action.type === 'visitShop' && view.expedition?.merchant?.offers.find(offer => offer.id === action.offer)?.kind
+  const purchase = service === 'heal' || service === 'remove' || action.type === 'removeCard'
+    || before.reward?.purchase !== undefined && (action.type === 'equip' || action.type === 'takeCard')
   if (purchase) {
     result.purchases.total++
     if (action.type === 'equip') result.purchases.item++
     if (action.type === 'takeCard') result.purchases.card++
-    if (action.type === 'removeCard') result.purchases.remove++
-    if (action.type === 'visitShop') {
-      if (after.deck.length < before.deck.length) result.purchases.remove++
-      if (after.hp > before.hp) result.purchases.heal++
-    }
+    if (action.type === 'removeCard' || service === 'remove') result.purchases.remove++
+    if (service === 'heal') result.purchases.heal++
   }
   if (action.type === 'openChest') result.loot.chest++
   if (action.type === 'equip' && !purchase) result.loot.item++
   if (action.type === 'takeCard' && !purchase) result.loot.card++
+  if (action.type === 'skipReward' && before.reward) {
+    if (before.reward.purchase) result.skippedRewards.purchase++
+    else if (before.reward.kind === 'item' || !before.reward.taken) {
+      result.skippedRewards.total++
+      result.skippedRewards[before.reward.kind === 'item' ? 'item' : 'card']++
+    }
+  }
 
   const played = action.type === 'play' && before.combat?.hand.find(card => card.key === action.key)
   const card = played ? cards.get(played.cardId) : undefined
@@ -127,12 +134,20 @@ function consumeMetrics(result: Run, view: GameView, before: Game, after: Game, 
   active.turns = before.combat!.turn
 }
 
+interface RunOptions {
+  expeditionChoice?: (context: ChoiceContext, decision: ExpeditionDecision) => Action | undefined
+}
+
 export function run(adventure: Adventure, scenario: Scenario, trace?: (entry: TraceEntry) => void,
-  record?: (adventure: Adventure, start: Game) => (action: Action, after: Game) => void): Run {
-  if (scenario.deckSize) adventure = fixedDeckSize(adventure, scenario.deckSize)
+  record?: (adventure: Adventure, start: Game) => (action: Action, after: Game) => void, snapshot?: Game,
+  options?: RunOptions): Run {
+  if (scenario.deckSize && !snapshot) adventure = fixedDeckSize(adventure, scenario.deckSize)
   const planning = { decisions: 0, states: 0, limited: 0 }
+  let decision: ExpeditionDecision | undefined
   const choose = makeBot(scenario.strategy, scenario.bot, {
     combatPolicy: scenario.combatPolicy,
+    expeditionPolicy: scenario.expeditionPolicy,
+    onExpeditionDecision: options?.expeditionChoice ? value => { decision = value } : undefined,
     onPlan: plan => {
       planning.decisions++
       planning.states += plan.states
@@ -141,15 +156,17 @@ export function run(adventure: Adventure, scenario: Scenario, trace?: (entry: Tr
   })
   const cards = new Map(adventure.cards.map(card => [card.id, card]))
   const starters = adventure.starters.map(starter => ({ id: starter.id, cards: starter.cards.map(id => cards.get(id)!) }))
-  let game = createGame(adventure, { map: scenario.map, combat: scenario.combat })
+  let game = snapshot ?? createGame(adventure, { map: scenario.map, combat: scenario.combat })
   const recordStep = record?.(adventure, game)
   let fight: Fight | null = null
   let resourceStates = new Set<string>()
+  const mapLeg = new Map<string, Set<string>>()
   const seenHealing = new Set<string>()
   const result: Run = {
-    scenario, outcome: 'limit', reachedBoss: false, turns: 0, steps: 0, rooms: 0, totalRooms: game.rooms.length,
+    scenario, outcome: 'limit', reachedBoss: false, turns: 0, steps: 0, rooms: 0, repeatedMapMoves: 0, totalRooms: game.rooms.length,
     hp: game.hp, gold: { earned: 0, spent: 0, left: 0 }, purchases: { total: 0, heal: 0, item: 0, card: 0, remove: 0 },
     visits: 0, fights: [], healing: {}, cards: {}, quests: {}, modifiers: [], deck: 0, loot: { card: 0, item: 0, chest: 0 },
+    skippedRewards: { total: 0, card: 0, item: 0, purchase: 0 },
   }
   for (let step = 0; step < 1400; step++) {
     const view = observe(adventure, game)
@@ -161,7 +178,10 @@ export function run(adventure: Adventure, scenario: Scenario, trace?: (entry: Tr
     healingSources(result, seenHealing, view)
     const npc = view.expedition?.npc?.quest
     if (npc) result.quests[npc.id] ??= { offered: true }
-    const action = choose({ view, deck: view.deck.map(id => cards.get(id)!), starters: view.phase === 'setup' ? starters : [] })
+    const context = { view, deck: view.deck.map(id => cards.get(id)!), starters: view.phase === 'setup' ? starters : [] }
+    decision = undefined
+    const proposed = choose(context)
+    const action = (decision && options?.expeditionChoice?.(context, decision)) ?? proposed
     if (!action) {
       result.outcome = 'stalled'
       result.cause = `${view.phase}:${view.room.id}`
@@ -174,12 +194,19 @@ export function run(adventure: Adventure, scenario: Scenario, trace?: (entry: Tr
       break
     }
     result.steps++
+    if (action.type === 'move' && game.visited.length === after.visited.length && !after.combat && !game.world?.merchant) {
+      const destinations = mapLeg.get(game.roomId) ?? new Set<string>()
+      if (destinations.has(after.roomId)) result.repeatedMapMoves++
+      destinations.add(after.roomId)
+      mapLeg.set(game.roomId, destinations)
+    } else mapLeg.clear()
     recordStep?.(action, after)
     consumeMetrics(result, view, game, after, action, cards, fight)
     if (after.world?.merchant && !game.world?.merchant) result.visits++
     if (after.combat && !game.combat) {
       const boss = after.rooms.some(room => room.id === after.roomId && room.kind === 'boss')
       result.reachedBoss ||= boss
+      if (boss) result.beforeBoss = { hp: game.hp, maxHp: game.maxHp }
       const modifiers = (view.expedition?.modifiers ?? []).filter(modifier => !!modifier.startBlock || !boss && !!modifier.enemyAttack)
         .map(modifier => modifier.id)
       fight = { won: false, boss, turns: 1, hpLost: 0, hpHealed: 0, modifiers,
@@ -217,5 +244,6 @@ export function run(adventure: Adventure, scenario: Scenario, trace?: (entry: Tr
   result.hp = game.hp
   result.gold.left = game.gold
   result.deck = game.deck.length
+  if (game.starterId) result.starter = game.starterId
   return result
 }
